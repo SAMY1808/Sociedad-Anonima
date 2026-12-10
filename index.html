@@ -1414,7 +1414,7 @@ svg.foto116{display:block;background:#1d2a23}
 </head>
 <body>
 
-<div class="version-badge" id="versionBadge">v233</div>
+<div class="version-badge" id="versionBadge">v234</div>
 
 <div id="portada" class="wrap portada">
   <div class="marca">Sociedad<em>Anónima</em></div>
@@ -40649,6 +40649,145 @@ install();setTimeout(install,1200);
       accionesPapeles233:{quemar,guardar,entregar,reparar}}); }
   init233(); setTimeout(init233,40); setTimeout(init233,220); setTimeout(init233,650); setTimeout(init233,950); setTimeout(init233,1500);
   window.__SA233={version:V233};
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v234 · LAS MEMORIAS
+   Una vida larga merece un libro (o un reportaje que no pediste). A los 58
+   años o más, con algo que contar, se pueden escribir las memorias de la casa:
+   1. LA VERSIÓN: contarlo tal como fue, dar la versión de la casa (más
+      amable, con riesgo de que alguien la desmienta) o pagar a un historiador
+      de oficio (serio, caro, y a veces encuentra en el archivo lo que
+      preferías olvidar).
+   2. LO QUE ESCONDES: si cargas secretos (los tuyos de la v232 o los que te
+      dejó quien te antecedió, v233), el libro te pregunta si los cuentas.
+      Contar lo propio es confesarse en público: se abre un caso. Contar lo
+      heredado cuesta apellido, pero te quita el peso de encima.
+   3. EL LIBRO QUEDA: se vende (más cuanto más conocido y más sincero),
+      cambia lo que piensan los hijos, y entra en la crónica de la casa con su
+      título. El heredero lo recibe como parte del legado.
+   4. EL OFRECIMIENTO Y EL INTRUSO: una editorial te lo propone cuando ya eres
+      alguien. Y si no lo escribes tú, otro lo hace: una biografía no
+      autorizada (colaborar, comprar el silencio, demandar o ignorar).
+   Todo es una crónica, sin escenas gráficas. Las épocas son aproximadas.
+   ========================================================================== */
+(function(){
+  const V234='v234';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const pat=()=>{ try{ const x=patrimonio(); return isFinite(x)?Math.max(0,x):0; }catch(e){ return 0; } };
+  const pre=()=>{ try{ const x=prestigio(); return isFinite(x)?x:40; }catch(e){ return 40; } };
+  const tom=x=>{ const u=Math.min(Math.max(0,x),Math.max(0,S.efectivo)); S.efectivo-=u; return u; };
+  const prest=(n,t)=>{ try{ moverPrestigio(n,t||''); }catch(e){} };
+  const primer=n=>String(n||'').split(' ')[0];
+  const sang=()=>{ try{ return typeof window.estadoSangre232==='function'?window.estadoSangre232():null; }catch(e){ return null; } };
+  const TIT='Escribir tus memorias';
+  const EDAD=58;
+
+  /* ---------- el estado ---------- */
+  function M(){ if(!S.memorias234||typeof S.memorias234!=='object') S.memorias234={};
+    const m=S.memorias234; if(!isFinite(m.bio)) m.bio=0; if(!isFinite(m.oferta)) m.oferta=0; return m; }
+  const escritas=()=>{ const m=S.memorias234; return !!(m&&m.titulo); };
+  const contexto=()=>{ const e=S.sangre232, h=S.herencia233;
+    return {propios:(e&&Array.isArray(e.secretos)?e.secretos:[]), heredados:(h&&Array.isArray(h.secretos)?h.secretos:[]), esc:(S.p&&S.p.escandalos)||0}; };
+  const lab=s=>s.tipo==='homicidio'?'la muerte de '+s.nombre:s.tipo==='tentativa'?'el encargo contra '+s.nombre:s.tipo==='encubrimiento'?'el caso de '+s.nombre:'la salida de '+s.nombre+' del país';
+  const puede=()=>ACTIVO()&&!nino()&&(S.p.edad||0)>=EDAD&&!escritas();
+  const ventasDe=(m)=>Math.round(cl(pat()*.0006,1,500)*m*(0.6+pre()/100));
+
+  function titulo(tono){ const ap=S.dinastia||'la casa', n=primer(S.p.nombre); const ini=(S.legado&&S.legado.hitos&&S.legado.hitos[0]&&S.legado.hitos[0].anio)||(A()-(S.p.edad||60)+18);
+    const T={ verdad:['Sin pedir perdón','Lo que de verdad pasó en la casa '+ap,'Cuentas claras','La otra cara del apellido '+ap],
+      casa:['Una vida al servicio de la casa '+ap,'Los '+ap+': memorias de una familia','Palabra de '+ap,'De cara al país'],
+      hist:['La casa '+ap+', '+ini+'–'+A(),'Los '+ap+' y su tiempo','El apellido '+ap+': una historia'] };
+    const L=T[tono]||T.casa; return L[ri(0,L.length-1)]; }
+
+  /* ---------- publicar ---------- */
+  function publicar(tono,opts){ opts=opts||{}; const m=M(); const k=contexto(); const prop=k.propios.length, her=k.heredados.length; const e=sang();
+    const t=titulo(tono); const sec=opts.cuenta||'nada';   // 'propio' | 'heredado' | 'todo' | 'nada'
+    let mult=1, texto='';
+    if(tono==='casa'){ prest(pre()<50?5:3,'sus memorias, en la versión de la casa'); S.p.reputacion=cl((S.p.reputacion||50)+3,0,100); mult=1;
+      texto='Salió «'+t+'», en la versión de la casa. Los amigos la aplaudieron en el club y los críticos la leyeron con una ceja arriba.'; }
+    else if(tono==='hist'){ prest(5,'una historia seria de la casa'); S.p.reputacion=cl((S.p.reputacion||50)+4,0,100); mult=.8;
+      texto='Salió «'+t+'», escrito por un historiador de oficio. Sale en las bibliotecas universitarias y en las reseñas serias.'; }
+    else { mult=1.4; S.p.reputacion=cl((S.p.reputacion||50)+(k.esc?3:5),0,100); prest(2,'unas memorias sinceras');
+      texto='Salió «'+t+'». Lo que contaste, sin adornos, se leyó en toda la ciudad.'; }
+    // lo que se cuenta del pasado
+    if(sec==='propio'||sec==='todo'){ const L=k.propios.slice(); const n=L.map(lab); if(e){ e.secretos=[]; e.culpa=0; }
+      try{ if(!S.penal.caso) abrirCasoPenal('lo que contó en sus memorias ('+n.slice(0,2).join(', ')+')'); }catch(x){} try{ S.penal.confesion232=A(); S.penal.riesgo=cl((S.penal.riesgo||0)+10,0,100); }catch(x){}
+      prest(-6,'se confesó en un libro'); mult*=2.2; texto+=' Contaste también '+E(n.slice(0,2).join(' y '))+': el libro fue tu confesión pública y la fiscalía lo leyó el primer día.'; }
+    if(sec==='heredado'||sec==='todo'){ const h=S.herencia233; if(h){ h.secretos=[]; } prest(-3,'contó lo que dejó quien lo antecedió'); mult*=1.6; S.p.reputacion=cl((S.p.reputacion||50)+3,0,100); if(e) e.culpa=cl(e.culpa-8,0,100);
+      texto+=' Contaste también lo que guardaba la casa. Ya no es un secreto: es historia, y duele menos.'; }
+    if(tono==='hist'&&opts.hallazgo){ const s=opts.hallazgo; texto+=' El historiador encontró en el archivo '+E(lab(s))+' y lo puso en el libro: no lo decidiste tú.'; prest(-3,'lo que halló el historiador'); S.p.reputacion=cl((S.p.reputacion||50)-2,0,100); if(S.herencia233) S.herencia233.secretos=S.herencia233.secretos.filter(x=>x!==s); else if(e) e.secretos=e.secretos.filter(x=>x!==s); }
+    const v=ventasDe(mult); S.efectivo+=v; texto+=' Ganaste '+fm(v)+' en derechos.';
+    // los hijos
+    try{ (S.familia&&S.familia.hijos||[]).forEach(h=>{ if(!h||h.vivo===false) return; const d=(tono==='verdad'&&(prop||her||k.esc))?-5:(tono==='verdad'?3:0); h.vinculo=cl((h.vinculo||55)+d,0,100); }); }catch(x){}
+    // la versión amable puede ser desmentida si hay con qué
+    const hayQue=(prop+her+k.esc)>0&&tono==='casa'&&sec==='nada'; const m2=M(); m2.titulo=t; m2.tono=tono; m2.anio=A(); m2.ventas=v; m2.desmiente=hayQue?A()+ri(1,5):0;
+    try{ if(!S.legado.libros234) S.legado.libros234=[]; S.legado.libros234.push({titulo:t,autor:S.p.nombre+' '+(S.p.apellido||S.dinastia),anio:A(),tono}); }catch(x){}
+    try{ hito('Publicó sus memorias: «'+t+'».'); }catch(x){}
+    log(texto,tono==='verdad'&&(sec==='propio'||sec==='todo')?'mal':'bien'); return texto; }
+
+  /* ---------- la escena ---------- */
+  function escenaMemorias(){ if(!puede()){ escena({rubro:'Tus memorias',titulo:escritas()?'Tus memorias ya salieron':'Todavía no es hora',ancho:true,cerrable:true,cuerpo:escritas()?'«'+E(S.memorias234.titulo)+'» está en la biblioteca de la casa.':'Se escriben a los '+EDAD+' años o después.',opciones:[]}); return; }
+    const k=contexto(); const hist=Math.round(Math.max(15,pat()*.004)); const tienen=k.propios.length+k.heredados.length>0;
+    escena({rubro:'Tus memorias',titulo:TIT,ancho:true,cerrable:true,
+      cuerpo:'Hay una editorial dispuesta y una vida que contar. '+(tienen?'Pero hay cosas que no están en los libros de la casa. ':'')+'¿Cómo lo haces?',
+      opciones:[
+        {t:'Tal como fue',cat:'legado',d:tienen?'Sin adornos. Te preguntará qué haces con lo que escondes.':'Sin adornos. Los hijos lo agradecen si no hay nada que ocultar.',cerrar:true,run:()=>{ if(tienen) escenaCuenta('verdad'); else publicar('verdad'); }},
+        {t:'La versión de la casa',cat:'legado',d:'Más amable. Si hay con qué desmentirla, alguien lo hará.',cerrar:true,run:()=>{ publicar('casa'); }},
+        {t:'Contratar a un historiador ('+fm(hist)+')',cat:'legado',d:'Serio y aplaudido. Pero revisa el archivo entero.',cerrar:true,dis:S.efectivo<hist?'No te alcanza':null,run:()=>{ tom(hist); const sec=k.propios.concat(k.heredados); let hall=null; if(sec.length&&chance(.35)) hall=sec[ri(0,sec.length-1)]; publicar('hist',{hallazgo:hall}); }}
+      ]}); }
+  function escenaCuenta(tono){ const k=contexto(); const L=k.propios.concat(k.heredados).map(lab).slice(0,3);
+    escena({rubro:'Tus memorias',titulo:'Lo que se queda fuera',ancho:true,cerrable:true,
+      cuerpo:'Para que el libro sea de verdad, tendría que contar '+E(L.join(', '))+'. Contar lo propio es confesarse en público; contar lo heredado cuesta apellido.',
+      opciones:[
+        {t:'Contarlo todo',cat:'riesgo',d:'Más lectores, un caso abierto por lo tuyo y menos peso encima.',cerrar:true,run:()=>{ publicar(tono,{cuenta:k.propios.length&&k.heredados.length?'todo':k.propios.length?'propio':'heredado'}); }},
+        {t:'Contar solo lo heredado',cat:'riesgo',d:'Lo de quien te antecedió. Lo tuyo se queda fuera.',cerrar:true,dis:k.heredados.length?null:'No hay nada heredado',run:()=>{ publicar(tono,{cuenta:'heredado'}); }},
+        {t:'Escribirlo sin esas páginas',cat:'legado',d:'Un libro sincero, pero con huecos que alguien puede notar.',cerrar:true,run:()=>{ publicar('casa'); }}
+      ]}); }
+
+  /* ---------- lo que llega de afuera ---------- */
+  function evOferta(){ const m=M(); return {p:6,c:()=>puede()&&!m.oferta,
+    t:()=>'<b>Una editorial te busca.</b> Un editor de '+(S.hogar&&S.hogar.ciudad?E(S.hogar.ciudad):'la ciudad')+' te propone tus memorias: «una vida así no puede quedarse en el club».',
+    o:[{t:'Aceptar y empezar',f:()=>{ m.oferta=A(); setTimeout(()=>{ try{ escenaMemorias(); }catch(x){ console.error(x); } },350); return 'Aceptaste la propuesta. Se abre el escritorio y el primer capítulo.'; }},
+       {t:'Ahora no',f:()=>{ m.oferta=A(); return 'Le dijiste que ahora no. Se fue con la tarjeta en el bolsillo.'; }}]}; }
+  function evBiografia(){ const m=M(); const k=contexto(); const c1=Math.round(Math.max(20,pat()*.01)), c2=Math.round(Math.max(15,pat()*.006)); const hayQue=(k.propios.length+k.heredados.length+k.esc)>0;
+    return {p:8,c:()=>ACTIVO()&&!m.bioHecha,
+      t:()=>'<b>Una biografía sin permiso.</b> Un escritor prepara un libro sobre ti y la casa '+E(S.dinastia||'')+'. Ya habló con ex socios, con parientes y con el portero.',
+      o:[{t:'Colaborar con él',f:()=>{ m.bioHecha=A(); if(hayQue&&chance(.45)){ prest(-3,'una biografía que dijo más de la cuenta'); const s=k.propios.concat(k.heredados)[0]; if(s) s.riesgo=cl((s.riesgo||20)+12,0,100); return 'Colaboraste y el libro dijo más de lo que querías. El nombre quedó, pero con manchas.'; } prest(3,'una biografía amable'); S.p.reputacion=cl((S.p.reputacion||50)+2,0,100); return 'Colaboraste y salió una biografía respetuosa. Tu versión quedó escrita por otro.'; }},
+         {t:'Comprar el silencio ('+fm(c1)+')',f:()=>{ tom(c1); m.bioHecha=A(); if(chance(.5)){ return 'Compraste los derechos y el libro nunca salió. Por ahora.'; } prest(-2,'un libro que se filtró'); return 'Tomó la plata y publicó igual, con una nota al pie que te hace quedar peor.'; }},
+         {t:'Demandar ('+fm(c2)+')',f:()=>{ tom(c2); m.bioHecha=A(); if(chance(.4)){ return 'Un juez frenó el libro. Quedó guardado en un cajón de la editorial.'; } prest(-3,'el libro que quisiste frenar'); return 'El libro se vendió más por tu demanda. Todo el país quiso saber qué ocultabas.'; }},
+         {t:'Ignorarlo',f:()=>{ m.bioHecha=A(); if(hayQue&&chance(.4)){ prest(-4,'una biografía sin su versión'); return 'El libro salió sin tu versión. Lo que dice de ti lo dijeron otros.'; } prest(1,'una biografía con poco ruido'); return 'El libro salió y pasó sin mucho ruido.'; }}]}; }
+  function evDesmiente(){ const m=M(); const c1=Math.round(Math.max(15,pat()*.008));
+    return {p:9,c:()=>ACTIVO()&&escritas()&&m.desmiente>0,
+      t:()=>'<b>Alguien desmiente tus memorias.</b> Una persona que estuvo ahí dice que «'+E(m.titulo)+'» omite lo que más pesa, y lo dice en un periódico.',
+      o:[{t:'Demandar por injuria ('+fm(c1)+')',f:()=>{ tom(c1); m.desmiente=0; if(chance(.5)){ prest(1,'ganó su demanda por injuria'); return 'Ganaste la demanda. Nadie la recordó.'; } prest(-4,'perdió su demanda y se habló del libro'); return 'Perdiste y la prensa repitió lo que querías callar.'; }},
+         {t:'Rectificar con un prólogo nuevo',f:()=>{ m.desmiente=0; prest(-2,'rectificó sus memorias'); S.p.reputacion=cl((S.p.reputacion||50)+2,0,100); const e=sang(); if(e) e.culpa=cl(e.culpa-5,0,100); return 'Reconociste lo que faltaba. Costó orgullo, pero cerró la discusión.'; }},
+         {t:'Callar',f:()=>{ m.desmiente=0; if(chance(.4)) return 'No dijiste nada y la polémica se apagó sola.'; prest(-3,'su silencio ante un desmentido'); return 'No dijiste nada y el silencio se leyó como una respuesta.'; }}]}; }
+
+  function anual(){ if(!ACTIVO()||nino()||(S.p.edad||0)<18) return; const m=M(); if(cola.length>=2) return;
+    if(escritas()&&m.desmiente>0&&A()>=m.desmiente){ cola.push(evDesmiente()); return; }
+    if((S.p.edad||0)>=EDAD&&(S.p.edad||0)<=82&&!escritas()&&!m.oferta&&pre()>=45&&A()>=1900&&chance(.1)){ cola.push(evOferta()); return; }
+    if((S.p.edad||0)>=45&&!m.bioHecha&&pre()>=55&&A()>=1920&&chance(contexto().esc>0||contexto().propios.length?.06:.025)) cola.push(evBiografia()); }
+
+  /* ---------- enganches ---------- */
+  function wrapPaso(){ const old=window.pasarAnio; if(typeof old!=='function'||window.__SA234_PASO) return; window.__SA234_PASO=true; window.pasarAnio=function(){ const r=old.apply(this,arguments); try{ if(S&&S.p&&!S.muerto) anual(); }catch(e){ console.error(e); } return r; }; }
+  function wrapAcciones(){ const old=window.listaAcciones; if(typeof old!=='function'||window.__SA234_ACC) return; window.__SA234_ACC=true;
+    window.listaAcciones=function(){ const L=old.apply(this,arguments);
+      try{ if(Array.isArray(L)&&puede()&&pre()>=35&&!L.some(x=>x&&x.t===TIT)) L.push({t:TIT,cat:'legado',d:'Una vida larga merece un libro: tal como fue, en la versión de la casa o con un historiador.',mov:0,modal:true,run:()=>escenaMemorias()}); }catch(x){ console.error(x); }
+      return L; }; window.listaAcciones.__v234=true; }
+  function wrapCat(){ const old=window.catDe; if(typeof old!=='function'||window.__SA234_CAT) return; window.__SA234_CAT=true; window.catDe=function(t){ if(t===TIT) return 'legado'; return old.apply(this,arguments); }; }
+
+  function init234(){ wrapPaso(); wrapAcciones(); wrapCat();
+    Object.assign(window,{memorias234:M,escenaMemorias234:escenaMemorias,escenaCuentaMemorias234:escenaCuenta,publicarMemorias234:publicar,anualMemorias234:anual,
+      eventosMemorias234:{oferta:evOferta,biografia:evBiografia,desmiente:evDesmiente}}); }
+  init234(); setTimeout(init234,40); setTimeout(init234,220); setTimeout(init234,650); setTimeout(init234,950); setTimeout(init234,1500);
+  window.__SA234={version:V234};
 })();
 </script>
 
