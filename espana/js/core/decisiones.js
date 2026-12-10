@@ -39,6 +39,7 @@ window.ESPANA = window.ESPANA || {};
       if (ok !== true) return { ok: false, msg: String(ok) };
       E.pendientes.splice(k, 1);
       const msg = o.f(E, p.ctx);
+      if (E.efectivo < 0 && C.Patrimonio) C.Patrimonio.cubrirDeficit(E);     // lo que se gaste al decidir se cubre siempre, lo haya previsto la opción o no
       C.Bus.emit('resuelta', { id, clave: p.clave, opcion: i });
       return { ok: true, msg: msg || '', clave: p.clave };
     },

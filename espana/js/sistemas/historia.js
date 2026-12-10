@@ -141,6 +141,7 @@ window.ESPANA = window.ESPANA || {};
       }
     }
   };
+  Historia.ayudas = { neto, liq, ciudad, cierre, necesita, coste, pagar, res, ganar, esRural, valorBienes, deudaLibre, quitar, amortizar, indice };
   C.Historia = Historia;
   C.Tiempo.registrar('historia', Historia, 70);
 
