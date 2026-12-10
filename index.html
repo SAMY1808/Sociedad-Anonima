@@ -1414,7 +1414,7 @@ svg.foto116{display:block;background:#1d2a23}
 </head>
 <body>
 
-<div class="version-badge" id="versionBadge">v239</div>
+<div class="version-badge" id="versionBadge">v240</div>
 
 <div id="portada" class="wrap portada">
   <div class="marca">Sociedad<em>Anónima</em></div>
@@ -41143,6 +41143,7 @@ install();setTimeout(install,1200);
     const mat=(typeof hayMatriz==='function'&&hayMatriz())?'<div class="apunte" style="margin-top:8px">Matriz del grupo: <b>'+E(S.holding.nombre)+'</b>.</div>':'';
     const html=G.length?'<table class="libro"><tr><th>Compañía</th><th>Forma</th><th>Tu parte</th><th>Preside</th></tr>'+filas+'</table>'+mat:'';
     const ops=G.map(e=>({t:'Cambiar la forma legal de '+e.nombre+' ('+(forma(e).sigla||'')+')',cat:'compania',cerrar:false,d:'Reformar los estatutos en la Cámara de Comercio.',run:()=>{ if(typeof window.escenaTransformar223==='function') window.escenaTransformar223(e); }}));
+    try{ if(G.length&&typeof window.escenaGobierno240==='function') ops.push({t:'Gobierno de las compañías: socios, pacto y asamblea',cat:'compania',cerrar:false,d:'Quién tiene qué, cómo está de ánimo cada socio, el pacto y las votaciones.',run:()=>window.escenaGobierno240()}); }catch(x){}   /* v240 */
     ops.push({t:'Ver todas las formas legales y sus costos',cat:'compania',cerrar:false,run:()=>{ if(typeof window.escenaFormas223==='function') window.escenaFormas223(); }});
     ops.push({t:'Cerrar',cat:'legado',run:()=>{}});
     escena({rubro:'Estructura corporativa',titulo:TIT_ORG,ancho:true,cerrable:true,cuerpo:G.length?'Cada compañía de la casa con su forma legal, tu parte y quién la preside.':'Todavía no tienes compañías: funda una y aquí quedará su estructura.',html,opciones:ops}); }
@@ -41616,6 +41617,197 @@ install();setTimeout(install,1200);
   init239(); setTimeout(init239,40); setTimeout(init239,220); setTimeout(init239,650); setTimeout(init239,950); setTimeout(init239,1500);
   setTimeout(tick,1300); setTimeout(tick,2600);
   if(!window.__SA239_INT){ window.__SA239_INT=true; setInterval(tick,1900); }
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v240 · EL GOBIERNO DE LAS COMPAÑÍAS
+   Con socios, una compañía ya no es solo tuya. Esta versión junta en un solo
+   lugar a los accionistas y les da carácter:
+   1. LA FICHA DE CADA COMPAÑÍA: forma legal, quién tiene qué, cómo está de
+      ánimo cada socio, quién preside, el pacto y desde ahí se convoca la
+      asamblea, se negocia el pacto o se cambia la forma.
+   2. LOS SOCIOS TIENEN CARÁCTER: cada accionista tiene un ánimo (de tu lado,
+      tranquilo, inquieto, en contra) y algo que quiere (dividendos, crecer,
+      control, salir). Reparte, diluye o gana y ese ánimo cambia.
+   3. LA ASAMBLEA: se propone (dividendo extraordinario, aumento de capital,
+      cambiar al gerente), se habla con los socios antes y se vota acción por
+      acción, con la mayoría que pide cada pacto.
+   4. EL PACTO DE ACCIONISTAS: derecho de preferencia (nadie vende a un
+      tercero sin ofrecerte primero y frena a las casas rivales), mayoría
+      reforzada (las decisiones grandes piden 75%) y sindicato de voto (los
+      tuyos votan contigo).
+   5. LOS SOCIOS TE DESAFÍAN: piden dividendos, proponen un aumento de capital
+      para entrar, quieren vender su parte o te ofrecen firmar un pacto.
+   Todo se cuenta sin escenas gráficas. Las reglas societarias son aproximadas.
+   ========================================================================== */
+(function(){
+  const V240='v240';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const pat=()=>{ try{ const x=patrimonio(); return isFinite(x)?Math.max(0,x):0; }catch(e){ return 0; } };
+  const tom=x=>{ const u=Math.min(Math.max(0,x),Math.max(0,S.efectivo)); S.efectivo-=u; return u; };
+  const prest=(n,t)=>{ try{ moverPrestigio(n,t||''); }catch(e){} };
+  const primer=n=>String(n||'').split(' ')[0];
+  const comps=()=>{ try{ return companias(); }catch(e){ return []; } };
+  const TIT='Gobierno de las compañías';
+  const TIPO_N={fondo:'Fondo de inversión',socio:'Socio',rival:'Otra familia',aliado:'Familia aliada',acreedor:'Acreedores',mercado:'Flotante en bolsa',familia:'Familia',control:'Tú',fundador:'Tú'};
+  const miP=e=>{ try{ return window.pctPropio224?window.pctPropio224(e):miPct(e); }catch(x){ return 0; } };
+  const tot=e=>{ try{ return totalAcciones(e); }catch(x){ return 1; } };
+  const esMio=h=>h&&(h.id==='tu'||h.id==='fo153');
+  const quieto0=()=>{ try{ return typeof quieto!=='undefined'&&!!quieto; }catch(e){ return false; } };
+
+  /* ---------- los accionistas: ánimo y deseo ---------- */
+  const HUM0={familia:68,aliado:66,socio:55,fondo:50,rival:25,acreedor:35,mercado:50};
+  const QUIERE0={fondo:['dividendos','salir'],socio:['crecer','dividendos'],familia:['dividendos','control'],aliado:['crecer','control'],rival:['control','salir'],acreedor:['dividendos'],mercado:['dividendos']};
+  function carga(h){ if(!h||esMio(h)) return h; if(h.humor240==null) h.humor240=(HUM0[h.tipo]!=null?HUM0[h.tipo]:50)+ri(-6,6); if(!h.quiere240){ const q=QUIERE0[h.tipo]||['dividendos']; h.quiere240=q[ri(0,q.length-1)]; } return h; }
+  const humor=h=>carga(h).humor240;
+  const mover=(h,d)=>{ if(h&&!esMio(h)) h.humor240=cl(humor(h)+d,0,100); };
+  const palabra=v=>v>=75?'de tu lado':v>=55?'tranquilo':v>=35?'inquieto':'en contra';
+  const otros=e=>((e&&e.holders)||[]).filter(h=>h&&!esMio(h)&&h.n>0);
+  const socios=e=>otros(e).filter(h=>h.tipo!=='mercado'&&h.tipo!=='acreedor'&&h.n/tot(e)>=.03);
+  const con=e=>socios(e).filter(h=>h.n/tot(e)>=.10);
+  const QUIERE_T={dividendos:'que repartas utilidades',crecer:'que la compañía crezca',control:'más voz en el gobierno',salir:'poder vender su parte'};
+
+  /* ---------- el pacto ---------- */
+  const CLAUS={
+    preferencia:{n:'Derecho de preferencia',d:'Ningún socio vende a un tercero sin ofrecértelo primero. Frena a las casas rivales que quieren entrar.',c:.002,ac:.45},
+    reforzada:{n:'Mayoría reforzada (75%)',d:'Las decisiones grandes (aumentar el capital, cambiar al gerente) piden 75% y no 50%. Protege a los socios y te amarra a ti.',c:.002,ac:.7},
+    sindicato:{n:'Sindicato de voto',d:'Los socios de tu confianza (familia, aliados y socios de ánimo firme) votan contigo.',c:.003,ac:.4}};
+  const pacto=e=>(e&&e.pacto240&&e.pacto240.claus)||null;
+  const tiene=(e,k)=>{ const p=pacto(e); return !!(p&&p[k]); };
+  function firmar(e,k){ if(!e.pacto240) e.pacto240={desde:A(),claus:{}}; e.pacto240.claus[k]=true; otros(e).forEach(h=>mover(h,k==='reforzada'?8:3)); }
+  function escenaPacto(e){ const fee=k=>Math.max(4,Math.round(pat()*CLAUS[k].c)); const so=socios(e);
+    const pr=so.length?so.reduce((a,h)=>a+humor(h),0)/so.length:50;
+    const ops=Object.keys(CLAUS).filter(k=>!tiene(e,k)).map(k=>{ const c=fee(k); const p=cl(CLAUS[k].ac+(pr-50)*.006+(miP(e)>=.5?.12:0),.1,.9);
+      return {t:'Pactar: '+CLAUS[k].n+' ('+fm(c)+')',cat:'compania',d:CLAUS[k].d+' Chance de que firmen: '+Math.round(p*100)+'%.',dis:S.efectivo<c?'No te alcanza':null,cerrar:true,run:()=>{ tom(c); if(chance(p)){ firmar(e,k); log('Los socios de <b>'+E(e.nombre)+'</b> firmaron: <b>'+E(CLAUS[k].n)+'</b>.','hito'); hito('Pacto de accionistas en '+e.nombre+': '+CLAUS[k].n); } else { otros(e).forEach(h=>mover(h,-3)); log('Los socios de <b>'+E(e.nombre)+'</b> no quisieron firmar '+E(CLAUS[k].n.toLowerCase())+'. Cobraron los abogados igual.','mal'); } }}; });
+    ops.push({t:'Volver a la ficha',cat:'legado',cerrar:true,run:()=>escenaFicha(e)});
+    escena({rubro:E(e.nombre),titulo:'El pacto de accionistas',ancho:true,cerrable:true,cuerpo:so.length?'Lo que se firma hoy ata a todos los socios, tú incluido. Ánimo promedio de los socios: <b>'+E(palabra(pr))+'</b>.':'No hay otros socios con quien pactar.',
+      html:Object.keys(CLAUS).map(k=>'<div class="apunte">'+(tiene(e,k)?'✔ ':'· ')+'<b>'+E(CLAUS[k].n)+'</b>'+(tiene(e,k)?' (firmada)':'')+'</div>').join(''),opciones:ops}); }
+
+  /* ---------- la votación ---------- */
+  const PROPS={
+    dividendos:{n:'Repartir un dividendo extraordinario',d:'Se reparte el 30% de la caja entre los accionistas.',grande:false},
+    capital:{n:'Aumentar el capital',d:'Entra plata nueva (15% de la compañía) y todos se diluyen. Si la propone un socio, es él quien entra.',grande:true},
+    presidente:{n:'Cambiar al gerente',d:'Se reemplaza al presidente y entra un gerente nuevo.',grande:true}};
+  function voto(e,h,P,quien){ // true = acompaña al que propone
+    const t=h.tipo; if(t==='mercado') return P==='dividendos'?true:null;
+    const hum=humor(h);
+    if(quien==='tu'){ if(tiene(e,'sindicato')&&['familia','aliado','socio'].includes(t)&&hum>=50) return true;
+      let b=hum/100; if(P==='dividendos') b+=(t==='fondo'||t==='socio'||t==='familia')?.25:(t==='acreedor'?-.35:0); if(h.quiere240==='dividendos'&&P==='dividendos') b+=.15;
+      if(P==='capital') b+=(t==='fondo'?.1:t==='rival'?-.25:t==='familia'?-.15:0)-(h.quiere240==='crecer'?-.1:0); if(P==='presidente') b+=(t==='rival'||t==='fondo')?-.1:(t==='familia'?.1:0);
+      return chance(cl(b,.05,.95)); }
+    if(h===quien) return true; // el que propone
+    // el reto de otro: se acompaña a quien propone según su afinidad y el ánimo hacia ti
+    if(tiene(e,'sindicato')&&['familia','aliado','socio'].includes(t)&&hum>=50) return false;
+    let b=(100-hum)/100*.8+(t===quien.tipo?.2:0); if(P==='dividendos'&&(t==='fondo'||t==='socio'||t==='familia')) b+=.2; if(P==='capital'&&t==='familia') b-=.25;
+    return chance(cl(b,.05,.9)); }
+  function contar(e,P,quien){ const T=tot(e); const filas=[]; let si=0,no=0;
+    (e.holders||[]).filter(h=>h&&h.n>0).forEach(h=>{ carga(h); const peso=h.n/T; if(esMio(h)){ const v=(quien==='tu'); filas.push({h,peso,v,mio:true}); if(v) si+=peso; else no+=peso; return; }
+      const v=voto(e,h,P,quien); filas.push({h,peso,v}); if(v===true) si+=peso; else if(v===false) no+=peso; });
+    const base=si+no; const frac=base>0?si/base:0; const umbral=(PROPS[P].grande&&tiene(e,'reforzada'))?.75:.5; return {filas,si,no,frac,umbral,gana:frac>umbral}; }
+
+  function aplicar(e,P,quien,gana){ const out=[];
+    if(!gana){ if(quien!=='tu') mover(quien,-4); else otros(e).forEach(h=>mover(h,-2)); return quien==='tu'?'La asamblea rechazó tu propuesta.':'La asamblea frenó a '+E(quien.nombre)+'.'; }
+    if(P==='dividendos'){ const v=Math.round(Math.max(0,(e.caja||0)*.3)); if(v<=0) return 'La caja está vacía: no hay dividendo que repartir.'; e.caja-=v; const mio=Math.round(v*miP(e)); S.efectivo+=mio; try{ if(window.repartoFundacion224) window.repartoFundacion224(e,v); }catch(x){}
+      otros(e).forEach(h=>mover(h,h.tipo==='acreedor'?-8:6)); return 'Se aprobó un dividendo de '+fm(v)+' en <b>'+E(e.nombre)+'</b>. A ti te llegaron '+fm(mio)+'.'; }
+    if(P==='capital'){ const pct=.15, T=tot(e), n=Math.round(T*pct/(1-pct)); const precio=(typeof precioAccion==='function'?precioAccion(e):0)*rnd(.9,1.05); const recauda=n*precio;
+      let ent=(quien!=='tu'&&quien&&quien.n!=null)?quien:null; const nombre=ent?ent.nombre:(typeof FONDOS!=='undefined'&&FONDOS.length?FONDOS[ri(0,FONDOS.length-1)]:'un fondo');
+      if(ent) ent.n+=n; else e.holders.push({id:'f'+ri(1,99999),nombre,tipo:'fondo',n,humor240:55,quiere240:'dividendos'}); e.caja=(e.caja||0)+recauda; otros(e).forEach(h=>mover(h,-3));
+      return 'Se aprobó el aumento de capital en <b>'+E(e.nombre)+'</b>: <b>'+E(nombre)+'</b> entró con '+fm(recauda)+' por el 15%. Tu parte quedó en '+Math.round(miP(e)*100)+'%.'; }
+    if(P==='presidente'){ const P0=e.presidente; try{ if(P0&&P0.pid){ const p=(S.parientes||[]).find(z=>z.pid===P0.pid); if(p) p.presideA=null; } if(P0&&P0.p154&&P0.p154.hijo){ const hh=(S.familia.hijos||[]).find(z=>(z.fid||z.nombre)===P0.p154.hijo); if(hh) hh.presideA154=null; } }catch(x){}
+      const nom=(()=>{ try{ return nombreLocal(S.p.ciudad,chance(.75)?'h':'m')+' '+apellidoCiudad(S.p.ciudad); }catch(x){ return 'Un gerente nuevo'; } })();
+      e.presidente={nombre:nom,pid:null,capaz:ri(5,9),honrado:ri(5,9),sueldo:(P0&&P0.sueldo)||Math.max(3,Math.round((e.ingresos||0)*.012)),tipo:'gerente',desde:A()}; e.moral=cl((e.moral||50)-3,0,100); e.caja=Math.max(0,(e.caja||0)-Math.round((e.ingresos||0)*.004)); return 'Cambió el gerente de <b>'+E(e.nombre)+'</b>: entra <b>'+E(nom)+'</b>.'; }
+    return ''; }
+
+  function escenaVoto(e,P,quien,luego){ const r=contar(e,P,quien); const q=quien==='tu'?'tu propuesta':'la propuesta de '+E(quien.nombre);
+    const caja=escena({rubro:'Asamblea de accionistas',titulo:E(PROPS[P].n),
+      cuerpo:'Se vota '+q+'. Cada acción vale un voto. '+(PROPS[P].grande&&tiene(e,'reforzada')?'Por el pacto, hace falta <b>75%</b>.':'Hace falta más del <b>50%</b>.'),
+      html:'<div class="urna" id="urna240">'+r.filas.map((f,i)=>'<div class="voto" id="v240_'+i+'"><span class="quien"><b>'+E(f.h.id==='tu'?'Tú':f.h.nombre)+'</b><small>'+E(TIPO_N[f.h.tipo]||f.h.tipo||'')+' · '+Math.round(f.peso*100)+'% de las acciones</small></span><span class="papeleta" id="p240_'+i+'">—</span></div>').join('')+'</div><div class="marcador" id="marcador240"></div>',opciones:[]});
+    let i=0; const rev=()=>{ if(i>=r.filas.length){ cerrar(); return; } const f=r.filas[i], fila=caja&&caja.querySelector('#v240_'+i), pap=caja&&caja.querySelector('#p240_'+i);
+      if(fila){ fila.classList.add('revelado',f.v===true?'si':f.v===false?'no':'si'); if(pap) pap.textContent=f.v===true?'a favor':f.v===false?'en contra':'se abstiene'; } i++; setTimeout(rev,quieto0()?0:380); };
+    const cerrar=()=>{ const m=caja&&caja.querySelector('#marcador240'); const msg=aplicar(e,P,quien,r.gana);
+      if(m) m.innerHTML='<span><span class="cifra" style="color:'+(r.gana?'var(--jade)':'var(--lacre)')+'">'+Math.round(r.frac*100)+'%</span> a favor (hacía falta más del '+Math.round(r.umbral*100)+'%)</span>';
+      const caj=caja&&caja.querySelector('#eleccion'); const b=document.createElement('button'); b.className='carta'; b.innerHTML='<div class="encabezado"><span class="nom">'+(r.gana?'Aprobado':'Rechazado')+'</span></div><div class="txt">'+msg+'</div>'; b.onclick=()=>{ cerrarModal(); log(msg,r.gana?'hito':'mal'); if(typeof luego==='function') luego(); else render(); }; if(caj) caj.appendChild(b); };
+    setTimeout(rev,quieto0()?0:480); return r; }
+
+  /* hablar con los socios antes de votar */
+  function escenaPreVoto(e,P,quien,luego){ const so=socios(e).slice().sort((a,b)=>b.n-a.n).slice(0,3); const c=Math.max(5,Math.round(pat()*.003)); const r0=contar(e,P,quien);
+    const ops=so.filter(h=>h!==quien).map(h=>({t:'Hablar con '+h.nombre+' ('+fm(c)+')',cat:'compania',d:'Quiere '+QUIERE_T[h.quiere240||'dividendos']+'. Ánimo: '+palabra(humor(h))+'.',dis:S.efectivo<c?'No te alcanza':null,cerrar:true,run:()=>{ tom(c); mover(h,quien==='tu'?14:-14); log('Hablaste con <b>'+E(h.nombre)+'</b> antes de la asamblea.'); setTimeout(()=>escenaPreVoto(e,P,quien,luego),0); }}));
+    ops.push({t:'Ir a votar',cat:'capital',cerrar:true,run:()=>escenaVoto(e,P,quien,luego)});
+    ops.push({t:quien==='tu'?'Retirar la propuesta':'Dejar pasar',cat:'legado',cerrar:true,run:()=>{ if(typeof luego==='function') luego(); else render(); }});
+    escena({rubro:'Antes de la asamblea',titulo:E(PROPS[P].n),ancho:true,cerrable:false,cuerpo:'Cuentas rápidas: hoy '+(r0.gana?'se aprobaría':'no se aprobaría')+' (alrededor del '+Math.round(r0.frac*100)+'% a favor; hace falta más del '+Math.round(r0.umbral*100)+'%). Puedes hablar con los socios antes. Cada uno pesa lo que pesa su parte.',
+      html:'<table class="libro">'+so.map(h=>'<tr><td><b>'+E(h.nombre)+'</b><br><small>'+E(TIPO_N[h.tipo]||'')+' · '+Math.round(h.n/tot(e)*100)+'%</small></td><td>'+E(palabra(humor(h)))+'<br><small>quiere '+E(QUIERE_T[h.quiere240||'dividendos'])+'</small></td></tr>').join('')+'</table>',opciones:ops}); }
+
+  function escenaAsamblea(e){ const hay=e.presidente&&!(typeof presides==='function'&&presides(e));
+    const ops=Object.keys(PROPS).filter(k=>k!=='presidente'||hay).map(k=>({t:PROPS[k].n,cat:'capital',d:PROPS[k].d,cerrar:true,run:()=>escenaPreVoto(e,k,'tu',()=>{ try{ render(); }catch(x){} })}));
+    ops.push({t:'Volver a la ficha',cat:'legado',cerrar:true,run:()=>escenaFicha(e)});
+    escena({rubro:E(e.nombre),titulo:'Convocar una asamblea',ancho:true,cerrable:true,cuerpo:'Se vota por acciones y se decide por mayoría ('+(tiene(e,'reforzada')?'75% para lo grande, por el pacto':'más del 50%')+').',opciones:ops}); }
+
+  /* ---------- la ficha de la compañía ---------- */
+  function forma(e){ try{ return window.formaDe223(e); }catch(x){ return {n:'—',sigla:''}; } }
+  function escenaFicha(e){ if(!comps().includes(e)) return; const T=tot(e); const filas=(e.holders||[]).filter(h=>h&&h.n>0).slice().sort((a,b)=>b.n-a.n).map(h=>{ carga(h); const mio=esMio(h);
+      return '<tr><td><b>'+E(h.id==='tu'?'Tú':h.nombre)+'</b><br><small>'+E(h.id==='fo153'?'family office, vota contigo':(TIPO_N[h.tipo]||h.tipo||''))+'</small></td><td>'+Math.round(h.n/T*100)+'%<br><small>'+(mio?'tuyo':E(palabra(humor(h))))+'</small></td></tr>'; }).join('');
+    const f=forma(e); const pres=(typeof presides==='function'&&presides(e))?'tú':(e.presidente&&e.presidente.nombre)||'sin presidente'; const cl2=Object.keys(CLAUS).filter(k=>tiene(e,k)).map(k=>CLAUS[k].n).join(' · ')||'sin pacto';
+    const ops=[];
+    ops.push({t:'Convocar una asamblea',cat:'capital',d:'Proponer un dividendo, un aumento de capital o cambiar al gerente.',dis:socios(e).length?null:'No hay socios con quien votar',cerrar:true,run:()=>escenaAsamblea(e)});
+    ops.push({t:'El pacto de accionistas',cat:'compania',d:'Preferencia, mayoría reforzada y sindicato de voto.',dis:socios(e).length?null:'No hay socios con quien pactar',cerrar:true,run:()=>escenaPacto(e)});
+    ops.push({t:'Cambiar la forma legal ('+(f.sigla||'')+')',cat:'compania',d:'Reformar los estatutos en la Cámara de Comercio.',cerrar:false,run:()=>{ if(typeof window.escenaTransformar223==='function') window.escenaTransformar223(e); }});
+    ops.push({t:'Cerrar',cat:'legado',cerrar:true,run:()=>{}});
+    escena({rubro:'La compañía',titulo:E(e.nombre),ancho:true,cerrable:true,cuerpo:'<b>'+E(f.n||'')+'</b> ('+E(f.sigla||'')+') · preside <b>'+E(pres)+'</b> · '+(e.publica?'cotiza en bolsa':'privada')+'<br><small>Pacto: '+E(cl2)+'.</small>',html:'<table class="libro">'+filas+'</table>',opciones:ops}); }
+  function escenaGobierno(){ const L=comps().filter(e=>socios(e).length||otros(e).length); if(!L.length){ escena({rubro:'Gobierno',titulo:TIT,cerrable:true,cuerpo:'Todas tus compañías son tuyas y de nadie más: no hay a quien convocar.',opciones:[{t:'Cerrar',cat:'legado',run:()=>{}}]}); return; }
+    if(L.length===1){ escenaFicha(L[0]); return; }
+    escena({rubro:'Gobierno',titulo:TIT,ancho:true,cerrable:true,cuerpo:'Escoge una compañía para ver sus socios, su pacto y convocar una asamblea.',opciones:L.map(e=>({t:e.nombre+' · '+(forma(e).sigla||''),cat:'compania',d:otros(e).length+' accionista'+(otros(e).length===1?'':'s')+' · tu parte '+Math.round(miP(e)*100)+'%',cerrar:true,run:()=>escenaFicha(e)})).concat([{t:'Cerrar',cat:'legado',run:()=>{}}])}); }
+
+  /* ---------- los desafíos de los socios ---------- */
+  function evDividendos(e,h){ const v=Math.round(Math.max(0,(e.caja||0)*.2)); carga(h);
+    return {p:8,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h)&&(e.caja||0)>30,t:()=>'<b>'+E(h.nombre)+'</b>, con el '+Math.round(h.n/tot(e)*100)+'% de <b>'+E(e.nombre)+'</b>, pide dividendos: "Llevamos años viendo crecer la caja y nada de utilidades".',
+      o:[{t:'Convocar la asamblea y votar un dividendo',f:()=>{ setTimeout(()=>escenaPreVoto(e,'dividendos','tu',()=>{ try{ render(); }catch(x){} }),30); return 'Convocaste la asamblea: hablarán las acciones.'; }},
+         {t:'Pagarles ya un dividendo parcial ('+fm(v)+')',f:()=>{ if(v<=0) return 'No había caja.'; e.caja-=v; const mio=Math.round(v*miP(e)); S.efectivo+=mio; mover(h,10); otros(e).forEach(x=>{ if(x!==h) mover(x,3); }); return 'Pagaste '+fm(v)+' de dividendo en <b>'+E(e.nombre)+'</b>. A ti te llegaron '+fm(mio)+'. '+E(primer(h.nombre))+' quedó satisfecho.'; }},
+         {t:'Decirles que no es el momento',f:()=>{ mover(h,-10); if(h.tipo==='rival'&&chance(.4)){ h.quiere240='control'; return 'Dijiste que no. '+E(h.nombre)+' lo tomó como una ofensa y empezó a mirar el control.'; } return 'Dijiste que no. Quedó un silencio frío en la sala.'; }}]}; }
+  function evLlamado(e,h){ carga(h); const hum=h.tipo==='rival'?'una casa rival':h.tipo==='fondo'?'un fondo':'un socio';
+    return {p:8,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h),t:()=>'<b>'+E(h.nombre)+'</b>, '+hum+' con el '+Math.round(h.n/tot(e)*100)+'% de <b>'+E(e.nombre)+'</b>, propone un aumento de capital para entrar con más fuerza: "La compañía necesita plata fresca. Nosotros la ponemos."',
+      o:[{t:'Aceptar',f:()=>{ const r=aplicar(e,'capital',h,true); mover(h,8); return r; }},
+         {t:'Dar la pelea en asamblea',f:()=>{ setTimeout(()=>escenaPreVoto(e,'capital',h,()=>{ try{ render(); }catch(x){} }),30); return 'Convocaste la asamblea: hay que contar los votos.'; }},
+         {t:'Ofrecer comprarle su parte',f:()=>{ const precio=(typeof valuar==='function'?valuar(e):0)*h.n/tot(e)*1.12; if(S.efectivo<precio) return 'No te alcanzó la plata para comprarle su parte ('+fm(precio)+').'; S.efectivo-=precio; const mio=(e.holders||[]).find(x=>x.id==='tu'); if(mio) mio.n+=h.n; e.holders=e.holders.filter(x=>x!==h); return 'Le compraste su parte por '+fm(precio)+'. <b>'+E(e.nombre)+'</b> queda más tuya.'; }}]}; }
+  function evSocioVende(e,h){ carga(h); const base=(typeof valuar==='function'?valuar(e):0)*h.n/tot(e); const precio=base*(tiene(e,'preferencia')?.92:1.05);
+    return {p:8,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h),t:()=>'<b>'+E(h.nombre)+'</b> quiere vender su '+Math.round(h.n/tot(e)*100)+'% de <b>'+E(e.nombre)+'</b>. '+(tiene(e,'preferencia')?'Por el pacto, tiene que ofrecértelo primero.':'No hay pacto: puede venderle a quien quiera.'),
+      o:[{t:'Comprarle su parte ('+fm(precio)+')',f:()=>{ if(S.efectivo<precio) return 'No te alcanzó la plata ('+fm(precio)+').'; S.efectivo-=precio; const mio=(e.holders||[]).find(x=>x.id==='tu'); if(mio) mio.n+=h.n; else e.holders.push({id:'tu',nombre:'Tú',tipo:'control',n:h.n}); e.holders=e.holders.filter(x=>x!==h); return 'Le compraste su parte a '+E(h.nombre)+'. Tu parte en <b>'+E(e.nombre)+'</b> sube al '+Math.round(miP(e)*100)+'%.'; }},
+         {t:'Dejar que busque comprador',f:()=>{ if(tiene(e,'preferencia')){ mover(h,-3); return 'Por el pacto, se lo ofreció a otros socios primero y la venta quedó entre ustedes.'; } if(chance(.5)){ const r=(typeof rivalesVivas==='function'?rivalesVivas():[])[0]; const nom=r?'Los '+r.apellido:'Un grupo nuevo'; h.nombre=nom; h.tipo='rival'; h.humor240=22; h.quiere240='control'; return 'Se lo vendió a <b>'+E(nom)+'</b>, que no te quiere bien. Ahora tienes a un rival sentado en la mesa.'; } h.nombre='Un inversionista'; h.tipo='socio'; h.humor240=55; return 'Se lo vendió a un inversionista tranquilo. Todo sigue más o menos igual.'; }}]}; }
+  function evOferta(e,h){ carga(h); const fee=Math.max(4,Math.round(pat()*.003));
+    return {p:7,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h)&&!tiene(e,'preferencia'),t:()=>'<b>'+E(h.nombre)+'</b> te propone firmar un pacto de accionistas en <b>'+E(e.nombre)+'</b>: "Para que ninguno de los dos se despierte con un extraño en la mesa."',
+      o:[{t:'Firmar (derecho de preferencia y sindicato, '+fm(fee*2)+')',f:()=>{ tom(fee*2); firmar(e,'preferencia'); firmar(e,'sindicato'); mover(h,6); return 'Firmaron el pacto: preferencia y sindicato de voto en <b>'+E(e.nombre)+'</b>.'; }},
+         {t:'Dejarlo para después',f:()=>{ mover(h,-2); return 'Dijiste que lo hablaban otro día. Él tomó nota.'; }}]}; }
+
+  /* ---------- el año ---------- */
+  function anual(){ if(!ACTIVO()||nino()||(S.p.edad||0)<18) return; if(cola.length>=2) return; const G=comps();
+    G.forEach(e=>{ otros(e).forEach(h=>{ carga(h); mover(h,(e.utilidad||0)>0?1:-2); }); });
+    const L=G.filter(e=>con(e).length); if(!L.length||!chance(.14)) return; const e=L[ri(0,L.length-1)], h=con(e).sort((a,b)=>b.n-a.n)[0]; if(!h) return; carga(h);
+    const k=[()=>(h.quiere240==='dividendos'||humor(h)<45)&&(e.caja||0)>30?evDividendos(e,h):null,()=>(h.tipo==='fondo'||h.tipo==='rival'||h.quiere240==='control')?evLlamado(e,h):null,()=>(h.quiere240==='salir'||chance(.3))?evSocioVende(e,h):null,()=>!tiene(e,'preferencia')?evOferta(e,h):null];
+    for(let i=0;i<8;i++){ const ev=k[ri(0,k.length-1)](); if(ev){ cola.push(ev); return; } } }
+
+  /* ---------- enganches ---------- */
+  function wrapDefensa(){ const old=window.defensaRival; if(typeof old!=='function'||window.__SA240_DEF) return; window.__SA240_DEF=true;
+    window.defensaRival=function(r){ try{ const e=S.emp; if(e&&tiene(e,'preferencia')&&chance(.6)){ log('El pacto de accionistas frenó a los '+E(r.apellido)+': ningún socio podía venderles sin ofrecerte primero.','bien'); return; } }catch(x){ console.error(x); } return old.apply(this,arguments); }; }
+  function wrapPaso(){ const old=window.pasarAnio; if(typeof old!=='function'||window.__SA240_PASO) return; window.__SA240_PASO=true; window.pasarAnio=function(){ const r=old.apply(this,arguments); try{ if(S&&S.p&&!S.muerto) anual(); }catch(e){ console.error(e); } return r; }; }
+  function grupo(){ const G=window.GRUPOS_91; if(!Array.isArray(G)) return; const g=G.find(x=>x.id==='corporativo'); if(!g||!Array.isArray(g.miembros)) return; if(!g.miembros.some(m=>m[1]===TIT)) g.miembros.push(['Gobierno',TIT]); }
+  function wrapAcciones(){ const old=window.listaAcciones; if(typeof old!=='function'||window.__SA240_ACC) return; window.__SA240_ACC=true;
+    window.listaAcciones=function(){ try{ grupo(); }catch(e){} const L=old.apply(this,arguments);
+      try{ if(Array.isArray(L)&&ACTIVO()&&!nino()&&(S.p.edad||0)>=18&&comps().some(e=>otros(e).length)&&!L.some(x=>x&&x.t===TIT)) L.push({t:TIT,cat:'capital',d:'Los socios de cada compañía con su ánimo, el pacto de accionistas y la asamblea donde se vota.',mov:0,modal:true,run:()=>escenaGobierno()}); }catch(x){ console.error(x); }
+      try{ if(typeof window.replegarAcciones192==='function') window.replegarAcciones192(L); }catch(e){}
+      return L; }; window.listaAcciones.__v240=true; }
+  function wrapCat(){ const old=window.catDe; if(typeof old!=='function'||window.__SA240_CAT) return; window.__SA240_CAT=true; window.catDe=function(t){ if(t===TIT) return 'capital'; return old.apply(this,arguments); }; }
+
+  function init240(){ wrapDefensa(); wrapPaso(); wrapAcciones(); wrapCat(); try{ grupo(); }catch(e){}
+    Object.assign(window,{escenaGobierno240:escenaGobierno,escenaFicha240:escenaFicha,escenaPacto240:escenaPacto,escenaAsamblea240:escenaAsamblea,escenaPreVoto240:escenaPreVoto,escenaVoto240:escenaVoto,contarVotos240:contar,aplicarVoto240:aplicar,firmarPacto240:firmar,pactoDe240:pacto,humorSocio240:humor,cargarSocio240:carga,anualGobierno240:anual,CLAUSULAS_240:CLAUS,PROPUESTAS_240:PROPS,
+      eventosGobierno240:{dividendos:evDividendos,llamado:evLlamado,vende:evSocioVende,oferta:evOferta}}); }
+  window.__SA240={version:V240};
+  init240(); setTimeout(init240,40); setTimeout(init240,220); setTimeout(init240,650); setTimeout(init240,950); setTimeout(init240,1500);
 })();
 </script>
 
