@@ -139,9 +139,11 @@ window.ESPANA = window.ESPANA || {};
     vida(E, p, texto) { if (p) { p.vida.push([E.anio, texto]); if (p.vida.length > 14) p.vida.shift(); } },
 
     /* ── Mortalidad ── */
+    /* Quien pasó la guerra en el extranjero (decisión de 1936) no sufre su mortalidad */
+    exiliado: (E, p) => !!E.casa.marcas.exilio1936 && p.rama === 'casa',
     mortHist(E, p, edad) {
       const y = E.anio; let m = 1;
-      if (y >= 1936 && y <= 1939) m *= (p.sexo === 'H' && edad >= 17 && edad <= 45) ? 3.5 : 1.5;
+      if (y >= 1936 && y <= 1939 && !P.exiliado(E, p)) m *= (p.sexo === 'H' && edad >= 17 && edad <= 45) ? 3.5 : 1.5;
       if (y >= 1939 && y <= 1942) m *= 1.35;
       if (y === 1918) m *= (edad >= 18 && edad <= 45) ? 3.2 : 1.8;
       if (y === 1834 || y === 1855 || y === 1885) m *= 1.9;
@@ -167,7 +169,7 @@ window.ESPANA = window.ESPANA || {};
     },
     causa(E, p, edad) {
       const y = E.anio;
-      if (y >= 1936 && y <= 1939 && p.sexo === 'H' && edad >= 17 && edad <= 45 && U.chance(.6)) return 'guerra';
+      if (y >= 1936 && y <= 1939 && p.sexo === 'H' && edad >= 17 && edad <= 45 && !P.exiliado(E, p) && U.chance(.6)) return 'guerra';
       if ([1918, 1834, 1855, 1885, 1800, 1804, 2020].includes(y) && U.chance(.55)) return 'epidemia';
       const c = p.oficio && D().carrera(p.oficio.id);
       if (c && c.riesgo && c.riesgo > .01 && U.chance(.5)) return 'cogida';

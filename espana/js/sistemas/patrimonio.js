@@ -274,6 +274,8 @@ window.ESPANA = window.ESPANA || {};
       const y = E.anio, I = E.informe, ciclo = E.mundo.ciclo;
       let rUrb = 0, rRus = 0, mRenta = 0, mViv = 0;
       const nDir = E.bienes.filter(b => b.uso === 'directa').length;
+      /* Revalorizaciones propias de un bien (suelo que se recalifica, una zona que se pone de moda…) */
+      for (const b of E.bienes) if (b.crece) { if (b.crece.hasta >= y) b.base *= 1 + b.crece.tasa; else delete b.crece; }
       for (const b of E.bienes) {
         const s = D().sub(b.sub), v = Patrimonio.valor(E, b);
         const r = Patrimonio.renta(E, b, s, v, nDir);

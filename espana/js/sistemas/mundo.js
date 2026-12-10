@@ -104,6 +104,17 @@ window.ESPANA = window.ESPANA || {};
       return s;
     },
 
+    /* Una finca rústica de la región, con un valor lo más cercano posible al objetivo. Devuelve { b, sobra } (sin añadirla a la casa). */
+    nuevaFinca(E, objetivo, o) {
+      o = o || {};
+      const reg = D().region(o.region || E.casa.region), y = E.anio;
+      const subs = Object.keys(reg.fincas).map(id => D().sub(id)).filter(s => s && enEra(s, y));
+      const s = U.pesado(subs, x => reg.fincas[x.id] * Math.exp(-Math.abs(Math.log(Math.max(.01, objetivo) / (Math.sqrt(x.v[0] * x.v[1]) * RHO))) * 1.2)) || subs[0];
+      const base = U.clamp(objetivo, s.v[0] * .5 * RHO, s.v[1] * 1.3 * RHO);
+      const b = Pat().crearBien(E, s.id, { base, region: reg.id, ciudad: o.ciudad || Mundo.ciudadAleatoria(reg.id) || E.casa.ciudad, uso: o.uso || 'arriendo', compra: o.compra, heredado: !!o.heredado });
+      return { b, sobra: Math.max(0, objetivo - base) };
+    },
+
     /* ── Riqueza según el origen ── */
     riqueza(E, o, rho) {
       const W = rho * RHO, y = E.anio, reg = D().region(E.casa.region), m = o.mix || {};
@@ -126,14 +137,10 @@ window.ESPANA = window.ESPANA || {};
         let n = U.ri(m.rural[1][0], m.rural[1][1]);
         n = Math.max(1, Math.min(n, Math.floor(total / (1.8 * RHO))));
         const pesos = Array.from({ length: n }, () => Math.exp(U.gauss(0, .5))), tp = U.suma(pesos);
-        const subs = Object.keys(reg.fincas).map(id => D().sub(id)).filter(s => s && enEra(s, y));
         for (let i = 0; i < n; i++) {
-          const objetivo = total * pesos[i] / tp;
-          const s = U.pesado(subs, x => reg.fincas[x.id] * Math.exp(-Math.abs(Math.log(Math.max(.01, objetivo) / (Math.sqrt(x.v[0] * x.v[1]) * RHO))) * 1.2)) || subs[0];
-          const base = U.clamp(objetivo, s.v[0] * .5 * RHO, s.v[1] * 1.3 * RHO);
-          cash += Math.max(0, objetivo - base);
-          const ciudad = Mundo.ciudadAleatoria(E.casa.region) || E.casa.ciudad;
-          Pat().anadirBien(E, Pat().crearBien(E, s.id, { base, ciudad, uso: 'arriendo', heredado: true }));
+          const f = Mundo.nuevaFinca(E, total * pesos[i] / tp, { heredado: true });
+          cash += f.sobra;
+          Pat().anadirBien(E, f.b);
         }
       }
       if (m.urbano) {
@@ -288,7 +295,6 @@ window.ESPANA = window.ESPANA || {};
       Pat().elegirVivienda(E);
       Pat().generarOfertas(E);
       C.Casa.recorte(E, true, true);
-      if (C.Historia && C.Historia.inicializar) C.Historia.inicializar(E);
 
       const neto = Pat().neto(E);
       cs.records.maxPatri = neto; cs.records.maxAnio = anio; cs.records.hijos = P().hijos(E, J, false).length;
@@ -299,6 +305,7 @@ window.ESPANA = window.ESPANA || {};
       Efx().log(E, `${anio}. ${P().nombre(J, true)} ${J.sexo === 'M' ? 'hereda' : 'hereda'} la casa de su padre en ${D().ciudad(ciudad).n}. ` +
         (sit ? `Vive con ${sit.sexo === 'M' ? 'su esposa' : 'su esposo'} ${P().nombre(sit)}` + (hs.length ? ` y ${hs.length} ${hs.length === 1 ? 'hijo' : 'hijos'}.` : '.') : 'Vive sin pareja.') +
         ' ' + (typeof o.t === 'function' ? o.t(anio) : o.t), 'hito');
+      if (C.Historia && C.Historia.inicializar) C.Historia.inicializar(E);
       C.Bus.emit('nueva', E);
       return E;
     },

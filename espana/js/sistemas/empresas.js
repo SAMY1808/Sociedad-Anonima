@@ -61,6 +61,7 @@ window.ESPANA = window.ESPANA || {};
       const dir = em.director && em.director !== 'gerente' ? E.personas[em.director] : P().jefe(E);
       let m = s.roe * (1 + s.beta * E.mundo.ciclo) * ((reg && reg.voc[s.id]) || 1) * em.gestion;
       m += (E.mundo.shocks && E.mundo.shocks[s.id]) || 0;
+      if (em.efecto && em.efecto.hasta >= E.anio) m += em.efecto.d || 0;     // efecto temporal de una decisión o un suceso (boicot, ERTE, huelga…)
       const esc = em.valor / RHO, tope = Math.max(10, s.cap * 40);
       if (esc > tope) m *= Math.pow(tope / esc, .3);
       const sd = s.vol * .4 * (dir ? P().rasgoMod(dir, 'vol', 1) : 1);
@@ -104,12 +105,14 @@ window.ESPANA = window.ESPANA || {};
           }
           continue;
         }
+        if (em.efecto && em.efecto.hasta < y) em.efecto = null;
         em.gestion = Empresas.gestionDe(E, em);
         const r = Empresas.roe(E, em);
         const ben = em.valor * r, f = D().forma(em.forma);
         if (ben > 0) {
           const impSoc = f.fisc === 'sociedad' ? ben * Imp().sociedades(y) : 0;
-          const neto = ben - impSoc, div = neto * em.payout;
+          const po = em.efecto && em.efecto.payout != null ? em.efecto.payout : em.payout;
+          const neto = ben - impSoc, div = neto * po;
           em.valor += neto - div;
           const cash = div * em.part;
           if (f.fisc === 'sociedad') {
