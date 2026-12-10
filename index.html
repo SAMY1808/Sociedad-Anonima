@@ -1414,7 +1414,7 @@ svg.foto116{display:block;background:#1d2a23}
 </head>
 <body>
 
-<div class="version-badge" id="versionBadge">v237</div>
+<div class="version-badge" id="versionBadge">v238</div>
 
 <div id="portada" class="wrap portada">
   <div class="marca">Sociedad<em>Anónima</em></div>
@@ -41167,6 +41167,245 @@ install();setTimeout(install,1200);
   init237(); setTimeout(init237,40); setTimeout(init237,220); setTimeout(init237,650); setTimeout(init237,950); setTimeout(init237,1500);
   setTimeout(tick,900); setTimeout(tick,2000);
   window.__SA237={version:V237};
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v238 · PADRINOS Y COMPADRAZGO
+   El bautizo tenía nombre pero no tenía padrinos, y en esta parte del mundo
+   el padrino es una alianza para toda la vida:
+   1. LOS PADRINOS SE ESCOGEN. Después del nombre, la casa decide quién será
+      el padrino (o la madrina): alguien de la familia, un socio, un hombre con
+      cargo, el banquero, alguien de la casa que ha servido siempre, la casa de
+      la pareja o, si se quiere, una casa rival. Cada uno trae su lazo, su
+      costo y lo que se espera de él.
+   2. EL LAZO SE CUIDA. Los compadres de la casa tienen un lazo (0 a 100) que
+      baja si no se atiende. Con el lazo alto hacen favores: abren una puerta,
+      presentan un negocio, cuidan al ahijado, abren una línea de crédito,
+      frenan a una casa rival. Con el lazo bajo se enfrían, se enojan y rompen.
+   3. TAMBIÉN TE LO PIDEN A TI. Te piden que seas padrino de un hijo ajeno. Si
+      aceptas ganas un ahijado, y los ahijados piden (el colegio, un puesto, la
+      boda) y agradecen.
+   4. LO QUE SE SABE. Un compadre de confianza puede ofrecerse a guardar uno de
+      los secretos de la casa; si el lazo después se rompe, habla.
+   5. SE HEREDA. El padrino del heredero sigue ahí cuando le toca la casa: lo
+      ayuda de vez en cuando y, al morir, le deja algo.
+   Todo se cuenta sin escenas gráficas. Las costumbres son aproximadas.
+   ========================================================================== */
+(function(){
+  const V238='v238';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const pat=()=>{ try{ const x=patrimonio(); return isFinite(x)?Math.max(0,x):0; }catch(e){ return 0; } };
+  const tom=x=>{ const u=Math.min(Math.max(0,x),Math.max(0,S.efectivo)); S.efectivo-=u; return u; };
+  const prest=(n,t)=>{ try{ moverPrestigio(n,t||''); }catch(e){} };
+  const primer=n=>String(n||'').split(' ')[0];
+  const cap=s=>String(s||'').charAt(0).toUpperCase()+String(s||'').slice(1);
+  const comps=()=>{ try{ return companias(); }catch(e){ return []; } };
+  const hijos=()=>((S&&S.familia&&S.familia.hijos)||[]).filter(h=>h&&h.vivo!==false&&!h.muerto);
+  const TIT='Los compadres de la casa';
+
+  /* ---------- el estado ---------- */
+  const ST=()=>{ if(!S.padrinos238||typeof S.padrinos238!=='object') S.padrinos238={compadres:[],ahijados:[],mio:null,saltados:[]}; const s=S.padrinos238;
+    ['compadres','ahijados','saltados'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; }); return s; };
+  const vivos=()=>ST().compadres.filter(c=>!c.muerto&&!c.roto);
+  const ahijadosVivos=()=>ST().ahijados.filter(a=>!a.fin);
+  const idn=()=>'c'+Date.now().toString(36)+ri(10,99);
+
+  /* ---------- los tipos de compadre ---------- */
+  const TIPOS={
+    familia:{n:'de la familia',lazo:72,disc:60,d:'Sangre con la que ya cuentas. El vínculo se refuerza, pero no abre puertas nuevas.'},
+    socio:{n:'un socio de tus negocios',lazo:62,disc:50,d:'Amarra una sociedad: se hablan claro y se presentan negocios.'},
+    poderoso:{n:'un hombre con cargo',lazo:55,disc:40,d:'Un funcionario o político con influencia. Abre puertas; luego cobra.'},
+    banquero:{n:'el banquero de la casa',lazo:58,disc:65,d:'Quien maneja el crédito y las cuentas. Discreto, interesado.'},
+    leal:{n:'alguien de la casa',lazo:80,disc:85,d:'El mayordomo, el capataz o la nodriza de siempre. Lealtad total, poca influencia.'},
+    pareja:{n:'de la casa de tu pareja',lazo:65,disc:55,d:'Amarra las dos familias y calma las tensiones.'},
+    rival:{n:'de una casa rival',lazo:40,disc:30,d:'Hacerse compadre del enemigo: lo calma, pero te compromete.'}
+  };
+  const LAB=c=>{ const t=TIPOS[c.tipo]||{}; return (c.sexo==='m'?'madrina':'padrino'); };
+
+  function persona(sexo){ const ciudad=(S.p&&S.p.ciudad)||'Bogotá'; let n='';
+    try{ n=nombreLocal(ciudad,sexo)+' '+apellidoCiudad(ciudad); }catch(e){ n=(sexo==='m'?'María':'José')+' Gómez'; }
+    return n; }
+
+  /* ---------- a quién se puede escoger ---------- */
+  function candidatos(h){ const L=[]; const ya=new Set(vivos().map(c=>c.nombre));
+    const add=(o)=>{ if(!o||ya.has(o.nombre)) return; ya.add(o.nombre); L.push(o); };
+    const fam=(S.parientes||[]).filter(p=>p&&p.vivo&&(p.edad||0)>=24&&['hermano','hermana','tío','tía','primo','prima'].includes(p.rel)).sort((a,b)=>(b.afecto||0)-(a.afecto||0));
+    if(fam[0]){ const p=fam[0]; add({tipo:'familia',nombre:(typeof nombrePariente==='function'?nombrePariente(p):p.nombre),sexo:p.sexo,pid:p.pid,d:cap(p.rel)+' tuyo, el más cercano.'}); }
+    const pa=S.familia&&S.familia.pareja;
+    if(pa&&pa.casa&&pa.casa.apellido){ const sx=chance(.5)?'h':'m'; add({tipo:'pareja',nombre:nombreLocal(S.p.ciudad,sx)+' '+pa.casa.apellido,sexo:sx,d:'De los '+pa.casa.apellido+', la casa de '+primer(pa.nombre)+'.'}); }
+    if(comps().length){ const sx=chance(.7)?'h':'m'; add({tipo:'socio',nombre:persona(sx),sexo:sx,d:'Un socio de '+comps()[0].nombre+'.'}); }
+    if((S.p.redes||0)>=35||prestigioN()>=25){ const sx=chance(.8)?'h':'m'; add({tipo:'poderoso',nombre:persona(sx),sexo:sx,d:(A()<1940?'Un notable con cargo en la gobernación.':'Un funcionario con peso en la capital.')}); }
+    if(pat()>=300&&A()>=1880){ const sx=chance(.85)?'h':'m'; add({tipo:'banquero',nombre:persona(sx),sexo:sx,d:'Quien lleva las cuentas de la casa.'}); }
+    { const sx=chance(.5)?'h':'m'; add({tipo:'leal',nombre:persona(sx),sexo:sx,d:'Lleva toda la vida en la casa y quiere al niño como suyo.'}); }
+    try{ const rv=(typeof rivalesVivas==='function'?rivalesVivas():[]).filter(r=>r&&r.agresiva!==false); if(rv.length&&prestigioN()>=20){ const r=rv[ri(0,rv.length-1)]; const sx=chance(.5)?'h':'m'; add({tipo:'rival',nombre:nombreLocal(S.p.ciudad,sx)+' '+r.apellido,sexo:sx,rid:r.rid,d:'De los '+r.apellido+', que no te quieren bien.'}); } }catch(e){}
+    return L.slice(0,5); }
+  const prestigioN=()=>{ try{ const x=prestigio(); return isFinite(x)?x:0; }catch(e){ return 0; } };
+
+  function costoCeremonia(){ return Math.max(2,Math.round(pat()*.003)); }
+
+  function elegir(h,o,regalo){ const S0=ST(); const t=TIPOS[o.tipo];
+    const c={id:idn(),nombre:o.nombre,sexo:o.sexo,tipo:o.tipo,desde:A(),lazo:cl(t.lazo+(regalo?6:0),0,100),hijo:h.fid||h.nombre,hijoNombre:h.nombre,edad0:ri(30,58),pid:o.pid||null,rid:o.rid||null,ult:A()};
+    S0.compadres.push(c); h.padrino238=c.id;
+    // lo que pasa de inmediato
+    if(o.tipo==='familia'&&o.pid){ const p=(S.parientes||[]).find(x=>x.pid===o.pid); if(p) p.afecto=cl((p.afecto||60)+8,0,100); }
+    if(o.tipo==='pareja'){ const pa=S.familia&&S.familia.pareja; if(pa) pa.paciencia=cl((pa.paciencia||60)+7,0,100); }
+    if(o.tipo==='poderoso'){ prest(1,'un padrino con cargo'); S.p.redes=cl((S.p.redes||0)+4,0,100); }
+    if(o.tipo==='socio'){ S.p.redes=cl((S.p.redes||0)+2,0,100); }
+    if(o.tipo==='rival'){ try{ const r=(S.rivales||[]).find(x=>x.rid===o.rid); if(r){ r.agresiva=false; r.compadre238=A(); } }catch(e){} prest(1,'hacerse compadre de una casa rival'); }
+    log('<b>'+E(o.nombre)+'</b> será '+(o.sexo==='m'?'la madrina':'el padrino')+' de <b>'+E(h.nombre)+'</b>. Desde hoy son compadres.','hito');
+    hito((o.sexo==='m'?'Madrina de ':'Padrino de ')+h.nombre+': '+o.nombre);
+    return c; }
+
+  function escenaPadrinos(h,luego){ const L=candidatos(h); const costo=costoCeremonia();
+    const fin=()=>{ if(typeof luego==='function') luego(); else { try{ render(); }catch(e){} } };
+    if(!L.length){ ST().saltados.push(h.fid||h.nombre); fin(); return; }
+    const ops=L.map(o=>({t:o.nombre+' · '+(TIPOS[o.tipo].n),cat:'familia',d:o.d+' '+TIPOS[o.tipo].d,cerrar:true,run:()=>{ tom(costo); elegir(h,o,false); fin(); }}));
+    ops.push({t:'Que sea una ceremonia grande, con regalo ('+fm(costo*3)+')',cat:'familia',d:'Escoges al primero de la lista y la casa se luce: el lazo nace más fuerte.',dis:S.efectivo<costo*3?'No te alcanza':null,cerrar:true,run:()=>{ tom(costo*3); prest(1,'un bautizo de sociedad'); elegir(h,L[0],true); fin(); }});
+    ops.push({t:'Sin padrinos',cat:'legado',d:'Un bautizo sencillo, en familia. Nadie queda comprometido.',cerrar:true,run:()=>{ ST().saltados.push(h.fid||h.nombre); log('<b>'+E(h.nombre)+'</b> se bautizó sin padrinos, solo en familia.'); fin(); }});
+    escena({rubro:'El bautizo',titulo:'¿Quién será el padrino de '+E(h.nombre)+'?',ancho:true,cerrable:false,
+      cuerpo:'Aquí el padrino no es un adorno: se vuelve compadre tuyo para toda la vida. Ayuda cuando el lazo está firme, cobra cuando le conviene y se enfría si no se le atiende. La ceremonia cuesta cerca de <b>'+fm(costo)+'</b>.',opciones:ops}); }
+
+  /* ---------- el bautizo: engancharse al final del nombre ---------- */
+  function wrapBautizo(){ const old=window.escenaBautizo; if(typeof old!=='function'||window.__SA238_BAU) return; window.__SA238_BAU=true;
+    window.escenaBautizo=function(h,motivo,luego){ if(!h||!ACTIVO()||nino()||h.padrino238||(S.padrinos238&&S.padrinos238.saltados&&S.padrinos238.saltados.indexOf(h.fid||h.nombre)>=0)||(h.edad||0)>3) return old.apply(this,arguments);
+      return old.call(this,h,motivo,function(){ try{ escenaPadrinos(h,luego); }catch(e){ console.error(e); if(typeof luego==='function') luego(); else render(); } }); }; }
+  /* los nacimientos pasan por la pantalla de nombre del registro civil: ahí se anota el hijo y se abre la escena cuando ya se despejó el camino */
+  const libre=()=>!document.querySelector('#escenaHost .lienzo');
+  let ABIERTO=false;
+  function tick(){ try{ if(!ACTIVO()||nino()||!libre()) return; const s=ST();
+      const h=hijos().find(x=>x&&!x.padrino238&&x.nombre118===true&&(x.nacido!=null?(A()-x.nacido)<=1:(x.edad||0)<=1)&&(x.edad||0)<=1&&s.saltados.indexOf(x.fid||x.nombre)<0&&!ABIERTO&&x.origen!=='adopcion'&&x.origen!=='acogida'&&!x.medio227);
+      if(!h) return; ABIERTO=true; escenaPadrinos(h,()=>{ ABIERTO=false; try{ render(); }catch(e){} }); }catch(e){ console.error(e); ABIERTO=false; } }
+
+  /* ---------- lo que hacen los compadres ---------- */
+  function ahijadoDe(c){ return hijos().find(h=>(h.fid||h.nombre)===c.hijo)||null; }
+  function evFavor(c){ const h=ahijadoDe(c); const g=Math.round(Math.max(8,pat()*.01*rnd(.6,1.8))); const cs=comps(); const lab=cap(LAB(c));
+    const t0='<b>'+E(c.nombre)+'</b>, '+(c.sexo==='m'?'tu comadre':'tu compadre')+', ';
+    if(c.tipo==='socio'&&cs.length) return {p:7,c:()=>ACTIVO()&&!c.muerto&&!c.roto,t:()=>t0+'te presenta una oportunidad: un negocio que "no se le ofrece a cualquiera".',
+      o:[{t:'Entrar al negocio',f:()=>{ if(chance(.72)){ S.efectivo+=g; c.lazo=cl(c.lazo+6,0,100); return 'Salió bien: ganaste '+fm(g)+' y el compadrazgo se afianzó.'; } const p=tom(Math.round(g*.6)); c.lazo=cl(c.lazo-6,0,100); return 'Salió mal. Perdiste '+fm(p)+' y quedó una incomodidad entre compadres.'; }},
+         {t:'Agradecer y decir que no',f:()=>{ c.lazo=cl(c.lazo-3,0,100); return 'Lo tomó con elegancia, pero se acordará.'; }}]};
+    if(c.tipo==='poderoso') return {p:7,c:()=>ACTIVO()&&!c.muerto&&!c.roto,t:()=>t0+'puede abrirte una puerta en el gobierno si se la pides.',
+      o:[{t:'Pedirle que mueva una influencia',f:()=>{ S.p.redes=cl((S.p.redes||0)+10,0,100); prest(1,'el compadre con cargo'); c.lazo=cl(c.lazo-4,0,100); return 'La puerta se abrió. Quedaste debiendo un favor y los contactos subieron.'; }},
+         {t:'No abusar del compadrazgo',f:()=>{ c.lazo=cl(c.lazo+5,0,100); prest(1,'no abusó de un compadre'); return 'Apreció el gesto: no todos lo hacen.'; }}]};
+    if(c.tipo==='banquero'&&cs.length){ const e=cs[ri(0,cs.length-1)]; const x=Math.round(Math.max(20,((typeof valuar==='function'?valuar(e):0)||0)*.06));
+      return {p:7,c:()=>ACTIVO()&&!c.muerto&&!c.roto&&cs.includes(e),t:()=>t0+'te ofrece una línea de crédito con tasa de amigo para <b>'+E(e.nombre)+'</b>.',
+        o:[{t:'Aceptar '+fm(x)+' de deuda con buena tasa',f:()=>{ e.deuda=(e.deuda||0)+x; e.caja=(e.caja||0)+x; c.lazo=cl(c.lazo+4,0,100); return 'La compañía recibió '+fm(x)+'. Es deuda, pero cara no es.'; }},
+           {t:'Dejarlo para otra vez',f:()=>{ return 'Lo dejaste pasar. La oferta sigue en pie.'; }}]}; }
+    if(c.tipo==='rival'&&c.rid){ const r=(S.rivales||[]).find(x=>x.rid===c.rid); if(r) return {p:7,c:()=>ACTIVO()&&!c.muerto&&!c.roto,t:()=>t0+'te cuenta, entre copas, que los '+E(r.apellido)+' pensaban salir a comprarte.',
+      o:[{t:'Darle las gracias y moverte antes',f:()=>{ r.agresiva=false; c.lazo=cl(c.lazo+6,0,100); prest(1,'se anticipó a una casa rival'); return 'Te adelantaste. Los '+E(r.apellido)+' encontraron la puerta cerrada.'; }},
+         {t:'Fingir que no oíste',f:()=>{ return 'No hiciste nada. Ojalá no haya sido un aviso.'; }}]}; }
+    if(c.tipo==='pareja'&&S.familia&&S.familia.pareja) return {p:7,c:()=>ACTIVO()&&!c.muerto&&!c.roto&&!!(S.familia&&S.familia.pareja),t:()=>t0+'intercede en una discusión de la casa y baja la tensión con la otra familia.',
+      o:[{t:'Escucharlo',f:()=>{ S.familia.pareja.paciencia=cl((S.familia.pareja.paciencia||60)+9,0,100); c.lazo=cl(c.lazo+4,0,100); return 'Hubo paz en la mesa de Navidad. El compadrazgo hizo su trabajo.'; }}]};
+    if(h) return {p:7,c:()=>ACTIVO()&&!c.muerto&&!c.roto&&!!ahijadoDe(c),t:()=>t0+'se acordó de su ahijado: '+E(h.nombre)+' cumple años y '+lab.toLowerCase()+' quiere hacerle un regalo que "se recuerde".',
+      o:[{t:'Dejar que lo cuide un fin de semana',f:()=>{ h.vinculo=cl((h.vinculo||55)+5,0,100); h.formacion=cl((h.formacion||0)+5,0,100); c.lazo=cl(c.lazo+5,0,100); return E(h.nombre)+' volvió feliz y aprendió algo de su '+lab.toLowerCase()+'.'; }},
+         {t:'Aceptar el regalo y nada más',f:()=>{ h.vinculo=cl((h.vinculo||55)+2,0,100); return 'Fue un lindo detalle.'; }}]};
+    return null; }
+
+  function evPide(c){ const g=Math.round(Math.max(10,pat()*.012*rnd(.6,1.6)));
+    const razones=[['necesita plata para no perder la finca','Ayudarlo con '+fm(g),()=>{ tom(g); c.lazo=cl(c.lazo+12,0,100); return 'Le diste '+fm(g)+'. Dijo que "un compadre es un compadre".'; }],
+      ['quiere que recibas a su hijo en una de tus compañías','Darle un puesto al muchacho',()=>{ const e=comps()[0]; if(e) e.moral=cl((e.moral||50)-2,0,100); c.lazo=cl(c.lazo+10,0,100); return 'El muchacho entró a trabajar. No es el mejor, pero es de la casa.'; }],
+      ['te pide que lo recomiendes con alguien importante','Poner una buena palabra',()=>{ c.lazo=cl(c.lazo+9,0,100); S.p.redes=cl((S.p.redes||0)-2,0,100); return 'Pusiste tu nombre por él. Ahora tú también respondes.'; }]];
+    const r=razones[ri(0,razones.length-1)];
+    return {p:8,c:()=>ACTIVO()&&!c.muerto&&!c.roto,t:()=>'<b>'+E(c.nombre)+'</b>, '+(c.sexo==='m'?'tu comadre':'tu compadre')+', '+r[0]+'. No lo dice con rodeos: pide como se le pide al compadre.',
+      o:[{t:r[1],f:r[2]},{t:'Decirle que ahora no se puede',f:()=>{ c.lazo=cl(c.lazo-13,0,100); return 'Entendió, pero no le gustó. Un compadre no esperaba un no.'; }}]}; }
+
+  function evSecreto(c,s){ const lab=(typeof window.etiquetaSecreto236==='function'&&window.etiquetaSecreto236(s))||'un asunto de la casa';
+    return {p:9,c:()=>ACTIVO()&&!c.muerto&&!c.roto&&(S.secretos236||[]).includes(s),t:()=>'<b>'+E(c.nombre)+'</b> sabe más de lo que debería de '+E(lab)+' y te lo dice a la cara: "Para eso estamos los compadres. Yo lo guardo."',
+      o:[{t:'Dejar que lo guarde',f:()=>{ s.riesgo=cl(s.riesgo-12,3,100); s.compadre238=c.id; c.lazo=cl(c.lazo+4,0,100); return E(c.nombre)+' guardará el secreto. Mientras el lazo aguante.'; }},
+         {t:'Decirle que no hay nada que guardar',f:()=>{ c.lazo=cl(c.lazo-2,0,100); return 'Lo negaste. Él te miró como quien no te cree.'; }}]}; }
+  function evTraicion(c,s){ return {p:12,c:()=>ACTIVO()&&(S.secretos236||[]).includes(s),t:()=>'<b>'+E(c.nombre)+'</b> estaba enojado y habló. Lo que le tocó guardar anda en boca de otros.',
+    o:[{t:'Ver qué pasó',f:()=>{ c.roto=true; s.compadre238=null; try{ if(typeof window.golpeSecreto236==='function') return window.golpeSecreto236(s,1); }catch(e){} return 'Se supo.'; }}]}; }
+  function evRuptura(c){ return {p:8,c:()=>ACTIVO()&&!c.muerto&&!c.roto,t:()=>'<b>'+E(c.nombre)+'</b> llevaba años sin que lo visitaran. Mandó a decir que el compadrazgo "se acabó el día que se acabó la confianza".',
+    o:[{t:'Ir a buscarlo y arreglarlo',f:()=>{ const x=tom(Math.max(4,Math.round(pat()*.004))); if(chance(.55)){ c.lazo=cl(c.lazo+35,0,100); return 'Hablaron toda la tarde. Costó '+fm(x)+' y quedó el compadrazgo.'; } c.roto=true; return 'No quiso recibirte. El compadrazgo se acabó.'; }},
+       {t:'Dejarlo ir',f:()=>{ c.roto=true; prest(-1,'se acabó un compadrazgo'); return 'Se acabó el compadrazgo. En la ciudad lo comentaron.'; }}]}; }
+  function evMuere(c){ const h=ahijadoDe(c); const x=Math.round(Math.max(6,pat()*.004));
+    return {p:9,c:()=>ACTIVO()&&!c.muerto,t:()=>'<b>'+E(c.nombre)+'</b>, '+(c.sexo==='m'?'tu comadre':'tu compadre')+', murió. '+(h?'Era el '+LAB(c)+' de '+E(h.nombre)+'.':''),
+      o:[{t:'Ir al entierro y a la misa de nueve días',f:()=>{ c.muerto=true; c.fin=A(); if(h){ h.vinculo=cl((h.vinculo||55)+2,0,100); } if(c.lazo>=55){ S.efectivo+=x; return 'Fuiste a despedirlo. Dejó unas pocas cosas para su ahijado'+(h?' ('+E(h.nombre)+')':'')+': '+fm(x)+' que entraron a la casa.'; } return 'Fuiste a despedirlo. El compadrazgo termina donde terminó la vida.'; }}]}; }
+  function evTePiden(){ const sx=chance(.5)?'h':'m'; const nom=persona(sx); const hijo=nombreLocal(S.p.ciudad,chance(.5)?'h':'m'); const q=pick(['un empleado de confianza','un primo lejano','un socio','una familia amiga','un vecino de siempre']);
+    const c1=Math.max(3,Math.round(pat()*.004));
+    return {p:8,c:()=>ACTIVO()&&!nino()&&(S.p.edad||0)>=26,t:()=>'<b>'+E(nom)+'</b>, '+E(q)+', te pide que seas padrino de su hijo <b>'+E(hijo)+'</b>. "Para nosotros sería un honor."',
+      o:[{t:'Aceptar con generosidad ('+fm(c1*3)+')',f:()=>{ tom(c1*3); ST().ahijados.push({id:idn(),nombre:hijo,de:nom,tipo:q,desde:A(),lazo:78,ult:A()}); prest(1,'un padrinazgo generoso'); return 'Te hiciste cargo del bautizo de '+E(hijo)+'. Tienes un ahijado y '+(sx==='m'?'una comadre':'un compadre')+' agradecido.'; }},
+         {t:'Aceptar, sin hacer ruido ('+fm(c1)+')',f:()=>{ tom(c1); ST().ahijados.push({id:idn(),nombre:hijo,de:nom,tipo:q,desde:A(),lazo:60,ult:A()}); return 'Aceptaste. Un ahijado más en la casa.'; }},
+         {t:'Declinar con tacto',f:()=>{ return 'Dijiste que no con mucha educación. Quedó un poco de frío.'; }}]}; }
+  function evAhijado(a){ const edad=A()-a.desde; const c1=Math.round(Math.max(6,pat()*.006*rnd(.6,1.5)));
+    const t=edad<14?['necesita ayuda con el colegio','Pagar el colegio',()=>{ tom(c1); a.lazo=cl(a.lazo+10,0,100); return 'Pagaste el año escolar de '+E(a.nombre)+' ('+fm(c1)+').'; }]
+      :edad<24?['quiere estudiar y la plata no alcanza','Ayudarlo con la universidad',()=>{ tom(c1*2); a.lazo=cl(a.lazo+12,0,100); prest(1,'un ahijado educado'); return 'Pagaste la universidad de '+E(a.nombre)+' ('+fm(c1*2)+'). Su familia no sabe cómo agradecerte.'; }]
+      :['se casa y te quiere en el altar','Ir a la boda con regalo',()=>{ tom(c1); a.lazo=cl(a.lazo+8,0,100); return 'Fuiste a la boda de '+E(a.nombre)+' con un regalo digno ('+fm(c1)+').'; }];
+    return {p:6,c:()=>ACTIVO()&&!a.fin,t:()=>'<b>'+E(a.nombre)+'</b>, tu ahijado, '+t[0]+'. Su familia no se atreve a pedir, pero lo hace con la mirada.',
+      o:[{t:t[1],f:t[2]},{t:'Ofrecer buenas palabras',f:()=>{ a.lazo=cl(a.lazo-5,0,100); return 'Le deseaste lo mejor. No era lo que esperaba.'; }}]}; }
+  function evMio(){ const m=ST().mio; if(!m) return null; const g=Math.round(Math.max(10,pat()*.015*rnd(.6,1.5)));
+    return {p:7,c:()=>ACTIVO()&&!!ST().mio,t:()=>'<b>'+E(m.nombre)+'</b>, tu '+(m.sexo==='m'?'madrina':'padrino')+', te manda a llamar: "Ahijado, un padrino no se olvida. Venga y hablamos."',
+      o:[{t:'Recibirlo y escuchar su consejo',f:()=>{ S.p.redes=cl((S.p.redes||0)+6,0,100); S.efectivo+=g; return 'Te dio un consejo de los que se pagan solos y un regalo de '+fm(g)+'.'; }},
+         {t:'Agradecer y no ir',f:()=>{ m.lazo=cl((m.lazo||50)-10,0,100); return 'Mandaste una excusa. Entendió.'; }}]}; }
+
+  /* ---------- la pantalla de los compadres ---------- */
+  const palabraLazo=l=>l>=80?'firme como roca':l>=60?'bueno':l>=40?'tibio':l>=22?'frío':'a punto de romperse';
+  function escenaCompadres(){ const s=ST(); const V=vivos(), AH=ahijadosVivos();
+    const cuerpo=V.length||AH.length?'El compadrazgo se alimenta de visitas, regalos y favores. Cuando se descuida, se enfría y un día se rompe.':'Todavía no tienes compadres: se nacen en los bautizos.';
+    const filas=V.map(c=>{ const h=ahijadoDe(c); return '<tr><td><b>'+E(c.nombre)+'</b><br><small>'+E(cap(LAB(c)))+(h?' de '+E(h.nombre):'')+' · '+E(TIPOS[c.tipo].n)+'</small></td><td>'+E(palabraLazo(c.lazo))+'<br><small>lazo '+Math.round(c.lazo)+'</small></td></tr>'; }).join('')
+      +AH.map(a=>'<tr><td><b>'+E(a.nombre)+'</b><br><small>tu ahijado · hijo de '+E(a.de)+'</small></td><td>'+E(palabraLazo(a.lazo))+'<br><small>lazo '+Math.round(a.lazo)+'</small></td></tr>').join('');
+    const mio=s.mio?'<div class="apunte" style="margin-top:8px">Tu '+(s.mio.sexo==='m'?'madrina':'padrino')+': <b>'+E(s.mio.nombre)+'</b>.</div>':'';
+    const html=(V.length||AH.length)?'<table class="libro">'+filas+'</table>'+mio:'';
+    const c1=Math.max(3,Math.round(pat()*.003));
+    const ops=V.map(c=>({t:'Invitar a '+primer(c.nombre)+' a almorzar ('+fm(c1)+')',cat:'familia',d:'Sube el lazo.',dis:S.efectivo<c1?'No te alcanza':null,cerrar:false,run:()=>{ if(S.mov<=0){ log('Ya no te quedan movidas este año.'); return; } tom(c1); c.lazo=cl(c.lazo+12,0,100); c.ult=A(); S.mov--; log('Almorzaste con <b>'+E(c.nombre)+'</b>. El compadrazgo está '+palabraLazo(c.lazo)+'.'); escenaCompadres(); }}));
+    AH.forEach(a=>ops.push({t:'Visitar a '+primer(a.nombre)+', tu ahijado',cat:'familia',d:'Sube el lazo.',cerrar:false,run:()=>{ if(S.mov<=0){ log('Ya no te quedan movidas este año.'); return; } a.lazo=cl(a.lazo+10,0,100); a.ult=A(); S.mov--; log('Visitaste a tu ahijado <b>'+E(a.nombre)+'</b>.'); escenaCompadres(); }}));
+    ops.push({t:'Cerrar',cat:'legado',run:()=>{}});
+    escena({rubro:'La familia extendida',titulo:TIT,ancho:true,cerrable:true,cuerpo,html,opciones:ops}); }
+
+  /* ---------- el año ---------- */
+  function anual(){ if(!ACTIVO()||nino()) return; const s=ST(); const a=A(); if(cola.length>=2) return;
+    // el lazo se enfría
+    s.compadres.forEach(c=>{ if(c.muerto||c.roto) return; c.lazo=cl(c.lazo-(a-(c.ult||c.desde)>=3?2:1),0,100); });
+    s.ahijados.forEach(x=>{ if(!x.fin) x.lazo=cl(x.lazo-1,0,100); if(a-x.desde>40) x.fin=a; });
+    s.compadres=s.compadres.filter(c=>!(c.muerto&&(c.fin||a)<a-5)).slice(-14); s.ahijados=s.ahijados.filter(x=>!x.fin||a-x.fin<4).slice(-14);
+    if((S.p.edad||0)<18) return;
+    // un secreto que el compadre guarda y el lazo se perdió
+    const S236=S.secretos236||[]; const roto=S236.find(x=>x.compadre238&&(()=>{ const c=s.compadres.find(z=>z.id===x.compadre238); return c&&(c.lazo<30||c.roto)&&!c.muerto; })());
+    if(roto&&chance(.35)){ const c=s.compadres.find(z=>z.id===roto.compadre238); cola.push(evTraicion(c,roto)); return; }
+    // el compadre ofrece guardar un secreto
+    const cs=vivos().filter(c=>c.lazo>=70&&TIPOS[c.tipo].disc>=55); const sec=S236.filter(x=>!x.compadre238);
+    if(cs.length&&sec.length&&chance(.06)){ cola.push(evSecreto(cs[ri(0,cs.length-1)],sec[ri(0,sec.length-1)])); return; }
+    // ruptura, muerte
+    const fr=vivos().filter(c=>c.lazo<22); if(fr.length&&chance(.35)){ cola.push(evRuptura(fr[ri(0,fr.length-1)])); return; }
+    const mu=vivos().filter(c=>(c.edad0+(a-c.desde))>=62&&chance(.04+Math.max(0,(c.edad0+(a-c.desde)-62))*.01)); if(mu.length){ cola.push(evMuere(mu[0])); return; }
+    const m=s.mio; if(m&&m.lazo!=null){ m.edad0=m.edad0||60; if((m.edad0+(a-(m.desde||a)))>=75&&chance(.06)){ const g=Math.round(Math.max(8,pat()*.01)); S.efectivo+=g; log('Murió <b>'+E(m.nombre)+'</b>, tu '+(m.sexo==='m'?'madrina':'padrino')+'. Te dejó algo en el testamento: <b>'+fm(g)+'</b>.','hito'); s.mio=null; return; } if(chance(.08)){ const ev=evMio(); if(ev){ cola.push(ev); return; } } }
+    // favores, pedidos y ahijados
+    const f=vivos().filter(c=>c.lazo>=55&&chance(.12)); if(f.length){ const ev=evFavor(f[ri(0,f.length-1)]); if(ev){ cola.push(ev); return; } }
+    const p=vivos().filter(c=>c.lazo>=30&&chance(.1)); if(p.length){ cola.push(evPide(p[ri(0,p.length-1)])); return; }
+    const ah=ahijadosVivos().filter(x=>chance(.12)); if(ah.length){ cola.push(evAhijado(ah[ri(0,ah.length-1)])); return; }
+    if((S.p.edad||0)>=26&&prestigioN()>=15&&a-((s.ultPiden||0))>=6&&chance(.05)){ s.ultPiden=a; cola.push(evTePiden()); return; } }
+
+  /* ---------- la sucesión: el padrino del heredero ---------- */
+  function wrapHeredar(){ const old=window.heredar; if(typeof old!=='function'||window.__SA238_HER) return; window.__SA238_HER=true;
+    window.heredar=function(h){ let ref=null, S0=null; try{ S0=S; ref=h&&h.padrino238?(ST().compadres.find(c=>c.id===h.padrino238)||null):null; if(ref) ref=Object.assign({},ref); }catch(e){}
+      const r=old.apply(this,arguments);
+      try{ if(S&&S0&&S!==S0){ S.padrinos238={compadres:[],ahijados:[],mio:(ref&&!ref.muerto&&!ref.roto)?{nombre:ref.nombre,sexo:ref.sexo,tipo:ref.tipo,lazo:cl((ref.lazo||50),30,90),desde:A(),edad0:(ref.edad0||45)+(A()-(ref.desde||A()))}:null,saltados:[]};
+          if(S.padrinos238.mio) log('Tu '+(ref.sexo==='m'?'madrina':'padrino')+', <b>'+E(ref.nombre)+'</b>, sigue en pie. Te bautizaron con su nombre en la casa.','hito'); } }catch(e){ console.error(e); }
+      return r; }; }
+
+  /* ---------- enganches ---------- */
+  function wrapPaso(){ const old=window.pasarAnio; if(typeof old!=='function'||window.__SA238_PASO) return; window.__SA238_PASO=true; window.pasarAnio=function(){ const r=old.apply(this,arguments); try{ if(S&&S.p&&!S.muerto) anual(); }catch(e){ console.error(e); } return r; }; }
+  function wrapAcciones(){ const old=window.listaAcciones; if(typeof old!=='function'||window.__SA238_ACC) return; window.__SA238_ACC=true;
+    window.listaAcciones=function(){ const L=old.apply(this,arguments);
+      try{ if(Array.isArray(L)&&ACTIVO()&&!nino()&&(S.p.edad||0)>=18&&(vivos().length||ahijadosVivos().length)&&!L.some(x=>x&&x.t===TIT)) L.push({t:TIT,cat:'familia',d:'Los padrinos de tus hijos y tus ahijados: el lazo de cada uno y cómo cuidarlo.',mov:0,modal:true,run:()=>escenaCompadres()}); }catch(x){ console.error(x); }
+      return L; }; window.listaAcciones.__v238=true; }
+  function wrapCat(){ const old=window.catDe; if(typeof old!=='function'||window.__SA238_CAT) return; window.__SA238_CAT=true; window.catDe=function(t){ if(t===TIT) return 'familia'; return old.apply(this,arguments); }; }
+  function wrapRender(){ const old=window.render; if(typeof old!=='function'||window.__SA238_REN) return; window.__SA238_REN=true;
+    window.render=function(){ const r=old.apply(this,arguments); try{ setTimeout(tick,120); }catch(x){} return r; }; }
+
+  function init238(){ wrapBautizo(); wrapPaso(); wrapAcciones(); wrapCat(); wrapRender(); wrapHeredar();
+    Object.assign(window,{padrinos238:ST,escenaPadrinos238:escenaPadrinos,candidatosPadrinos238:candidatos,elegirPadrino238:elegir,escenaCompadres238:escenaCompadres,anualPadrinos238:anual,tickPadrinos238:tick,TIPOS_PADRINO_238:TIPOS,
+      eventosPadrinos238:{favor:evFavor,pide:evPide,secreto:evSecreto,traicion:evTraicion,ruptura:evRuptura,muere:evMuere,tePiden:evTePiden,ahijado:evAhijado,mio:evMio}}); }
+  window.__SA238={version:V238};
+  init238(); setTimeout(init238,40); setTimeout(init238,220); setTimeout(init238,650); setTimeout(init238,950); setTimeout(init238,1500);
+  setTimeout(tick,1200); setTimeout(tick,2500);
+  if(!window.__SA238_INT){ window.__SA238_INT=true; setInterval(tick,1800); }
 })();
 </script>
 
