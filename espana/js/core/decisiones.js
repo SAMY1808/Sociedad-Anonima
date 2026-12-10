@@ -27,6 +27,13 @@ window.ESPANA = window.ESPANA || {};
       C.Bus.emit('decision', p);
       return p;
     },
+    /* Las opciones tal como están ahora: el dinero o la familia pueden haber cambiado desde que se abrió la decisión
+       (las opciones son funciones puras de E y del contexto, así que se pueden calcular las veces que haga falta) */
+    vivas(E, p) {
+      const def = defs[p.clave]; if (!def) return p.opciones;
+      const ops = (typeof def.opciones === 'function' ? def.opciones(E, p.ctx) : def.opciones) || [];
+      return ops.map(o => { const ok = o.ok ? o.ok(E, p.ctx) : true; return { t: o.t, d: o.d || '', ok: ok === true, why: ok === true ? '' : String(ok || '') }; });
+    },
     /* Resuelve la decisión eligiendo la opción i: aplica sus efectos y devuelve el mensaje */
     resolver(E, id, i) {
       const k = E.pendientes.findIndex(p => p.id === id);

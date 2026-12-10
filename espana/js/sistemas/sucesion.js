@@ -126,7 +126,7 @@ window.ESPANA = window.ESPANA || {};
       /* 1. Masa hereditaria */
       const bienes = E.bienes.map(b => ({ id: b.id, nombre: b.nombre, ic: D().sub(b.sub).ic, valor: Pat().valor(E, b), vivienda: E.casa.vivienda === b.id }));
       const empresas = E.empresas.map(em => ({ id: em.id, nombre: em.nombre, ic: D().sector(em.sector).ic, valor: em.valor * em.part,
-        familiar: y >= 1987 && em.part >= .2 && em.director !== 'gerente' && (!em.director || em.director === difId) }));
+        familiar: y >= C.Impuestos.ANIO_EMPRESA && em.part >= .2 && em.director !== 'gerente' && (!em.director || em.director === difId) }));
       const efectivo = Math.max(0, E.efectivo), cartera = Pat().valorCartera(E);
       const sBienes = U.suma(bienes.map(b => b.valor)), sEmp = U.suma(empresas.map(e => e.valor));
       const bruto = efectivo + sBienes + sEmp + cartera, deudas = Pat().deudaTotal(E);
@@ -251,7 +251,7 @@ window.ESPANA = window.ESPANA || {};
       plan.liquidez = { disponible, necesaria, necesariaAplazada, falta: Math.max(0, necesaria - disponible), faltaAplazada: Math.max(0, necesariaAplazada - disponible), aplazable: aplazables };
       plan.pagosOtros = pagosOtros;
       plan.tipoEfectivo = N > 0 ? plan.impuestos / N : 0;
-      if (empFam > 0 && y >= 1987) plan.ahorroEmpresa = empFam * .95;
+      if (empFam > 0 && y >= C.Impuestos.ANIO_EMPRESA) plan.ahorroEmpresa = empFam * .95;
 
       /* 7. Título nobiliario, que sigue su propio orden */
       const t = E.casa.titulo;

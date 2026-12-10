@@ -5,6 +5,8 @@ window.ESPANA = window.ESPANA || {};
 (function (C) {
   const U = C.U, D = () => C.DATA, P = () => C.Personas, Efx = () => C.Efx;
   const RHO = U.RHO;
+  /* Cuándo entran las reducciones por empresa familiar (estilizado): exención en Patrimonio con la ley de 1991 y reducción del 95 % en Sucesiones con las reformas de 1996-97. */
+  const ANIO_EMPRESA_PAT = 1991, ANIO_EMPRESA = 1997;
 
   /* Tarifa progresiva de sucesiones y donaciones en rentas medias (ρ): [límite superior, tipo marginal] */
   const TARIFA = [[.242, .0765], [.484, .085], [.726, .0935], [.969, .102], [1.21, .1105], [1.453, .119], [1.696, .1275], [1.94, .136],
@@ -60,7 +62,7 @@ window.ESPANA = window.ESPANA || {};
       if (y >= 1978 && !(y >= 2008 && y <= 2010)) {
         const exento = y < 1991 ? 12 : y < 2011 ? 5 : 21;
         const vivienda = Math.min(o.vivienda || 0, y < 1991 ? 20 * RHO : 9 * RHO);
-        const empresa = (o.empresa || 0) * .95;
+        const empresa = y >= ANIO_EMPRESA_PAT ? (o.empresa || 0) * .95 : 0;
         let base = Math.max(0, neto - vivienda - empresa) / RHO - exento;
         if (base > 0) {
           let prev = 0, t = 0;
@@ -92,8 +94,8 @@ window.ESPANA = window.ESPANA || {};
           const parent = o.grupo === 1 ? (.483 + Math.min(.1208 * Math.max(0, 21 - (o.edad || 30)), .967)) * RHO : .483 * RHO;
           red += parent; detalle.push(['Reducción por parentesco', parent]);
         }
-        if (fam && o.vivienda) { const v = Math.min(o.vivienda * .95, 3.715 * RHO); red += v; detalle.push(['Vivienda habitual (95 %)', v]); }
-        if (o.empresa && fam) { const v = o.empresa * .95; red += v; detalle.push(['Empresa familiar (95 %)', v]); }
+        if (y >= ANIO_EMPRESA && fam && o.vivienda) { const v = Math.min(o.vivienda * .95, 3.715 * RHO); red += v; detalle.push(['Vivienda habitual (95 %)', v]); }
+        if (y >= ANIO_EMPRESA && o.empresa && fam) { const v = o.empresa * .95; red += v; detalle.push(['Empresa familiar (95 %)', v]); }
       } else if (fam) { red = .2 * RHO; detalle.push(['Mínimo exento', red]); }
       const bl = Math.max(0, o.valor - red);
       const k = U.serie('sucBase', y) / .0765;
@@ -139,6 +141,7 @@ window.ESPANA = window.ESPANA || {};
       I.impuestos = total + (I.impuestos || 0);
     }
   };
+  Impuestos.ANIO_EMPRESA = ANIO_EMPRESA; Impuestos.ANIO_EMPRESA_PAT = ANIO_EMPRESA_PAT;
   C.Impuestos = Impuestos;
   C.Tiempo.registrar('impuestos', Impuestos, 60);
 })(window.ESPANA);

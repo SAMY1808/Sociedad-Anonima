@@ -26,6 +26,14 @@ El service worker v42 invalida las cachés anteriores cuando se activa.
 
 El JavaScript embebido en `index.html` y `sw.js` fue validado con `node --check`.
 
+## Nuevo: SOCIEDAD ANÓNIMA · ESPAÑA
+
+En la carpeta [`espana/`](espana/) está **Sociedad Anónima · España**: una versión nueva e independiente del simulador de
+dinastía, ambientada en la España de 1800 a 2025. El centro del juego es la **herencia**: legítimas del Código Civil,
+derecho foral de cada territorio, Impuesto de Sucesiones por comunidad autónoma, mayorazgos y títulos nobiliarios.
+Es modular (sin compilación ni dependencias) y PWA; no comparte código con el juego de la raíz ni lo modifica.
+Ver [`espana/README.md`](espana/README.md).
+
 ## Nuevo: CURUL EUROPA
 
 En la carpeta [`europa/`](europa/) está **Curul Europa**: el mismo estilo de simulación política, pero jugando con un

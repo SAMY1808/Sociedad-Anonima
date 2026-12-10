@@ -75,6 +75,8 @@ window.ESPANA = window.ESPANA || {};
   U.pct = (x, d = 0) => (d ? U.d1(x * 100) : U.n(x * 100)) + ' %';
   U.signo = (x, f) => (x > 0 ? '+' : x < 0 ? '−' : '±') + (f ? f(Math.abs(x)) : U.n(Math.abs(x)));
   U.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Nombres escritos por el jugador (o venidos de un archivo): sin marcas ni caracteres de control */
+  U.limpia = (s, n) => String(s == null ? '' : s).replace(/[<>&"'`\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 40);
   U.plural = (n, s, p) => n === 1 ? s : (p || s + 's');
   U.cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   U.lista = arr => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];

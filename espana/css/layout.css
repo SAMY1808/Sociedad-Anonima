@@ -1,0 +1,56 @@
+/* ── Estructura principal ── */
+.shell{display:grid;grid-template-columns:206px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"barra barra" "nav vista";height:100vh;height:100dvh}
+.barra{grid-area:barra;display:flex;align-items:center;gap:14px;padding:8px 16px;background:linear-gradient(180deg,#1F1913,#17120D);border-bottom:1px solid var(--borde);position:relative;z-index:20}
+.barra::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--laton3),var(--laton),var(--laton3));opacity:.7}
+.barra .marca{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.barra .marca .esc{flex:none;line-height:0}
+.barra .marca .txt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.barra .marca .txt b{font-family:var(--display);font-size:17px;font-weight:500;color:var(--laton2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .marca .txt span{font-size:11px;color:var(--humo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .anio{display:flex;flex-direction:column;align-items:center;line-height:1;padding:0 12px;border-left:1px solid var(--borde);border-right:1px solid var(--borde)}
+.barra .anio b{font-family:var(--display);font-size:30px;font-weight:500;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.barra .anio span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--humo);margin-top:3px}
+.barra .espacio{flex:1}
+.pips{display:flex;gap:5px;align-items:center}
+.pip{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid var(--laton);background:transparent}
+.pip.lleno{background:var(--laton);box-shadow:0 0 8px rgba(214,166,72,.5)}
+.tiempo{display:flex;gap:6px}
+.nav{grid-area:nav;background:#181310;border-right:1px solid var(--borde);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;background:transparent;border-radius:8px;color:var(--marfil2);text-align:left;font-size:13.5px;position:relative}
+.nav button .ic{width:22px;text-align:center;font-size:16px;filter:saturate(.7)}
+.nav button:hover{background:var(--mesa2);color:var(--marfil)}
+.nav button.activo{background:var(--mesa3);color:var(--laton2)}
+.nav button.activo::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--laton)}
+.nav .badge{margin-left:auto;background:var(--lacre);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px}
+.nav .sep{height:1px;background:var(--borde);margin:8px 6px}
+.vista{grid-area:vista;overflow-y:auto;padding:18px 24px 48px;min-width:0}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cab h1{font-size:30px}
+.cab .sub{color:var(--humo);font-size:13px;margin-top:2px;max-width:70ch}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-dash{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.span2{grid-column:span 2}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.sep-v{height:14px}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-dash{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"barra" "vista" "nav"}
+  .nav{flex-direction:row;overflow-x:auto;min-width:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--borde);gap:0}
+  .nav button{flex-direction:column;gap:1px;font-size:10px;padding:6px 6px;min-width:58px;align-items:center;text-align:center;flex:1 0 auto}
+  .nav button .ic{font-size:18px;width:auto}
+  .nav button.activo::before{left:10px;right:10px;top:-4px;bottom:auto;height:3px;width:auto}
+  .nav .sep{display:none}
+  .nav .badge{position:absolute;top:2px;right:6px;margin:0}
+  .vista{padding:14px 14px 28px}
+  .g2,.g3,.g4{grid-template-columns:1fr} .span2{grid-column:auto}
+  .g4.compacto{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .barra{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .barra .anio{padding:0 10px}.barra .anio b{font-size:25px}
+  .barra .tiempo{width:100%;order:5}
+  .barra .tiempo .btn{flex:1}
+  .barra .tiempo #b-ayuda{flex:none;width:44px;padding-left:0;padding-right:0}
+  .barra .marca .txt span{display:none}
+  .cab h1{font-size:24px}
+}

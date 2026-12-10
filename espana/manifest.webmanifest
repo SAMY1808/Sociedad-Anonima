@@ -1,0 +1,16 @@
+{
+  "name": "Sociedad Anónima: España",
+  "short_name": "Sociedad Anónima España",
+  "description": "Funda una casa en cualquier año entre 1800 y hoy y haz que su apellido sobreviva: herencias, legítimas, títulos, fincas, negocios y siglos de historia de España.",
+  "lang": "es-ES",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14100C",
+  "theme_color": "#14100C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -239,16 +239,16 @@ window.ESPANA = window.ESPANA || {};
 
       const cs = E.casa;
       cs.region = reg.id; cs.ciudad = ciudad; cs.vecindad = reg.der; cs.residHist = Array(10).fill(reg.id);
-      cs.apellido = (opts.apellido || Mundo.apellidoSugerido(reg.id, o.id)).trim();
+      cs.apellido = U.limpia(opts.apellido, 30) || Mundo.apellidoSugerido(reg.id, o.id);
       cs.nombre = 'Casa ' + cs.apellido;
       cs.origen = o.id; cs.tren = o.tren;
       cs.prestigio = U.clamp(o.pres + U.gauss(0, 3), 3, 95); cs.influencia = U.clamp(o.inf + U.gauss(0, 2.5), 1, 90);
       cs.escudo = { semilla: U.hash(cs.apellido + '|' + reg.id) };
-      E.meta.nombrePartida = opts.nombrePartida || ('Casa ' + cs.apellido);
+      E.meta.nombrePartida = U.limpia(opts.nombrePartida, 40) || ('Casa ' + cs.apellido);
 
       /* El jefe */
       const J = F().nuevaPersona(E, { sexo, nac: anio - edad, region: reg.id, ciudad, a1: cs.apellido, noble, rho, rama: 'casa', educ: o.educ,
-        n: opts.nombre ? String(opts.nombre).trim() : undefined, rasgos: opts.rasgos && opts.rasgos.length ? opts.rasgos.slice(0, 3) : undefined });
+        n: U.limpia(opts.nombre, 30) || undefined, rasgos: opts.rasgos && opts.rasgos.length ? opts.rasgos.slice(0, 3) : undefined });
       if (opts.orient) J.orient = opts.orient;
       J.vecindad = reg.der;
       cs.jefe = J.id;

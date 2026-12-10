@@ -85,6 +85,8 @@ window.ESPANA = window.ESPANA || {};
       const noble = y < 1975 && ((rho > 150 && U.chance(.45)) || (rho > 600 && U.chance(.5)));
       const region = U.chance(.72) ? p.region : U.pick(D().regiones).id;
       const attrs = Familia.atributos(E, { sexo, nac: y - edad, region, rho, noble, a2: undefined });
+      /* el candidato no comparte primer apellido con la persona ni con su madre (evita bodas que parecen entre primos por casualidad) */
+      for (let k = 0; k < 8 && (attrs.a1 === p.a1 || attrs.a1 === p.a2); k++) attrs.a1 = P().nuevoApellido(region, noble);
       attrs.ciudad = region === p.region && U.chance(.5) ? p.ciudad : ciudadDe(region);
       // oficio del candidato
       if (edad >= 18 && U.chance(C.Carreras.pTrabaja(E, sexo, rho))) {
