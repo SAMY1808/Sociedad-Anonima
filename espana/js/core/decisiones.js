@@ -1,0 +1,59 @@
+/* Decisiones: sucesos que detienen el año hasta que el jefe de la casa elige.
+   Cada decisión pendiente guarda solo datos (clave + contexto); su lógica vive en una definición registrada aquí,
+   así la partida se puede guardar y cargar sin perder funciones.
+   definir(clave, { icono, tipo, titulo(E,ctx), texto(E,ctx), opciones(E,ctx) → [{ t, d?, ok?(E,ctx) → true|'motivo', f(E,ctx) → mensaje, auto? }] }) */
+window.ESPANA = window.ESPANA || {};
+(function (C) {
+  const U = C.U;
+  const defs = {};
+  const Decisiones = {
+    defs,
+    definir(clave, def) { defs[clave] = def; return def; },
+    def: clave => defs[clave],
+    /* Crea una decisión pendiente (devuelve null si ya hay otra igual abierta con ese contexto) */
+    crear(E, clave, ctx) {
+      const def = defs[clave];
+      if (!def) throw new Error('Decisión desconocida: ' + clave);
+      ctx = ctx || {};
+      const ops = (typeof def.opciones === 'function' ? def.opciones(E, ctx) : def.opciones) || [];
+      const p = {
+        id: U.id('d'), clave, tipo: def.tipo || 'evento', fecha: E.anio, ctx,
+        icono: typeof def.icono === 'function' ? def.icono(E, ctx) : def.icono || '❓',
+        titulo: typeof def.titulo === 'function' ? def.titulo(E, ctx) : def.titulo,
+        texto: typeof def.texto === 'function' ? def.texto(E, ctx) : def.texto,
+        opciones: ops.map(o => { const ok = o.ok ? o.ok(E, ctx) : true; return { t: o.t, d: o.d || '', ok: ok === true, why: ok === true ? '' : String(ok || '') }; })
+      };
+      E.pendientes.push(p);
+      C.Bus.emit('decision', p);
+      return p;
+    },
+    /* Resuelve la decisión eligiendo la opción i: aplica sus efectos y devuelve el mensaje */
+    resolver(E, id, i) {
+      const k = E.pendientes.findIndex(p => p.id === id);
+      if (k < 0) return { ok: false, msg: 'Esa decisión ya no existe' };
+      const p = E.pendientes[k], def = defs[p.clave];
+      const ops = (typeof def.opciones === 'function' ? def.opciones(E, p.ctx) : def.opciones) || [];
+      const o = ops[i];
+      if (!o) return { ok: false, msg: 'Opción inválida' };
+      const ok = o.ok ? o.ok(E, p.ctx) : true;
+      if (ok !== true) return { ok: false, msg: String(ok) };
+      E.pendientes.splice(k, 1);
+      const msg = o.f(E, p.ctx);
+      C.Bus.emit('resuelta', { id, clave: p.clave, opcion: i });
+      return { ok: true, msg: msg || '', clave: p.clave };
+    },
+    /* Elige por el jefe la opción marcada como automática (o la primera disponible) */
+    auto(E, p) {
+      const def = defs[p.clave];
+      const ops = (typeof def.opciones === 'function' ? def.opciones(E, p.ctx) : def.opciones) || [];
+      let i = ops.findIndex(o => o.auto && (!o.ok || o.ok(E, p.ctx) === true));
+      if (i < 0) i = ops.findIndex(o => !o.ok || o.ok(E, p.ctx) === true);
+      return i < 0 ? 0 : i;
+    },
+    resolverAuto(E) {
+      let n = 0;
+      while (E.pendientes.length && n++ < 12) { const p = E.pendientes[0]; Decisiones.resolver(E, p.id, Decisiones.auto(E, p)); }
+    }
+  };
+  C.Decisiones = Decisiones;
+})(window.ESPANA);
