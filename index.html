@@ -1414,7 +1414,7 @@ svg.foto116{display:block;background:#1d2a23}
 </head>
 <body>
 
-<div class="version-badge" id="versionBadge">v236</div>
+<div class="version-badge" id="versionBadge">v237</div>
 
 <div id="portada" class="wrap portada">
   <div class="marca">Sociedad<em>Anónima</em></div>
@@ -41066,6 +41066,107 @@ install();setTimeout(install,1200);
       eventosSecretos236:{fraude:evFraude,soborno:evSoborno,dinero:evDinero,accidente:evAccidente,chantaje:evChantaje,investigacion:evInvestigacion,indiscreto:evIndiscreto}}); }
   window.__SA236={version:V236};
   init236(); setTimeout(init236,40); setTimeout(init236,220); setTimeout(init236,650); setTimeout(init236,950); setTimeout(init236,1500);
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v237 · LA FORMA SE ESCOGE AL FUNDAR, Y LO SOCIETARIO EN UN SOLO LUGAR
+   Antes de esta versión una compañía se fundaba con la forma legal que dictaba
+   la época (la S.A.S., la S.A....), y si querías otra tenías que ir después a
+   «Las formas legales de tus compañías» y reformar los estatutos. Y lo demás
+   de lo societario andaba repartido por seis categorías. Ahora:
+   1. AL FUNDAR SE ESCOGE LA FORMA: apenas se constituye una compañía (por
+      cualquier puerta: la fundación normal, un negocio en red, un banco, una
+      cadena de hoteles, una filial) se abre la Cámara de Comercio con las formas
+      que existen en esa época, cada una con lo que importa (quién responde por
+      las deudas, cuánto cuesta mantenerla, cuántos socios admite y si puede
+      salir a bolsa). La que trae la época viene marcada. Escoger aquí no cuesta
+      un trámite aparte; cambiarla después, sí.
+   2. ESTRUCTURA CORPORATIVA: una sola puerta reúne lo societario: el
+      panorama de la casa (el organigrama), la forma legal de cada compañía, el
+      holding, las fusiones, el movimiento de capital entre compañías, las
+      rondas de capital privado, la salida a bolsa, la venta, la presidencia y
+      las sillas de la junta, el traslado de la sede y las filiales en el
+      exterior.
+   3. EL ORGANIGRAMA: cada compañía con su forma, tu parte, sus socios, quién la
+      preside, si cotiza, dónde tiene la sede y quién responde con su
+      patrimonio, y desde ahí se reforma la forma legal de cualquiera.
+   Las formas y las épocas son las de la v223. Los trámites son aproximados,
+   para el juego.
+   ========================================================================== */
+(function(){
+  const V237='v237';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const comps=()=>{ try{ return companias(); }catch(e){ return []; } };
+  const FORMAS=()=>window.FORMAS_223||{};
+  const TIT_ORG='El organigrama de la casa';
+  const TIT_GRUPO='Estructura corporativa';
+
+  /* ---------- 1. escoger la forma al fundar ---------- */
+  const PEND=()=>{ if(!Array.isArray(S.formaPend237)) S.formaPend237=[]; return S.formaPend237; };
+  const socios=e=>(e.holders||[]).filter(h=>h&&h.n>0).length;
+  const sociosTxt=f=>f.max===Infinity?'sin tope de socios':(f.max===1?'un solo dueño':'hasta '+f.max+' socios');
+  const respTxt=f=>f.resp==='limitada'?'los socios responden solo por lo aportado':f.resp==='ilimitada'?'los socios responden con todo su patrimonio':'quien preside responde con todo su patrimonio; los comanditarios, solo por lo aportado';
+  function defecto(e){ try{ return typeof window.defectoForma223==='function'?window.defectoForma223(e,true):'sa'; }catch(x){ return 'sa'; } }
+  function aplicar(e,id){ const f=FORMAS()[id]; if(!e||!f) return; const ant=typeof window.formaDe223==='function'?window.formaDe223(e):null;
+    e.forma223={id,desde:A(),cambio:A(),porDefecto:false};
+    try{ log('<b>'+E(e.nombre)+'</b> se constituyó como <b>'+E(f.n.toLowerCase())+' ('+E(f.sigla)+')</b>'+(ant&&ant.sigla!==f.sigla?' y no como '+E(ant.sigla):'')+'.','hito'); }catch(x){} }
+  function escenaForma(e){ const F=FORMAS(); const ids=(typeof window.formasDisponibles223==='function'?window.formasDisponibles223():Object.keys(F)).filter(id=>F[id]&&socios(e)<=F[id].max); if(!ids.length) return;
+    const def=defecto(e);
+    const ops=ids.map(id=>{ const f=F[id]; const costo=Math.max(1,Math.round((e.ingresos||0)*f.anual));
+      return {t:f.n+' ('+f.sigla+')'+(id===def?' · lo habitual hoy':''),cat:'compania',d:E(f.d)+' Mantenerla cuesta cerca de '+fm(costo)+' al año; '+respTxt(f)+'; '+sociosTxt(f)+(f.bolsa?'; puede salir a bolsa.':'; no puede salir a bolsa.'),run:()=>aplicar(e,id)}; });
+    ops.push({t:'Dejarla como la trae la época',cat:'legado',run:()=>{}});
+    escena({rubro:'Cámara de Comercio',titulo:'¿Cómo se constituye '+E(e.nombre)+'?',ancho:true,
+      cuerpo:'Antes de abrir las puertas hay que decidir la forma legal. Decide quién responde por las deudas, cuánto cuesta mantenerla, cuántos socios admite y si puede salir a bolsa. Cambiarla más adelante cuesta un trámite en la Cámara de Comercio.',opciones:ops}); }
+  function tick(){ try{ if(!ACTIVO()||nino()||!PEND().length) return; const host=document.getElementById('escenaHost'); if(!host||host.innerHTML.trim()) return;
+      const n=PEND().shift(); const e=comps().find(x=>x&&x.nombre===n); if(e) escenaForma(e); }catch(x){ console.error(x); } }
+  function wrapFundar(){ const old=window.fundarEn; if(typeof old!=='function'||window.__SA237_FUN) return; window.__SA237_FUN=true;
+    const f=function(){ const n0=comps().length; const r=old.apply(this,arguments);
+      try{ const g=comps(), e=g[g.length-1]; if(e&&g.length>n0&&ACTIVO()){ PEND().push(e.nombre); setTimeout(tick,120); } }catch(x){ console.error(x); }
+      return r; }; Object.keys(old).forEach(k=>{ f[k]=old[k]; }); window.fundarEn=f; }
+  function wrapRender(){ const old=window.render; if(typeof old!=='function'||window.__SA237_REN) return; window.__SA237_REN=true;
+    window.render=function(){ const r=old.apply(this,arguments); try{ if(S&&S.formaPend237&&S.formaPend237.length) setTimeout(tick,60); }catch(x){} return r; }; }
+
+  /* ---------- 2. el organigrama ---------- */
+  function escenaOrganigrama(){ const G=comps(); const F=FORMAS();
+    const forma=e=>{ try{ return window.formaDe223(e); }catch(x){ return F.sa||{n:'—',sigla:''}; } };
+    const filas=G.map(e=>{ const f=forma(e); const pct=(()=>{ try{ return Math.round(miPct(e)*100); }catch(x){ return 0; } })(); const pres=(()=>{ try{ if(presides(e)) return 'tú'; }catch(x){} return e.presidente&&e.presidente.nombre?e.presidente.nombre:'sin presidente'; })();
+      const resp=(()=>{ try{ return window.ilimitada223(e)?'<span style="color:#D06A60">responde tu patrimonio</span>':'limitada'; }catch(x){ return 'limitada'; } })();
+      const sede=e.ciudad||e.sede176||(S.hogar&&S.hogar.ciudad)||'—';
+      return '<tr><td><b>'+E(e.nombre)+'</b><br><small>'+E(sede)+'</small></td><td>'+E(f.sigla||'')+'<br><small>'+resp+'</small></td><td>'+pct+'%<br><small>'+socios(e)+' socio'+(socios(e)===1?'':'s')+'</small></td><td>'+E(pres)+'<br><small>'+(e.publica?'cotiza en bolsa':'privada')+'</small></td></tr>'; }).join('');
+    const mat=(typeof hayMatriz==='function'&&hayMatriz())?'<div class="apunte" style="margin-top:8px">Matriz del grupo: <b>'+E(S.holding.nombre)+'</b>.</div>':'';
+    const html=G.length?'<table class="libro"><tr><th>Compañía</th><th>Forma</th><th>Tu parte</th><th>Preside</th></tr>'+filas+'</table>'+mat:'';
+    const ops=G.map(e=>({t:'Cambiar la forma legal de '+e.nombre+' ('+(forma(e).sigla||'')+')',cat:'compania',cerrar:false,d:'Reformar los estatutos en la Cámara de Comercio.',run:()=>{ if(typeof window.escenaTransformar223==='function') window.escenaTransformar223(e); }}));
+    ops.push({t:'Ver todas las formas legales y sus costos',cat:'compania',cerrar:false,run:()=>{ if(typeof window.escenaFormas223==='function') window.escenaFormas223(); }});
+    ops.push({t:'Cerrar',cat:'legado',run:()=>{}});
+    escena({rubro:'Estructura corporativa',titulo:TIT_ORG,ancho:true,cerrable:true,cuerpo:G.length?'Cada compañía de la casa con su forma legal, tu parte y quién la preside.':'Todavía no tienes compañías: funda una y aquí quedará su estructura.',html,opciones:ops}); }
+
+  /* ---------- 3. una sola puerta ---------- */
+  function grupo(){ const G=window.GRUPOS_91; if(!Array.isArray(G)||G.some(g=>g.id==='corporativo')) return;
+    G.push({id:'corporativo',t:TIT_GRUPO,cat:'capital',
+      d:'Lo societario en un solo lugar: el organigrama, la forma legal, el holding, las fusiones, los socios y la bolsa, la presidencia, la junta, la sede y las filiales.',
+      miembros:[['Panorama',TIT_ORG],['Forma legal','Las formas legales de tus compañías'],
+        ['Grupo y matriz','Armar el holding'],['Grupo y matriz','Fusionar dos compañías'],['Grupo y matriz','Mover capital entre compañías'],
+        ['Socios y capital','Ronda de capital privado'],['Socios y capital','Sacar la compañía a bolsa'],['Socios y capital','Vender la compañía'],
+        ['Gobierno','Nombrar una silla en la junta'],['Sede y filiales','Trasladar la sede corporativa'],['Sede y filiales','Abrir filial en el exterior']],
+      prefijos:[['Gobierno','Nombrar presidente de '],['Gobierno','Sentarte en la presidencia de ']]}); }
+  function wrapAcciones(){ const old=window.listaAcciones; if(typeof old!=='function'||window.__SA237_ACC) return; window.__SA237_ACC=true;
+    window.listaAcciones=function(){ try{ grupo(); }catch(e){} const L=old.apply(this,arguments);
+      try{ if(Array.isArray(L)&&ACTIVO()&&!nino()&&(S.p.edad||0)>=18&&comps().length&&!L.some(x=>x&&x.t===TIT_ORG)) L.push({t:TIT_ORG,cat:'capital',d:'Cada compañía con su forma legal, tu parte, sus socios y quién la preside. Desde aquí se cambia la forma.',mov:0,modal:true,run:()=>escenaOrganigrama()}); }catch(x){ console.error(x); }
+      try{ if(typeof window.replegarAcciones192==='function') window.replegarAcciones192(L); }catch(e){}
+      return L; }; window.listaAcciones.__v237=true; }
+  function wrapCat(){ const old=window.catDe; if(typeof old!=='function'||window.__SA237_CAT) return; window.__SA237_CAT=true; window.catDe=function(t){ if(t===TIT_ORG||t===TIT_GRUPO) return 'capital'; return old.apply(this,arguments); }; }
+
+  function init237(){ wrapFundar(); wrapRender(); wrapAcciones(); wrapCat(); try{ grupo(); }catch(e){}
+    Object.assign(window,{escenaFormaFundar237:escenaForma,aplicarFormaFundar237:aplicar,pendientesForma237:PEND,tickForma237:tick,escenaOrganigrama237:escenaOrganigrama,defectoForma237:defecto}); }
+  init237(); setTimeout(init237,40); setTimeout(init237,220); setTimeout(init237,650); setTimeout(init237,950); setTimeout(init237,1500);
+  setTimeout(tick,900); setTimeout(tick,2000);
+  window.__SA237={version:V237};
 })();
 </script>
 
