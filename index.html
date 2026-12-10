@@ -1414,7 +1414,7 @@ svg.foto116{display:block;background:#1d2a23}
 </head>
 <body>
 
-<div class="version-badge" id="versionBadge">v232</div>
+<div class="version-badge" id="versionBadge">v233</div>
 
 <div id="portada" class="wrap portada">
   <div class="marca">Sociedad<em>Anónima</em></div>
@@ -40499,6 +40499,156 @@ install();setTimeout(install,1200);
       eventosSangre232:{atentado:evAtentado,asesinato:evAsesinato,amenaza:evAmenaza,acusado:evHijoAcusado,marido:evMarido,sospechoso:evSospechoso,dolencia:evDolencia,secreto:evSecreto},nuevoSecreto232:nuevoSecreto}); }
   init232(); setTimeout(init232,40); setTimeout(init232,220); setTimeout(init232,650); setTimeout(init232,950); setTimeout(init232,1500);
   window.__SA232={version:V232};
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v233 · LO QUE HEREDA LA SANGRE
+   La v232 trajo las muertes y los secretos, pero todo quedaba con quien los
+   cometió: al morir, el heredero empezaba limpio. Ya no. La casa hereda más
+   que plata:
+   1. LA SOMBRA: una parte de la culpa de quien te dejó la casa pasa contigo
+      (poca, y se cura igual: confesión, obras, tiempo).
+   2. LOS PAPELES: los secretos de la v232 (una muerte, un encargo, un caso
+      tapado) no mueren con quien los guardó. Se vuelven un sobre cerrado en el
+      escritorio. El primer año se abre: quemarlo, guardarlo bajo llave,
+      entregarlo a la justicia o buscar a la familia de la víctima para
+      reparar. Se puede volver a ellos desde «Los papeles de la casa».
+   3. LAS CUENTAS PENDIENTES: lo que no se resuelve vuelve en forma de carta
+      sin remitente, un periodista que husmea o una familia que no olvida. Aquí
+      la justicia no te cobra a ti lo que hizo otro: lo que pagas es el
+      apellido, la plata y el sueño. Los años lo van enterrando.
+   Los rencores de quien te dejó la casa se pueden heredar también (si guardas
+   los papeles) y abren «Ajustar cuentas» de la v232. Las épocas y los hechos
+   son aproximados, para el juego.
+   ========================================================================== */
+(function(){
+  const V233='v233';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const pat=()=>{ try{ const x=patrimonio(); return isFinite(x)?Math.max(0,x):0; }catch(e){ return 0; } };
+  const tom=x=>{ const u=Math.min(Math.max(0,x),Math.max(0,S.efectivo)); S.efectivo-=u; return u; };
+  const prest=(n,t)=>{ try{ moverPrestigio(n,t||''); }catch(e){} };
+  const primer=n=>String(n||'').split(' ')[0];
+  const sang=()=>{ try{ return typeof window.estadoSangre232==='function'?window.estadoSangre232():null; }catch(e){ return null; } };
+  const TIT='Los papeles de la casa';
+  const DEUDA=['homicidio','tentativa'];
+
+  /* ---------- el estado ---------- */
+  function H(){ let h=S.herencia233; if(!h||typeof h!=='object') return null;
+    if(!Array.isArray(h.secretos)) h.secretos=[]; if(!Array.isArray(h.agravios)) h.agravios=[]; if(!isFinite(h.n)) h.n=0;
+    if(typeof h.quien!=='string') h.quien='quien te dejó la casa'; if(typeof h.primero!=='string') h.primero='';
+    return h; }
+  const hay=()=>{ const h=ACTIVO()?H():null; return !!(h&&(h.secretos.length||h.agravios.length)); };
+  const lab=s=>s.tipo==='homicidio'?'la muerte de '+s.nombre:s.tipo==='tentativa'?'el encargo contra '+s.nombre:s.tipo==='encubrimiento'?'el caso de '+s.nombre:'la salida de '+s.nombre+' del país';
+  const deudas=()=>{ const h=H(); return h?h.secretos.filter(s=>DEUDA.includes(s.tipo)):[]; };
+
+  /* ---------- al heredar: se recoge lo que deja quien se va ---------- */
+  function instantanea(h,vivo){ const e=S.sangre232, c=S.herencia233; const v=S.p; if(!v) return null;
+    const sec=[].concat((e&&Array.isArray(e.secretos)?e.secretos:[]),(c&&Array.isArray(c.secretos)?c.secretos:[])).map(s=>({tipo:s.tipo,nombre:s.nombre,apellido:s.apellido||null,anio:s.anio,riesgo:s.riesgo}));
+    const ag=(e&&Array.isArray(e.agravios)?e.agravios:[]).map(a=>({nombre:a.nombre,quien:a.quien,motivo:a.motivo,apellido:a.apellido||null,anio:a.anio}));
+    const culpa=(e&&isFinite(e.culpa)?e.culpa:0)+((c&&isFinite(c.culpaHeredada))?c.culpaHeredada*.4:0);
+    if(!sec.length&&!ag.length&&culpa<15) return null;
+    const hijo=!!(S.familia&&Array.isArray(S.familia.hijos)&&S.familia.hijos.indexOf(h)>=0);
+    return {primero:primer(v.nombre),quien:hijo?(v.sexo==='m'?'tu madre':'tu padre'):'quien te dejó la casa',vivo:!!vivo,culpa,sec,ag}; }
+
+  function sembrar(sn){ const e=sang(); const h=S.herencia233={primero:sn.primero,quien:sn.quien,vivo:sn.vivo,abierto:false,secretos:[],agravios:[],n:0,culpaHeredada:0,desde:A()};
+    sn.sec.slice(-5).forEach(s=>{ h.n++; h.secretos.push({id:'h'+h.n,tipo:s.tipo,nombre:s.nombre,apellido:s.apellido||null,anio:isFinite(s.anio)?s.anio:A(),riesgo:cl((isFinite(s.riesgo)?s.riesgo:25)*.9,5,90)}); });
+    h.agravios=sn.ag.slice(-5);
+    const c=Math.round(cl(sn.culpa*.3,0,25)); h.culpaHeredada=c;
+    if(e&&c>0) e.culpa=cl(e.culpa+c,0,100);
+    if(c>=8) log('Cargas con algo que no hiciste: el peso de lo que guardaba '+E(sn.quien)+'.','mal');
+    if(h.secretos.length||h.agravios.length){ try{ hito('Heredó con la casa lo que no se dice en voz alta.'); }catch(x){} }
+    else S.herencia233=null; }
+
+  function wrapHeredar(){ const old=window.heredar; if(typeof old!=='function'||window.__SA233_HER) return; window.__SA233_HER=true;
+    const f=function(h,frac,vivo,pleito){ const S0=S; let sn=null; try{ sn=instantanea(h,vivo); }catch(x){ console.error(x); }
+      const r=old.apply(this,arguments);
+      try{ if(sn&&S&&S!==S0&&S.p&&!S.muerto) sembrar(sn); }catch(x){ console.error(x); }
+      return r; };
+    window.heredar=f; }
+
+  /* ---------- lo que se puede hacer con los papeles ---------- */
+  function quemar(){ const h=H(); const e=sang(); h.secretos.forEach(s=>{ s.riesgo=cl(s.riesgo-30,3,100); }); h.agravios=[]; h.abierto=true; if(e) e.culpa=cl(e.culpa+4,0,100);
+    return 'Los papeles ardieron en la chimenea del escritorio. Quedó menos prueba, y quedó el humo en la memoria: lo que se quema también se carga.'; }
+  function guardar(){ const h=H(); h.secretos.forEach(s=>{ s.riesgo=cl(s.riesgo-8,3,100); }); h.abierto=true; let n=0;
+    h.agravios.forEach(a=>{ try{ if(typeof window.agraviar232==='function'&&window.agraviar232({nombre:a.nombre,quien:a.quien,apellido:a.apellido,motivo:'una cuenta que dejó '+h.quien})) n++; }catch(x){} }); h.agravios=[];
+    return 'Lo leíste todo y lo guardaste bajo llave. Ahora sabes con qué cuentas con '+E(h.quien)+' y por dónde pueden venir.'+(n?' Heredaste también '+(n>1?n+' rencores':'un rencor')+': ya sabes a quién le debe algo la casa.':''); }
+  function entregar(){ const h=H(); const e=sang(); h.secretos=[]; h.agravios=[]; h.abierto=true; prest(-4,'los papeles de '+h.quien+' llegaron a la fiscalía'); S.p.reputacion=cl((S.p.reputacion||50)+4,0,100);
+    if(e) e.culpa=cl(e.culpa-Math.min(e.culpa,10),0,100); S.p.felicidad=cl(S.p.felicidad+3,0,100);
+    return 'Llevaste el sobre a la fiscalía. El apellido pagó el escándalo, pero nadie te va a cobrar lo que no hiciste y dormiste mejor esa noche.'; }
+  function costoRep(){ return Math.round(Math.max(30,pat()*.02)); }
+  function reparar(){ const h=H(); const e=sang(); const c=costoRep(); const L=deudas(); if(!L.length) return 'No había a quién buscar.'; if(S.efectivo<c) return 'No tenías con qué.';
+    tom(c); L.forEach(s=>{ s.riesgo=cl(s.riesgo-40,3,100); }); h.abierto=true; if(e) e.culpa=cl(e.culpa-6,0,100); prest(1,'buscó a la familia de las víctimas');
+    return 'Buscaste a la familia ('+fm(c)+', sin abogados). No te perdonaron, pero aceptaron callar y no mandar a nadie. Es la paz que se puede comprar.'; }
+
+  function escenaPapeles(){ const h=H(); if(!h) return; const L=deudas();
+    const lista=h.secretos.map(s=>'<li>'+E(lab(s))+'</li>').join('')+h.agravios.map(a=>'<li>una cuenta con '+E(a.nombre)+'</li>').join('');
+    escena({rubro:'La herencia que no está en el testamento',titulo:TIT,ancho:true,cerrable:true,
+      cuerpo:'En el escritorio de '+E(h.quien)+' hay un sobre cerrado, escrito de su puño. Adentro, lo que no figura en ningún libro de la casa:<ul style="margin:8px 0 0 18px">'+lista+'</ul>',
+      opciones:[
+        {t:'Quemarlos',cat:'riesgo',d:'Menos prueba que pueda aparecer. Pero lo que se quema se carga.',run:()=>{ log(quemar(),'mal'); }},
+        {t:'Leerlos y guardarlos bajo llave',cat:'riesgo',d:'Sabes qué tienes. Los rencores de la casa pasan a ser tuyos.',run:()=>{ log(guardar(),''); }},
+        {t:'Llevarlos a la fiscalía',cat:'riesgo',d:'Pagas el escándalo, no la culpa. El apellido sufre.',run:()=>{ log(entregar(),'mal'); }},
+        {t:'Buscar a la familia ('+fm(costoRep())+')',cat:'riesgo',d:'Reparar sin abogados, en privado.',dis:L.length?(S.efectivo<costoRep()?'No te alcanza':null):'No hay una víctima a quién buscar',run:()=>{ log(reparar(),'bien'); }}
+      ]}); }
+
+  /* ---------- lo que vuelve ---------- */
+  function escandalo(s){ const h=H(); if(h) h.secretos=h.secretos.filter(x=>x!==s); prest(-5,'lo que salió del pasado de la casa'); S.p.reputacion=cl((S.p.reputacion||50)-5,0,100);
+    log('Salió a la luz '+E(lab(s))+'. No lo hiciste tú, pero el apellido es el mismo.','mal'); }
+  function evCajon(){ const h=H(); return {p:12,c:()=>ACTIVO()&&!!H()&&H().abierto===false,
+    t:()=>'<b>El cajón del escritorio.</b> Entre los papeles de '+E(h.quien)+' hay un sobre cerrado, escrito de su puño. Lo que dice es lo que no se dice en la casa.',
+    o:[{t:'Quemarlo sin leerlo hasta el final',f:()=>quemar()},{t:'Leerlo y guardarlo bajo llave',f:()=>guardar()},{t:'Llevarlo a la fiscalía',f:()=>entregar()},
+       {t:'Buscar a la familia de la víctima ('+fm(costoRep())+')',f:()=>deudas().length?reparar():'Nada en el sobre hablaba de una víctima. Lo guardaste.'}]}; }
+  function evChantaje(s){ const h=H(); const c1=Math.round(Math.max(15,pat()*.02)), c2=Math.round(Math.max(12,pat()*.012));
+    return {p:10,c:()=>ACTIVO()&&!!H()&&H().secretos.includes(s),
+      t:()=>'<b>Una carta sin remitente.</b> Alguien sabe lo de '+E(lab(s))+', lo que hizo '+E(h.quien)+', y quiere plata para callar.',
+      o:[{t:'Pagar ('+fm(c1)+')',f:()=>{ tom(c1); if(chance(.65)){ s.riesgo=cl(s.riesgo-12,3,100); return 'Pagaste y la carta no volvió. Por ahora.'; } s.riesgo=cl(s.riesgo+8,0,100); return 'Pagaste, pero ya saben que se paga.'; }},
+         {t:'No pagar y dar la cara por el apellido',f:()=>{ if(chance(.4)){ s.riesgo=cl(s.riesgo-6,3,100); prest(1,'no se dejó chantajear'); return 'No pagaste. Mandaste a decir que lo que se hizo, se hizo en otro tiempo. No pasó nada.'; } s.riesgo=cl(s.riesgo+12,0,100); if(chance(.45)){ escandalo(s); return 'No pagaste y lo publicaron.'; } return 'No pagaste. La carta sigue en alguna parte.'; }},
+         {t:'Contar tú la historia antes que ellos ('+fm(c2)+')',f:()=>{ tom(c2); h.secretos=h.secretos.filter(x=>x!==s); prest(-2,'contó el pasado de su casa'); S.p.reputacion=cl((S.p.reputacion||50)+3,0,100); return 'Pagaste una declaración y la contaste tú. Dolió, pero ya no hay con qué chantajearte.'; }}]}; }
+  function evPeriodista(s){ const h=H(); const c1=Math.round(Math.max(15,pat()*.015)), c2=Math.round(Math.max(12,pat()*.01));
+    return {p:10,c:()=>ACTIVO()&&!!H()&&H().secretos.includes(s),
+      t:()=>'<b>Un periodista husmea.</b> Está armando un reportaje sobre '+E(h.quien)+' y llegó a '+E(lab(s))+'. Pide verte antes de publicar.',
+      o:[{t:'Recibirlo y dar tu versión',f:()=>{ if(chance(.55)){ s.riesgo=cl(s.riesgo-15,3,100); return 'Le diste tu versión y publicó una nota dura pero justa con el apellido.'; } escandalo(s); return 'No bastó. Publicó todo.'; }},
+         {t:'Comprar el silencio del periódico ('+fm(c1)+')',f:()=>{ tom(c1); if(chance(.6)){ s.riesgo=cl(s.riesgo-10,3,100); return 'El periódico reprogramó el reportaje. Por ahora.'; } escandalo(s); return 'Aceptaron el cheque y publicaron igual.'; }},
+         {t:'Mandarle abogados ('+fm(c2)+')',f:()=>{ tom(c2); if(chance(.5)){ s.riesgo=cl(s.riesgo-8,3,100); return 'Una carta de abogados lo hizo pensar dos veces.'; } s.riesgo=cl(s.riesgo+10,0,100); return 'Los abogados lo enfurecieron: ahora insiste.'; }}]}; }
+  function evFamilia(s){ const h=H(); const ap=s.apellido?'los '+s.apellido:'la familia'; const c=Math.round(Math.max(20,pat()*.015));
+    return {p:11,c:()=>ACTIVO()&&!!H()&&H().secretos.includes(s),
+      t:()=>'<b>'+E(ap.charAt(0).toUpperCase()+ap.slice(1))+' no olvidan.</b> Alguien de la familia de '+E(s.nombre)+' pidió verte. No viene a pedir plata: viene a recordarte lo que hizo '+E(h.quien)+'.',
+      o:[{t:'Recibirlo y escucharlo',f:()=>{ if(chance(.6)){ s.riesgo=cl(s.riesgo-25,3,100); prest(1,'dio la cara por los suyos'); const e=sang(); if(e) e.culpa=cl(e.culpa-4,0,100); return 'Lo escuchaste sin defender nada. Se fue sin perdonar, pero sin amenazar.'; } S.p.estres=cl((S.p.estres||30)+8,0,100); try{ if(typeof window.agraviar232==='function') window.agraviar232({nombre:'un hombre de '+ap,quien:'enemigo',apellido:s.apellido||null,motivo:'la deuda de sangre de '+h.quien}); }catch(x){} return 'Se fue con una amenaza. Desde ahora hay alguien que te cuenta los días.'; }},
+         {t:'Ofrecer una reparación ('+fm(c)+')',f:()=>{ tom(c); if(chance(.8)){ s.riesgo=cl(s.riesgo-35,3,100); return 'Aceptó la reparación en silencio. No es perdón, pero es una tregua.'; } return 'Tiró el sobre a la mesa. No bastó.'; }},
+         {t:'No recibirlo',f:()=>{ s.riesgo=cl(s.riesgo+10,0,100); const e=sang(); if(e&&e.ult) e.ult.vengar233=A()+1; return 'Mandaste a decir que no estabas. Quedó una espera que nadie quiso nombrar.'; }}]}; }
+
+  function anual(){ if(!ACTIVO()||nino()||(S.p.edad||0)<18) return; const h=H(); if(!h) return;
+    h.secretos.forEach(s=>{ s.riesgo=cl(s.riesgo+1.5,0,100); });
+    const antes=h.secretos.length; h.secretos=h.secretos.filter(s=>(A()-s.anio)<=35||s.riesgo>=60);
+    if(h.secretos.length<antes) log('Con los años, lo que guardaba la casa fue quedando en el olvido.','');
+    if(h.abierto===false&&!h.pendiente&&(h.secretos.length||h.agravios.length)){ h.pendiente=true; cola.push(evCajon()); return; }
+    const e=sang(); if(e&&e.ult&&e.ult.vengar233&&A()>=e.ult.vengar233){ e.ult.vengar233=0; try{ if(window.eventosSangre232&&typeof window.eventosSangre232.atentado==='function'&&cola.length<2) { cola.push(window.eventosSangre232.atentado()); return; } }catch(x){} }
+    if(cola.length>=2||!h.secretos.length) return;
+    const s=h.secretos[ri(0,h.secretos.length-1)]; if(!chance(cl(s.riesgo/100*.22,.02,.25))) return;
+    const v=DEUDA.includes(s.tipo)&&chance(.5)?'familia':(chance(.5)?'chantaje':'periodista');
+    cola.push(v==='familia'?evFamilia(s):v==='chantaje'?evChantaje(s):evPeriodista(s)); }
+
+  /* ---------- enganches ---------- */
+  function wrapPaso(){ const old=window.pasarAnio; if(typeof old!=='function'||window.__SA233_PASO) return; window.__SA233_PASO=true; window.pasarAnio=function(){ const r=old.apply(this,arguments); try{ if(S&&S.p&&!S.muerto) anual(); }catch(e){ console.error(e); } return r; }; }
+  function wrapAcciones(){ const old=window.listaAcciones; if(typeof old!=='function'||window.__SA233_ACC) return; window.__SA233_ACC=true;
+    window.listaAcciones=function(){ const L=old.apply(this,arguments);
+      try{ if(Array.isArray(L)&&ACTIVO()&&!nino()&&(S.p.edad||0)>=18&&hay()&&!L.some(x=>x&&x.t===TIT)) L.push({t:TIT,cat:'riesgo',d:'Lo que dejó '+E(H().quien)+' sin decirlo: quemarlo, guardarlo, entregarlo o reparar.',mov:0,modal:true,run:()=>escenaPapeles()}); }catch(x){ console.error(x); }
+      return L; }; window.listaAcciones.__v233=true; }
+  function wrapCat(){ const old=window.catDe; if(typeof old!=='function'||window.__SA233_CAT) return; window.__SA233_CAT=true; window.catDe=function(t){ if(t===TIT) return 'riesgo'; return old.apply(this,arguments); }; }
+
+  function init233(){ wrapHeredar(); wrapPaso(); wrapAcciones(); wrapCat();
+    Object.assign(window,{herencia233:H,papeles233:escenaPapeles,anualHerencia233:anual,sembrarHerencia233:sembrar,instantaneaHerencia233:instantanea,
+      eventosHerencia233:{cajon:evCajon,chantaje:evChantaje,periodista:evPeriodista,familia:evFamilia},
+      accionesPapeles233:{quemar,guardar,entregar,reparar}}); }
+  init233(); setTimeout(init233,40); setTimeout(init233,220); setTimeout(init233,650); setTimeout(init233,950); setTimeout(init233,1500);
+  window.__SA233={version:V233};
 })();
 </script>
 
