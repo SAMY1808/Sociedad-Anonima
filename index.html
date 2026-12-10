@@ -1414,7 +1414,7 @@ svg.foto116{display:block;background:#1d2a23}
 </head>
 <body>
 
-<div class="version-badge" id="versionBadge">v238</div>
+<div class="version-badge" id="versionBadge">v240</div>
 
 <div id="portada" class="wrap portada">
   <div class="marca">Sociedad<em>Anónima</em></div>
@@ -40972,6 +40972,7 @@ install();setTimeout(install,1200);
       return 'La DIAN encontró la plata sin declarar. Pagaste <b>'+fm(x)+'</b> en multas y recargos.'+(f>=1?' Y quedó una auditoría abierta.':''); }
     if(s.tipo==='accidente'){ try{ if(f>=1&&!S.penal.caso) abrirCasoPenal('lesiones personales en un accidente'); }catch(x){} try{ registrarDelito('encubrimiento de un accidente',3,'el accidente de '+s.nombre); }catch(x){} prest(-5*f,'un accidente tapado'); S.p.reputacion=cl((S.p.reputacion||50)-4*f,0,100);
       return 'Se supo que '+E(s.nombre)+' estuvo en el accidente y que se tapó.'+(f>=1?' Hay un proceso abierto.':' Diste la cara tú primero.'); }
+    try{ if(typeof window.golpeExtra236==='function'){ const x=window.golpeExtra236(s,f); if(x) return x; } }catch(y){ console.error(y); }   /* v239: los secretos que traen su propia consecuencia */
     return ''; }
 
   /* ---------- las ofertas oscuras (de ahí nacen los secretos) ---------- */
@@ -41015,7 +41016,7 @@ install();setTimeout(install,1200);
   function filas(){ const F=[]; const e=sang();
     if(e) (e.secretos||[]).forEach(s=>F.push({tipo:s.tipo,t:({homicidio:'Una muerte',tentativa:'Un encargo que salió mal',encubrimiento:'Un caso tapado',fuga:'Alguien que salió del país'})[s.tipo]||'Un secreto',d:({homicidio:'la muerte de '+s.nombre,tentativa:'el encargo contra '+s.nombre,encubrimiento:'el caso de '+s.nombre,fuga:'la salida de '+s.nombre+' del país'})[s.tipo]||s.nombre,riesgo:s.riesgo,saben:'quien lo hizo y quien lo vio',ir:()=>{ if(typeof window.escenaConciencia232==='function') window.escenaConciencia232(); },bot:'La conciencia'}));
     const h=S.herencia233; if(h) (h.secretos||[]).forEach(s=>F.push({tipo:'herencia',t:'Heredado de '+h.quien,d:({homicidio:'la muerte de '+s.nombre,tentativa:'el encargo contra '+s.nombre,encubrimiento:'el caso de '+s.nombre,fuga:'la salida de '+s.nombre+' del país'})[s.tipo]||etiqueta(s)||s.nombre,riesgo:s.riesgo,saben:'los que rodeaban a '+h.quien,ir:()=>{ if(typeof window.papeles233==='function') window.papeles233(); },bot:'Los papeles'}));
-    LIS().forEach(s=>F.push({tipo:s.tipo,t:({fraude:'Un balance maquillado',soborno:'Una coima',dinero:'Plata sin declarar',accidente:'Un accidente tapado'})[s.tipo],d:etiqueta(s),riesgo:s.riesgo,saben:s.saben.join(', '),ir:()=>escenaAtender(s),bot:'Atenderlo'}));
+    LIS().forEach(s=>F.push({tipo:s.tipo,t:({fraude:'Un balance maquillado',soborno:'Una coima',dinero:'Plata sin declarar',accidente:'Un accidente tapado'})[s.tipo]||(TIPOS[s.tipo]&&TIPOS[s.tipo].titulo)||'Un secreto',d:etiqueta(s),riesgo:s.riesgo,saben:s.saben.join(', '),ir:()=>escenaAtender(s),bot:'Atenderlo'}));
     try{ ((S.familia&&S.familia.amantes)||[]).filter(a=>a&&a.activo!==false).forEach(a=>{ const p=typeof window.probDescubrir227==='function'?window.probDescubrir227(a):.1; F.push({tipo:'amante',t:'Un amor que no es el oficial',d:primer(a.nombre)+(a.casa227?', con casa aparte':'')+(a.civil229==='casada'?' (casada)':''),riesgo:cl(Math.round(p*400),0,100),saben:(a.casa227?'el chofer y los vecinos':'tu círculo cercano'),ir:()=>{ if(typeof window.escenaOtraCasa227==='function') window.escenaOtraCasa227(); },bot:'La otra casa'}); }); }catch(x){}
     try{ const m=typeof window.mediosHermanos227==='function'?window.mediosHermanos227():[]; m.filter(x=>x&&x.reconocido227!==true&&(x.apoyo227||x.negado227)).forEach(x=>F.push({tipo:'hijo',t:'Un hijo de fuera',d:primer(x.nombre)+(x.apoyo227?', con mesada sin papeles':', al que negaste'),riesgo:x.negado227?55:30,saben:'su madre y quien lleva la mesada',ir:()=>{ if(typeof window.escenaOtraCasa227==='function') window.escenaOtraCasa227(); },bot:'La otra casa'})); }catch(x){}
     return F.sort((a,b)=>b.riesgo-a.riesgo); }
@@ -41142,6 +41143,7 @@ install();setTimeout(install,1200);
     const mat=(typeof hayMatriz==='function'&&hayMatriz())?'<div class="apunte" style="margin-top:8px">Matriz del grupo: <b>'+E(S.holding.nombre)+'</b>.</div>':'';
     const html=G.length?'<table class="libro"><tr><th>Compañía</th><th>Forma</th><th>Tu parte</th><th>Preside</th></tr>'+filas+'</table>'+mat:'';
     const ops=G.map(e=>({t:'Cambiar la forma legal de '+e.nombre+' ('+(forma(e).sigla||'')+')',cat:'compania',cerrar:false,d:'Reformar los estatutos en la Cámara de Comercio.',run:()=>{ if(typeof window.escenaTransformar223==='function') window.escenaTransformar223(e); }}));
+    try{ if(G.length&&typeof window.escenaGobierno240==='function') ops.push({t:'Gobierno de las compañías: socios, pacto y asamblea',cat:'compania',cerrar:false,d:'Quién tiene qué, cómo está de ánimo cada socio, el pacto y las votaciones.',run:()=>window.escenaGobierno240()}); }catch(x){}   /* v240 */
     ops.push({t:'Ver todas las formas legales y sus costos',cat:'compania',cerrar:false,run:()=>{ if(typeof window.escenaFormas223==='function') window.escenaFormas223(); }});
     ops.push({t:'Cerrar',cat:'legado',run:()=>{}});
     escena({rubro:'Estructura corporativa',titulo:TIT_ORG,ancho:true,cerrable:true,cuerpo:G.length?'Cada compañía de la casa con su forma legal, tu parte y quién la preside.':'Todavía no tienes compañías: funda una y aquí quedará su estructura.',html,opciones:ops}); }
@@ -41406,6 +41408,406 @@ install();setTimeout(install,1200);
   init238(); setTimeout(init238,40); setTimeout(init238,220); setTimeout(init238,650); setTimeout(init238,950); setTimeout(init238,1500);
   setTimeout(tick,1200); setTimeout(tick,2500);
   if(!window.__SA238_INT){ window.__SA238_INT=true; setInterval(tick,1800); }
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v239 · LA PATERNIDAD DUDOSA
+   Un hijo nace en la casa y no siempre es de quien todos creen. Es un secreto
+   más de «Los secretos de la casa», con su temperatura y quién lo sabe:
+   1. AL NACER SE SIEMBRA, sin que nadie lo sepa. Si eres hombre, la verdad
+      queda guardada del lado de tu pareja: pesa mucho la paciencia, una
+      infidelidad reciente y el carácter. Si eres mujer y tienes un amor aparte,
+      lo sabes desde el primer día: puede ser de tu pareja o del otro.
+   2. LA DUDA LLEGA SOLA: un comentario de un tío, una mirada en el club, el
+      parecido con alguien. A veces es verdad y a veces es chisme.
+   3. SE PUEDE SABER: una prueba de ADN (desde 1988), un detective (antes), o
+      preguntárselo a la pareja, que puede confesar, negar o ofenderse.
+   4. LO QUE SE HACE CON LA VERDAD: criarlo como tuyo y callar, impugnar la
+      paternidad ante un juez, romper con el otro hombre o dejar a tu pareja.
+      Ella, por su parte, puede contarlo, callarlo o cortar con el otro.
+   5. EL OTRO HOMBRE NO SE VA: vuelve a ver al niño, pide plata, o es alguien
+      muy cercano (a veces el propio compadre del bautizo). Y un día el hijo se
+      entera.
+   6. LA SANGRE AJENA HEREDA: si el heredero no era de la sangre, la casa lo
+      lleva sin saberlo y un día alguien se lo cuenta.
+   Todo se cuenta sin escenas gráficas. Las épocas y la ley son aproximadas.
+   ========================================================================== */
+(function(){
+  const V239='v239';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const pat=()=>{ try{ const x=patrimonio(); return isFinite(x)?Math.max(0,x):0; }catch(e){ return 0; } };
+  const tom=x=>{ const u=Math.min(Math.max(0,x),Math.max(0,S.efectivo)); S.efectivo-=u; return u; };
+  const prest=(n,t)=>{ try{ moverPrestigio(n,t||''); }catch(e){} };
+  const primer=n=>String(n||'').split(' ')[0];
+  const cap=s=>String(s||'').charAt(0).toUpperCase()+String(s||'').slice(1);
+  const hijos=()=>((S&&S.familia&&S.familia.hijos)||[]).filter(h=>h&&h.vivo!==false&&!h.muerto);
+  const PA=()=>(S&&S.familia&&S.familia.pareja)||null;
+  const esMadre=()=>!!(S&&S.p&&S.p.sexo==='m');
+  const hayADN=a=>a>=1988;
+  const key=h=>h&&(h.fid||h.nombre);
+  const hij=h=>h&&h.sexo==='m'?'hija':'hijo';
+  const suy=h=>h&&h.sexo==='m'?'tuya':'tuyo';
+  const niñ=h=>h&&h.sexo==='m'?'la niña':'el niño';
+  const amantes=()=>((S&&S.familia&&S.familia.amantes)||[]).filter(a=>a&&a.activo!==false);
+  const persona=sexo=>{ const c=(S.p&&S.p.ciudad)||'Bogotá'; try{ return nombreLocal(c,sexo)+' '+apellidoCiudad(c); }catch(e){ return (sexo==='m'?'María':'José')+' Gómez'; } };
+
+  /* ---------- el tipo de secreto (se anota en el registro de la v236) ---------- */
+  function tipo236(){ const T=window.TIPOS_SECRETO_236; if(T&&!T.paternidad) T.paternidad={titulo:'Una paternidad que no es la oficial',lab:s=>'la paternidad de '+s.nombre,saben:['la madre','el otro hombre','una criada'],legal:false}; return !!T; }
+  const secretoDe=h=>(S.secretos236||[]).find(x=>x&&x.tipo==='paternidad'&&x.hijo239===key(h))||null;
+  function crearSecreto(h,riesgo){ try{ if(!tipo236()||typeof window.nuevoSecreto236!=='function') return null; let s=secretoDe(h); if(s) return s;
+      s=window.nuevoSecreto236('paternidad',primer(h.nombre),riesgo||24); s.hijo239=key(h); s.saben=esMadre()?[(h.pat239&&h.pat239.otro)||'el otro hombre','una criada']:[ 'la madre',(h.pat239&&h.pat239.otro)||'el otro hombre' ]; return s; }catch(e){ console.error(e); return null; } }
+  function cerrarSecreto(h){ try{ S.secretos236=(S.secretos236||[]).filter(x=>!(x&&x.tipo==='paternidad'&&x.hijo239===key(h))); }catch(e){} }
+  const hijoDe=s=>hijos().find(h=>key(h)===s.hijo239)||null;
+
+  /* ---------- lo que pasa si sale ---------- */
+  function golpeExtra(s,f){ if(!s||s.tipo!=='paternidad') return ''; f=f==null?1:f; const h=hijoDe(s), q=PA(), nom=primer(s.nombre);
+    try{ if(typeof window.escandaloFamiliar227==='function') window.escandaloFamiliar227(1.3*f,'la paternidad de '+nom); else prest(-Math.round(4*f),'un escándalo de paternidad'); }catch(e){}
+    if(q) q.paciencia=cl((q.paciencia||60)-(esMadre()?(f<1?30:45):(f<1?22:38)),0,100);
+    if(h){ h.vinculo=cl((h.vinculo||55)-(f<1?8:16),0,100); if(h.pat239) h.pat239.fase='publica'; }
+    S.p.felicidad=cl((S.p.felicidad||60)-8*f,0,100);
+    return esMadre()?'Se supo que el padre de <b>'+E(nom)+'</b> no es quien todos creían. '+(f<1?'Se lo contaste tú primero: duele menos, pero duele.':'La casa entera lo comenta y tu pareja no te dirige la palabra.')
+      :'Se supo que <b>'+E(nom)+'</b> no es '+hij(h)+' tuy'+(h&&h.sexo==='m'?'a':'o')+'. '+(f<1?'Lo asumiste de frente antes de que lo dijeran por ti.':'Te enteraste como todos: por la calle, y con la cara de lástima de media ciudad.'); }
+
+  /* ---------- la siembra al nacer ---------- */
+  function otroHombre(){ const T=['un socio de negocios','un viejo amigo de la casa','un conocido del club','el profesor de tenis','un compañero de la universidad','un vecino de siempre','alguien que "pasaba por la casa"'];
+    try{ if(typeof window.padrinos238==='function'&&chance(.22)){ const cs=window.padrinos238().compadres.filter(c=>!c.muerto&&!c.roto&&c.sexo==='h'&&['socio','poderoso','familia','banquero'].includes(c.tipo)); if(cs.length){ const c=cs[ri(0,cs.length-1)]; return {nombre:c.nombre,rel:'tu compadre',compadreId:c.id}; } } }catch(e){}
+    return {nombre:persona('h'),rel:T[ri(0,T.length-1)]}; }
+  function probOtro(){ const q=PA(); if(!q) return 0; let p=.025;
+    const pac=q.paciencia==null?60:q.paciencia;
+    if(pac<45) p+=.05; if(pac<30) p+=.05;
+    if(q.infiel108&&A()-q.infiel108<=2) p+=.30;
+    if(q.rasgo108==='fiestero') p+=.02; if(q.rasgo108==='independiente') p+=.01;
+    if((S.p.escandalos||0)>=3) p+=.02;
+    return cl(p,0,.6); }
+  function sembrar(h,ctx){ if(!h||!ACTIVO()||ctx==='amante') return; const q=PA(); if(!q||q.sexo===S.p.sexo) return; if(h.pat239) return;
+    if(esMadre()){ const a=amantes()[0];
+      if(a&&chance(.45)){ const otro=chance(.5); h.pat239={verdad:otro?'otro':'propio',otro:a.nombre,rel:'tu amante',amanteId:a.id,fase:'duda',conoce:true,anio:A(),rumores:0};
+        crearSecreto(h,26); log('Tienes una duda que no le cuentas a nadie: <b>'+E(primer(h.nombre))+'</b> puede ser de '+E(primer(q.nombre))+' o de '+E(primer(a.nombre))+'.','mal'); return; }
+      h.pat239={verdad:'propio',fase:'oculta',anio:A(),rumores:0}; return; }
+    if(chance(probOtro())){ const o=otroHombre(); h.pat239={verdad:'otro',otro:o.nombre,rel:o.rel,compadreId:o.compadreId||null,fase:'oculta',conoce:false,anio:A(),rumores:0}; }
+    else h.pat239={verdad:'propio',fase:'oculta',anio:A(),rumores:0}; }
+
+  /* ---------- saber la verdad ---------- */
+  function revelar(h,fuente){ const p=h.pat239; if(!p) return ''; if(fuente==='detective'&&chance(.15)){ p.fase='duda'; return 'El detective volvió con papeles que no concluyen nada. La duda sigue exactamente donde estaba.'; }
+    const nom=primer(h.nombre);
+    if(p.verdad==='propio'){ p.fase='zanjada'; cerrarSecreto(h); h.vinculo=cl((h.vinculo||55)+4,0,100); S.p.felicidad=cl((S.p.felicidad||60)+4,0,100);
+      return esMadre()?'El resultado es claro: <b>'+E(nom)+'</b> es '+hij(h)+' de tu pareja. Se acabó la duda y dormiste como hacía meses no dormías.':'El resultado es claro: <b>'+E(nom)+'</b> es '+suy(h)+', sin discusión. Te avergüenza haberl'+(h.sexo==='m'?'a':'o')+' dudado.'; }
+    p.fase='confirmada'; crearSecreto(h,24); p.conoce=true;
+    return (fuente==='adn'?'La prueba de ADN no deja lugar a la duda.':fuente==='confesion'?'Se lo preguntaste y no pudo mentirte.':'Las pruebas apuntan a un solo nombre.')+' <b>'+E(nom)+'</b> '+(esMadre()?'es '+hij(h)+' de '+E(primer(p.otro))+', no de tu pareja.':'no es '+hij(h)+' tuy'+(h.sexo==='m'?'a':'o')+'.'); }
+  const c1=()=>Math.max(6,Math.round(pat()*.006));
+
+  /* ---------- la duda (el que cree ser el padre) ---------- */
+  function evRumor(h){ const p=h.pat239, nom=primer(h.nombre); const q=PA(); const c=c1();
+    const frases=['Un tío lo dice en voz baja, con el vaso en la mano: <b>'+E(nom)+'</b> "no se parece a nadie de esta familia".','Alguien del club te mira con cara de lástima y comenta que <b>'+E(nom)+'</b> "tiene un aire a otro conocido".','En un matrimonio, una señora sonríe y dice que <b>'+E(nom)+'</b> es "idéntico a alguien", sin decir a quién.','Esa mirada del niño te persigue: <b>'+E(nom)+'</b> tiene algo que no reconoces en ti.'];
+    const retomada=p.fase==='duda';
+    return {p:10,c:()=>ACTIVO()&&!!h.pat239&&['oculta','duda'].includes(h.pat239.fase)&&hijos().includes(h)&&!esMadre()&&!!PA(),
+      t:()=>(retomada?'<b>La duda sigue ahí.</b> ':'<b>Una palabra de más.</b> ')+frases[ri(0,frases.length-1)],
+      o:[{t:hayADN(A())?'Hacer la prueba de ADN en secreto ('+fm(c)+')':'Contratar un detective ('+fm(c)+')',f:()=>{ tom(c); p.rumores=(p.rumores||0)+1; return revelar(h,hayADN(A())?'adn':'detective'); }},
+         {t:'Preguntárselo a '+E(primer(q?q.nombre:'tu pareja')),f:()=>{ p.rumores=(p.rumores||0)+1; const pz=PA(); if(p.verdad==='otro'){ const cuenta=chance(pz&&pz.rasgo108==='carinoso'?.65:.45); if(cuenta){ if(pz) pz.paciencia=cl((pz.paciencia||60)-14,0,100); return revelar(h,'confesion'); } if(pz) pz.paciencia=cl((pz.paciencia||60)-8,0,100); p.fase='duda'; return 'Lo negó con firmeza. Algo en cómo lo dijo te dejó peor que antes.'; }
+           if(pz) pz.paciencia=cl((pz.paciencia||60)-18,0,100); p.fase='duda'; return 'Se ofendió: "¿Cómo puedes pensar eso?". Pasó dos días sin hablarte. Y la duda quedó donde estaba.'; }},
+         {t:'Dejarlo pasar',f:()=>{ p.rumores=(p.rumores||0)+1; p.fase='duda'; S.p.felicidad=cl((S.p.felicidad||60)-2,0,100); return 'Hiciste como si no hubieras oído. La duda se quedó dormida, pero no se fue.'; }}]}; }
+
+  function escenaResolver(h){ const p=h.pat239, nom=primer(h.nombre), q=PA(); const c=c1()*2; const otroN=p.otro||'el otro hombre';
+    const ops=[
+      {t:'Es mi '+hij(h)+' y punto',cat:'familia',d:'Lo crías como tuyo. El secreto queda entre tres. Tu pareja lo sabe y tú lo sabes.',cerrar:true,run:()=>{ p.fase='aceptada'; h.vinculo=cl((h.vinculo||55)+10,0,100); if(q) q.paciencia=cl((q.paciencia||60)-14,0,100); S.p.felicidad=cl((S.p.felicidad||60)-4,0,100); const s=crearSecreto(h,24); log('Decidiste que <b>'+E(nom)+'</b> es tu '+hij(h)+' y lo es. '+E(otroN)+' lo sabe, tu pareja lo sabe y tú lo sabes. Nadie más.','hito'); }},
+      {t:'Impugnar la paternidad ante un juez ('+fm(c)+')',cat:'riesgo',d:'Público, caro y sin vuelta. Si ganas, '+niñ(h)+' deja de ser tu '+(h.sexo==='m'?'heredera':'heredero')+'. El apellido se comenta en toda la ciudad.',dis:S.efectivo<c?'No te alcanza':null,cerrar:true,run:()=>{ tom(c); cerrarSecreto(h); p.fase='publica'; let t;
+          if(chance(.75)){ h.desheredado129=true; h.vinculo=cl((h.vinculo||55)-35,0,100); t='El juez te dio la razón: <b>'+E(nom)+'</b> no es tu '+hij(h)+' ante la ley. Dejó de ser tu '+(h.sexo==='m'?'heredera':'heredero')+' y se fue de la casa.'; } else { h.vinculo=cl((h.vinculo||55)-15,0,100); t='El juez negó la impugnación. Seguirá siendo tu '+hij(h)+' ante la ley, y ahora lo sabe medio país.'; }
+          try{ if(typeof window.escandaloFamiliar227==='function') window.escandaloFamiliar227(1.2,'un pleito de paternidad'); else prest(-4,'un pleito de paternidad'); }catch(x){} if(q) q.paciencia=cl((q.paciencia||60)-40,0,100); S.p.felicidad=cl((S.p.felicidad||60)-10,0,100); log(t,'mal'); }},
+      {t:'Romper con '+E(primer(otroN)),cat:'riesgo',d:'Cortas toda relación con él. '+(p.compadreId?'Era tu compadre.':''),cerrar:true,run:()=>{ p.fase='aceptada'; const s=crearSecreto(h,24); if(s) s.riesgo=cl(s.riesgo+12,0,100);
+          try{ if(p.compadreId&&typeof window.padrinos238==='function'){ const cc=window.padrinos238().compadres.find(x=>x.id===p.compadreId); if(cc){ cc.roto=true; cc.lazo=0; } } }catch(x){}
+          if(q) q.paciencia=cl((q.paciencia||60)-8,0,100); log('Cortaste con <b>'+E(otroN)+'</b>. No volvieron a dirigirse la palabra, y en la ciudad empezó a notarse.','mal'); }},
+      {t:'Terminar con '+E(primer(q?q.nombre:'tu pareja')),cat:'familia',d:'Se acabó. '+cap(niñ(h))+' sigue siendo tu '+hij(h)+'.',cerrar:true,run:()=>{ p.fase='aceptada'; crearSecreto(h,24); if(q){ if(q.casados) q.paciencia=0; else S.familia.pareja=null; } S.p.felicidad=cl((S.p.felicidad||60)-10,0,100); log('Le dijiste que se acabó. '+(q&&q.casados?'Los abogados harán el resto.':'Se fue esa misma noche.'),'mal'); }}];
+    escena({rubro:'Una verdad que no se puede devolver',titulo:E(nom)+' no es '+hij(h)+' tuy'+(h.sexo==='m'?'a':'o'),ancho:true,cerrable:false,cuerpo:'Lo sabes tú, lo sabe '+E(primer(q?q.nombre:'tu pareja'))+' y lo sabe '+E(otroN)+' ('+E(p.rel||'el otro hombre')+'). '+E(nom)+' no sabe nada y te quiere como a su papá. ¿Qué haces con esto?',opciones:ops}); }
+
+  /* ---------- ella: la madre que sabe que puede ser de otro ---------- */
+  function evMadre(h){ const p=h.pat239, nom=primer(h.nombre), otro=primer(p.otro); const c=c1(); const q=PA();
+    return {p:10,c:()=>ACTIVO()&&!!h.pat239&&h.pat239.fase==='duda'&&hijos().includes(h)&&esMadre(),
+      t:()=>'<b>La duda de las noches.</b> '+E(nom)+' crece y cada rasgo nuevo te hace la misma pregunta: ¿es de '+E(primer(q?q.nombre:'tu pareja'))+' o de '+E(otro)+'?',
+      o:[...(hayADN(A())?[{t:'Hacer la prueba en secreto ('+fm(c)+')',f:()=>{ tom(c); return revelar(h,'adn'); }}]:[]),
+         {t:'Dejar que el tiempo lo diga',f:()=>{ const s=secretoDe(h); if(s) s.riesgo=cl(s.riesgo+3,0,100); return 'Decidiste no saber. Es una paz a medias y cada año más cara.'; }}]}; }
+
+  function escenaMadre(h){ const p=h.pat239, nom=primer(h.nombre), q=PA(), a=(S.familia.amantes||[]).find(x=>x.id===p.amanteId); const otroN=p.otro||'el otro hombre';
+    const ops=[
+      {t:'Decírselo a '+E(primer(q?q.nombre:'tu pareja')),cat:'riesgo',d:'Cuentas toda la verdad antes de que otro lo haga. Puede perdonarte o no.',cerrar:true,run:()=>{ const sec=secretoDe(h)||crearSecreto(h,24); if(sec){ const t=(typeof window.golpeSecreto236==='function')?window.golpeSecreto236(sec,.5):''; if(t) log(t,'mal'); }
+          if(q&&chance(.4)){ q.paciencia=cl((q.paciencia||60)+10,0,100); log('Contra todo pronóstico, '+E(primer(q.nombre))+' se quedó. Para él, <b>'+E(nom)+'</b> sigue siendo suyo.','bien'); } }},
+      {t:'Callar: que crezca como '+hij(h)+' de '+E(primer(q?q.nombre:'tu pareja')),cat:'familia',d:'El secreto queda entre tú y '+E(primer(otroN))+'. Cada año pesa más.',cerrar:true,run:()=>{ p.fase='callada'; const sec=crearSecreto(h,26); log('Decidiste callar. <b>'+E(nom)+'</b> crece sin saber nada y tú aprendes a sonreír en las fotos.','mal'); }},
+      {t:'Cortar con '+E(primer(otroN)),cat:'familia',d:'Terminas la otra vida de golpe.',cerrar:true,run:()=>{ if(a) a.activo=false; p.fase='callada'; const sec=crearSecreto(h,26); if(sec) sec.riesgo=cl(sec.riesgo-8,3,100); S.p.felicidad=cl((S.p.felicidad||60)-4,0,100); log('Cortaste con '+E(primer(otroN))+'. Él no lo tomó bien: sabe más de lo que debería.','mal'); }}];
+    escena({rubro:'Una verdad que no se puede devolver',titulo:E(nom)+' es '+hij(h)+' de '+E(primer(otroN)),ancho:true,cerrable:false,cuerpo:'Lo sabes tú, lo sabe '+E(primer(otroN))+' y nadie más. Tu pareja cree que es suyo. ¿Qué haces?',opciones:ops}); }
+
+  function evAmantePregunta(h){ const p=h.pat239, a=(S.familia.amantes||[]).find(x=>x.id===p.amanteId); const otro=primer(p.otro); const c=Math.max(6,Math.round(pat()*.008));
+    return {p:9,c:()=>ACTIVO()&&!!h.pat239&&['duda','confirmada','callada'].includes(h.pat239.fase)&&esMadre()&&!!a&&a.activo!==false&&hijos().includes(h),
+      t:()=>'<b>'+E(otro)+' te lo pregunta de frente:</b> "¿Es mío?". Hace cuentas y no le salen otras.',
+      o:[{t:'Negarlo todo',f:()=>{ const s=secretoDe(h); if(s) s.riesgo=cl(s.riesgo+4,0,100); a.afecto=cl((a.afecto||50)-10,0,100); return 'Dijiste que no con firmeza. No te creyó del todo.'; }},
+         {t:'Pagarle para que se calle ('+fm(c)+')',f:()=>{ tom(c); const s=secretoDe(h); if(s) s.riesgo=cl(s.riesgo-10,3,100); return 'Pagaste y se calló. Por ahora.'; }},
+         {t:'Dejarlo ver al niño de lejos',f:()=>{ const s=secretoDe(h); if(s) s.riesgo=cl(s.riesgo+14,0,100); a.afecto=cl((a.afecto||50)+10,0,100); return 'Lo dejaste ver al niño desde una esquina. Ahora hay una ventana abierta.'; }}]}; }
+  function evParecido(h){ const p=h.pat239, nom=primer(h.nombre);
+    return {p:8,c:()=>ACTIVO()&&!!h.pat239&&['duda','confirmada','callada'].includes(h.pat239.fase)&&esMadre()&&hijos().includes(h),
+      t:()=>'<b>"Se parece a alguien."</b> La familia de tu pareja mira a <b>'+E(nom)+'</b> más de la cuenta y comenta sin querer.',
+      o:[{t:'Reírte y cambiar de tema',f:()=>{ const s=secretoDe(h); if(s) s.riesgo=cl(s.riesgo+6,0,100); return 'Te reíste. Alguien no.'; }},
+         {t:'Alejarte un poco de esa familia',f:()=>{ const s=secretoDe(h); if(s) s.riesgo=cl(s.riesgo-6,3,100); const q=PA(); if(q) q.paciencia=cl((q.paciencia||60)-5,0,100); return 'Pusiste distancia con sus parientes. Tu pareja lo notó.'; }}]}; }
+
+  /* ---------- lo que vuelve ---------- */
+  function evOtroHombre(h){ const p=h.pat239, nom=primer(h.nombre), otro=primer(p.otro); const c=Math.max(6,Math.round(pat()*.01)); const s=secretoDe(h); const q=PA();
+    return {p:9,c:()=>ACTIVO()&&!!h.pat239&&['aceptada','callada','confirmada'].includes(h.pat239.fase)&&hijos().includes(h)&&!!secretoDe(h),
+      t:()=>'<b>'+E(p.otro)+' no se va.</b> Pasa por la casa, pregunta por <b>'+E(nom)+'</b> y mira al niño un segundo más de lo debido. '+(p.compadreId?'Y es tu compadre.':''),
+      o:[{t:'Pagarle para que se aleje ('+fm(c)+')',f:()=>{ tom(c); if(chance(.65)){ const s0=secretoDe(h); if(s0) s0.riesgo=cl(s0.riesgo-12,3,100); return 'Pagaste y se alejó. Ojalá sea para siempre.'; } const s1=secretoDe(h); if(s1) s1.riesgo=cl(s1.riesgo+8,0,100); return 'Pagaste, pero ya sabe que con plata se arregla.'; }},
+         {t:'Cerrarle la puerta',f:()=>{ const s0=secretoDe(h); if(chance(.5)){ if(s0) s0.riesgo=cl(s0.riesgo-8,3,100); return 'Le cerraste la puerta sin ruido. Se fue.'; } if(s0) s0.riesgo=cl(s0.riesgo+14,0,100); return 'Se fue con rencor. Ahora es una amenaza.'; }},
+         {t:'Contárselo primero a tu pareja',f:()=>{ const s0=secretoDe(h); if(s0&&typeof window.golpeSecreto236==='function') return window.golpeSecreto236(s0,.5); return 'Se lo contaste.'; }}]}; }
+  function evHijoSabe(h){ const p=h.pat239, nom=primer(h.nombre);
+    return {p:11,c:()=>ACTIVO()&&!!h.pat239&&['aceptada','callada','confirmada'].includes(h.pat239.fase)&&hijos().includes(h)&&(h.edad||0)>=16&&!!secretoDe(h),
+      t:()=>'<b>'+E(nom)+' se entera.</b> Una pelea de familia, una frase que nadie debió decir, y '+(h.sexo==='m'?'la muchacha':'el muchacho')+' te mira como si te viera por primera vez.',
+      o:[{t:'Contarle toda la verdad',f:()=>{ const s0=secretoDe(h); h.vinculo=cl((h.vinculo||55)+(chance(.55)?4:-12),0,100); cerrarSecreto(h); h.pat239.fase='contada'; return 'Se lo contaste todo. '+E(nom)+' pasó semanas sin hablarte y después volvió. Cambió algo entre ustedes.'; }},
+         {t:'Negarlo',f:()=>{ const s0=secretoDe(h); if(s0) s0.riesgo=cl(s0.riesgo+10,0,100); h.vinculo=cl((h.vinculo||55)-8,0,100); return 'Lo negaste. '+(h.sexo==='m'?'Ella':'Él')+' no te creyó, y lo sabe: te dio ocho años más para decírselo.'; }},
+         {t:'Decirle que le debe respeto a quien lo crió',f:()=>{ h.vinculo=cl((h.vinculo||55)-5,0,100); return 'Lo dejaste callad'+(h.sexo==='m'?'a':'o')+', pero no convencid'+(h.sexo==='m'?'a':'o')+'.'; }}]}; }
+  function evOrigen(){ const o=S.legado&&S.legado.sangreAjena239; const nom=o&&o.otro;
+    return {p:10,c:()=>ACTIVO()&&!!(S.legado&&S.legado.sangreAjena239)&&!S.legado.sangreAjena239.resuelto,t:()=>'<b>Un abogado viejo pide verte.</b> Trae una carta que nadie quemó a tiempo. En ella, tu madre cuenta que tu padre no era quien te crió: era <b>'+E(nom||'otro hombre')+'</b>.',
+      o:[{t:'Quemar la carta',f:()=>{ S.legado.sangreAjena239.resuelto=true; S.p.felicidad=cl((S.p.felicidad||60)-3,0,100); return 'La carta se volvió ceniza. Pero no la memoria.'; }},
+         {t:'Buscar a '+E(nom||'ese hombre'),f:()=>{ S.legado.sangreAjena239.resuelto=true; S.p.redes=cl((S.p.redes||0)+3,0,100); return 'Lo buscaste. Era un desconocido con tus ojos. Hablaron una tarde y no se volvieron a ver.'; }},
+         {t:'Contárselo a tu pareja',f:()=>{ S.legado.sangreAjena239.resuelto=true; const q=PA(); if(q) q.paciencia=cl((q.paciencia||60)+6,0,100); return 'Se lo contaste. Te abrazó y la casa guardó un secreto más.'; }}]}; }
+
+  /* ---------- el año ---------- */
+  function anual(){ if(!ACTIVO()||nino()) return; if(cola.length>=2) return; const L=hijos().filter(h=>h&&h.pat239&&(h.edad||0)<=45);
+    // el que cree ser el padre: rumor y duda
+    if(!esMadre()&&PA()){ const c=L.filter(h=>{ const p=h.pat239; if(!['oculta','duda'].includes(p.fase)) return false; if(p.verdad==='otro') return chance(cl(.07+(h.edad||0)*.012,.02,.24)); return (p.fase==='duda'?chance(.05):((h.edad||0)>=1&&(p.rumores||0)<1&&chance(.02))); });
+      if(c.length){ cola.push(evRumor(c[ri(0,c.length-1)])); return; } }
+    // ella: la duda de las noches, el amante que pregunta, el parecido
+    if(esMadre()){ const d=L.filter(h=>h.pat239.fase==='duda'&&chance(.1)); if(d.length){ cola.push(evMadre(d[ri(0,d.length-1)])); return; }
+      const m=L.filter(h=>['duda','confirmada','callada'].includes(h.pat239.fase)&&chance(.06)); if(m.length){ cola.push(chance(.5)?evAmantePregunta(m[0]):evParecido(m[0])); return; } }
+    // lo que vuelve
+    const v=L.filter(h=>['aceptada','callada','confirmada'].includes(h.pat239.fase)&&secretoDe(h)); const o=v.filter(()=>chance(.05)); if(o.length){ cola.push(evOtroHombre(o[0])); return; }
+    const k=v.filter(h=>(h.edad||0)>=16&&chance(.04)); if(k.length){ cola.push(evHijoSabe(k[0])); return; }
+    if(S.legado&&S.legado.sangreAjena239&&!S.legado.sangreAjena239.resuelto&&(S.p.edad||0)>=25&&chance(.09)){ cola.push(evOrigen()); } }
+
+  /* ---------- la pantalla que espera: la decisión después de la verdad ---------- */
+  const libre=()=>!document.querySelector('#escenaHost .lienzo');
+  let ABIERTO=false;
+  function tick(){ try{ if(!ACTIVO()||nino()||ABIERTO||!libre()) return;
+      const h=hijos().find(x=>x&&x.pat239&&x.pat239.fase==='confirmada'); if(!h) return;
+      ABIERTO=true; const fin=()=>{ ABIERTO=false; try{ render(); }catch(e){} };
+      if(esMadre()) escenaMadre(h); else escenaResolver(h);
+      // la escena no se puede cerrar sin decidir: cuando la decisión cambia la fase, se libera
+      const w=setInterval(()=>{ try{ if(!h.pat239||h.pat239.fase!=='confirmada'){ clearInterval(w); fin(); } }catch(e){ clearInterval(w); ABIERTO=false; } },400);
+    }catch(e){ console.error(e); ABIERTO=false; } }
+
+  /* ---------- la sucesión: el heredero de otra sangre ---------- */
+  function wrapHeredar(){ const old=window.heredar; if(typeof old!=='function'||window.__SA239_HER) return; window.__SA239_HER=true;
+    window.heredar=function(h){ let S0=null, ajena=null; try{ S0=S; if(h&&h.pat239&&h.pat239.verdad==='otro'&&h.pat239.fase!=='zanjada'){ ajena={otro:h.pat239.otro||'otro hombre',gen:S.gen}; cerrarSecreto(h); } }catch(e){}
+      const r=old.apply(this,arguments);
+      try{ if(ajena&&S&&S0&&S!==S0){ S.legado=S.legado||{}; S.legado.sangreAjena239=Object.assign(ajena,{resuelto:false}); try{ hito('Sin que se supiera, la casa pasó a manos de un hijo de otra sangre'); }catch(e){} } }catch(e){ console.error(e); }
+      return r; }; }
+
+  /* ---------- enganches ---------- */
+  function wrapNacer(){ const old=window.crearHijoBiologico; if(typeof old!=='function'||window.__SA239_NAC) return; window.__SA239_NAC=true;
+    window.crearHijoBiologico=function(origen,otro,contexto){ const h=old.apply(this,arguments); try{ sembrar(h,contexto); }catch(e){ console.error(e); } return h; }; }
+  function wrapPaso(){ const old=window.pasarAnio; if(typeof old!=='function'||window.__SA239_PASO) return; window.__SA239_PASO=true; window.pasarAnio=function(){ const r=old.apply(this,arguments); try{ if(S&&S.p&&!S.muerto) anual(); }catch(e){ console.error(e); } return r; }; }
+  function wrapRender(){ const old=window.render; if(typeof old!=='function'||window.__SA239_REN) return; window.__SA239_REN=true;
+    window.render=function(){ const r=old.apply(this,arguments); try{ setTimeout(tick,160); }catch(x){} return r; }; }
+
+  function init239(){ tipo236(); wrapNacer(); wrapPaso(); wrapRender(); wrapHeredar();
+    Object.assign(window,{golpeExtra236:golpeExtra,sembrarPaternidad239:sembrar,revelarPaternidad239:revelar,escenaResolverPaternidad239:escenaResolver,escenaMadrePaternidad239:escenaMadre,anualPaternidad239:anual,tickPaternidad239:tick,secretoPaternidad239:secretoDe,probOtro239:probOtro,
+      eventosPaternidad239:{rumor:evRumor,madre:evMadre,amante:evAmantePregunta,parecido:evParecido,otro:evOtroHombre,hijoSabe:evHijoSabe,origen:evOrigen}}); }
+  window.__SA239={version:V239};
+  init239(); setTimeout(init239,40); setTimeout(init239,220); setTimeout(init239,650); setTimeout(init239,950); setTimeout(init239,1500);
+  setTimeout(tick,1300); setTimeout(tick,2600);
+  if(!window.__SA239_INT){ window.__SA239_INT=true; setInterval(tick,1900); }
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   v240 · EL GOBIERNO DE LAS COMPAÑÍAS
+   Con socios, una compañía ya no es solo tuya. Esta versión junta en un solo
+   lugar a los accionistas y les da carácter:
+   1. LA FICHA DE CADA COMPAÑÍA: forma legal, quién tiene qué, cómo está de
+      ánimo cada socio, quién preside, el pacto y desde ahí se convoca la
+      asamblea, se negocia el pacto o se cambia la forma.
+   2. LOS SOCIOS TIENEN CARÁCTER: cada accionista tiene un ánimo (de tu lado,
+      tranquilo, inquieto, en contra) y algo que quiere (dividendos, crecer,
+      control, salir). Reparte, diluye o gana y ese ánimo cambia.
+   3. LA ASAMBLEA: se propone (dividendo extraordinario, aumento de capital,
+      cambiar al gerente), se habla con los socios antes y se vota acción por
+      acción, con la mayoría que pide cada pacto.
+   4. EL PACTO DE ACCIONISTAS: derecho de preferencia (nadie vende a un
+      tercero sin ofrecerte primero y frena a las casas rivales), mayoría
+      reforzada (las decisiones grandes piden 75%) y sindicato de voto (los
+      tuyos votan contigo).
+   5. LOS SOCIOS TE DESAFÍAN: piden dividendos, proponen un aumento de capital
+      para entrar, quieren vender su parte o te ofrecen firmar un pacto.
+   Todo se cuenta sin escenas gráficas. Las reglas societarias son aproximadas.
+   ========================================================================== */
+(function(){
+  const V240='v240';
+  const A=()=>(typeof S!=='undefined'&&S&&isFinite(S.anio))?S.anio:2026;
+  const fm=x=>fmt(Math.round(x));
+  const E=x=>{ try{ return typeof esc==='function'?esc(x):String(x==null?'':x); }catch(e){ return String(x==null?'':x); } };
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const nino=()=>{ try{ return typeof window.esNino94==='function'&&!!window.esNino94(); }catch(e){ return false; } };
+  const ACTIVO=()=>!!(typeof S!=='undefined'&&S&&S.p&&!S.muerto);
+  const pat=()=>{ try{ const x=patrimonio(); return isFinite(x)?Math.max(0,x):0; }catch(e){ return 0; } };
+  const tom=x=>{ const u=Math.min(Math.max(0,x),Math.max(0,S.efectivo)); S.efectivo-=u; return u; };
+  const prest=(n,t)=>{ try{ moverPrestigio(n,t||''); }catch(e){} };
+  const primer=n=>String(n||'').split(' ')[0];
+  const comps=()=>{ try{ return companias(); }catch(e){ return []; } };
+  const TIT='Gobierno de las compañías';
+  const TIPO_N={fondo:'Fondo de inversión',socio:'Socio',rival:'Otra familia',aliado:'Familia aliada',acreedor:'Acreedores',mercado:'Flotante en bolsa',familia:'Familia',control:'Tú',fundador:'Tú'};
+  const miP=e=>{ try{ return window.pctPropio224?window.pctPropio224(e):miPct(e); }catch(x){ return 0; } };
+  const tot=e=>{ try{ return totalAcciones(e); }catch(x){ return 1; } };
+  const esMio=h=>h&&(h.id==='tu'||h.id==='fo153');
+  const quieto0=()=>{ try{ return typeof quieto!=='undefined'&&!!quieto; }catch(e){ return false; } };
+
+  /* ---------- los accionistas: ánimo y deseo ---------- */
+  const HUM0={familia:68,aliado:66,socio:55,fondo:50,rival:25,acreedor:35,mercado:50};
+  const QUIERE0={fondo:['dividendos','salir'],socio:['crecer','dividendos'],familia:['dividendos','control'],aliado:['crecer','control'],rival:['control','salir'],acreedor:['dividendos'],mercado:['dividendos']};
+  function carga(h){ if(!h||esMio(h)) return h; if(h.humor240==null) h.humor240=(HUM0[h.tipo]!=null?HUM0[h.tipo]:50)+ri(-6,6); if(!h.quiere240){ const q=QUIERE0[h.tipo]||['dividendos']; h.quiere240=q[ri(0,q.length-1)]; } return h; }
+  const humor=h=>carga(h).humor240;
+  const mover=(h,d)=>{ if(h&&!esMio(h)) h.humor240=cl(humor(h)+d,0,100); };
+  const palabra=v=>v>=75?'de tu lado':v>=55?'tranquilo':v>=35?'inquieto':'en contra';
+  const otros=e=>((e&&e.holders)||[]).filter(h=>h&&!esMio(h)&&h.n>0);
+  const socios=e=>otros(e).filter(h=>h.tipo!=='mercado'&&h.tipo!=='acreedor'&&h.n/tot(e)>=.03);
+  const con=e=>socios(e).filter(h=>h.n/tot(e)>=.10);
+  const QUIERE_T={dividendos:'que repartas utilidades',crecer:'que la compañía crezca',control:'más voz en el gobierno',salir:'poder vender su parte'};
+
+  /* ---------- el pacto ---------- */
+  const CLAUS={
+    preferencia:{n:'Derecho de preferencia',d:'Ningún socio vende a un tercero sin ofrecértelo primero. Frena a las casas rivales que quieren entrar.',c:.002,ac:.45},
+    reforzada:{n:'Mayoría reforzada (75%)',d:'Las decisiones grandes (aumentar el capital, cambiar al gerente) piden 75% y no 50%. Protege a los socios y te amarra a ti.',c:.002,ac:.7},
+    sindicato:{n:'Sindicato de voto',d:'Los socios de tu confianza (familia, aliados y socios de ánimo firme) votan contigo.',c:.003,ac:.4}};
+  const pacto=e=>(e&&e.pacto240&&e.pacto240.claus)||null;
+  const tiene=(e,k)=>{ const p=pacto(e); return !!(p&&p[k]); };
+  function firmar(e,k){ if(!e.pacto240) e.pacto240={desde:A(),claus:{}}; e.pacto240.claus[k]=true; otros(e).forEach(h=>mover(h,k==='reforzada'?8:3)); }
+  function escenaPacto(e){ const fee=k=>Math.max(4,Math.round(pat()*CLAUS[k].c)); const so=socios(e);
+    const pr=so.length?so.reduce((a,h)=>a+humor(h),0)/so.length:50;
+    const ops=Object.keys(CLAUS).filter(k=>!tiene(e,k)).map(k=>{ const c=fee(k); const p=cl(CLAUS[k].ac+(pr-50)*.006+(miP(e)>=.5?.12:0),.1,.9);
+      return {t:'Pactar: '+CLAUS[k].n+' ('+fm(c)+')',cat:'compania',d:CLAUS[k].d+' Chance de que firmen: '+Math.round(p*100)+'%.',dis:S.efectivo<c?'No te alcanza':null,cerrar:true,run:()=>{ tom(c); if(chance(p)){ firmar(e,k); log('Los socios de <b>'+E(e.nombre)+'</b> firmaron: <b>'+E(CLAUS[k].n)+'</b>.','hito'); hito('Pacto de accionistas en '+e.nombre+': '+CLAUS[k].n); } else { otros(e).forEach(h=>mover(h,-3)); log('Los socios de <b>'+E(e.nombre)+'</b> no quisieron firmar '+E(CLAUS[k].n.toLowerCase())+'. Cobraron los abogados igual.','mal'); } }}; });
+    ops.push({t:'Volver a la ficha',cat:'legado',cerrar:true,run:()=>escenaFicha(e)});
+    escena({rubro:E(e.nombre),titulo:'El pacto de accionistas',ancho:true,cerrable:true,cuerpo:so.length?'Lo que se firma hoy ata a todos los socios, tú incluido. Ánimo promedio de los socios: <b>'+E(palabra(pr))+'</b>.':'No hay otros socios con quien pactar.',
+      html:Object.keys(CLAUS).map(k=>'<div class="apunte">'+(tiene(e,k)?'✔ ':'· ')+'<b>'+E(CLAUS[k].n)+'</b>'+(tiene(e,k)?' (firmada)':'')+'</div>').join(''),opciones:ops}); }
+
+  /* ---------- la votación ---------- */
+  const PROPS={
+    dividendos:{n:'Repartir un dividendo extraordinario',d:'Se reparte el 30% de la caja entre los accionistas.',grande:false},
+    capital:{n:'Aumentar el capital',d:'Entra plata nueva (15% de la compañía) y todos se diluyen. Si la propone un socio, es él quien entra.',grande:true},
+    presidente:{n:'Cambiar al gerente',d:'Se reemplaza al presidente y entra un gerente nuevo.',grande:true}};
+  function voto(e,h,P,quien){ // true = acompaña al que propone
+    const t=h.tipo; if(t==='mercado') return P==='dividendos'?true:null;
+    const hum=humor(h);
+    if(quien==='tu'){ if(tiene(e,'sindicato')&&['familia','aliado','socio'].includes(t)&&hum>=50) return true;
+      let b=hum/100; if(P==='dividendos') b+=(t==='fondo'||t==='socio'||t==='familia')?.25:(t==='acreedor'?-.35:0); if(h.quiere240==='dividendos'&&P==='dividendos') b+=.15;
+      if(P==='capital') b+=(t==='fondo'?.1:t==='rival'?-.25:t==='familia'?-.15:0)-(h.quiere240==='crecer'?-.1:0); if(P==='presidente') b+=(t==='rival'||t==='fondo')?-.1:(t==='familia'?.1:0);
+      return chance(cl(b,.05,.95)); }
+    if(h===quien) return true; // el que propone
+    // el reto de otro: se acompaña a quien propone según su afinidad y el ánimo hacia ti
+    if(tiene(e,'sindicato')&&['familia','aliado','socio'].includes(t)&&hum>=50) return false;
+    let b=(100-hum)/100*.8+(t===quien.tipo?.2:0); if(P==='dividendos'&&(t==='fondo'||t==='socio'||t==='familia')) b+=.2; if(P==='capital'&&t==='familia') b-=.25;
+    return chance(cl(b,.05,.9)); }
+  function contar(e,P,quien){ const T=tot(e); const filas=[]; let si=0,no=0;
+    (e.holders||[]).filter(h=>h&&h.n>0).forEach(h=>{ carga(h); const peso=h.n/T; if(esMio(h)){ const v=(quien==='tu'); filas.push({h,peso,v,mio:true}); if(v) si+=peso; else no+=peso; return; }
+      const v=voto(e,h,P,quien); filas.push({h,peso,v}); if(v===true) si+=peso; else if(v===false) no+=peso; });
+    const base=si+no; const frac=base>0?si/base:0; const umbral=(PROPS[P].grande&&tiene(e,'reforzada'))?.75:.5; return {filas,si,no,frac,umbral,gana:frac>umbral}; }
+
+  function aplicar(e,P,quien,gana){ const out=[];
+    if(!gana){ if(quien!=='tu') mover(quien,-4); else otros(e).forEach(h=>mover(h,-2)); return quien==='tu'?'La asamblea rechazó tu propuesta.':'La asamblea frenó a '+E(quien.nombre)+'.'; }
+    if(P==='dividendos'){ const v=Math.round(Math.max(0,(e.caja||0)*.3)); if(v<=0) return 'La caja está vacía: no hay dividendo que repartir.'; e.caja-=v; const mio=Math.round(v*miP(e)); S.efectivo+=mio; try{ if(window.repartoFundacion224) window.repartoFundacion224(e,v); }catch(x){}
+      otros(e).forEach(h=>mover(h,h.tipo==='acreedor'?-8:6)); return 'Se aprobó un dividendo de '+fm(v)+' en <b>'+E(e.nombre)+'</b>. A ti te llegaron '+fm(mio)+'.'; }
+    if(P==='capital'){ const pct=.15, T=tot(e), n=Math.round(T*pct/(1-pct)); const precio=(typeof precioAccion==='function'?precioAccion(e):0)*rnd(.9,1.05); const recauda=n*precio;
+      let ent=(quien!=='tu'&&quien&&quien.n!=null)?quien:null; const nombre=ent?ent.nombre:(typeof FONDOS!=='undefined'&&FONDOS.length?FONDOS[ri(0,FONDOS.length-1)]:'un fondo');
+      if(ent) ent.n+=n; else e.holders.push({id:'f'+ri(1,99999),nombre,tipo:'fondo',n,humor240:55,quiere240:'dividendos'}); e.caja=(e.caja||0)+recauda; otros(e).forEach(h=>mover(h,-3));
+      return 'Se aprobó el aumento de capital en <b>'+E(e.nombre)+'</b>: <b>'+E(nombre)+'</b> entró con '+fm(recauda)+' por el 15%. Tu parte quedó en '+Math.round(miP(e)*100)+'%.'; }
+    if(P==='presidente'){ const P0=e.presidente; try{ if(P0&&P0.pid){ const p=(S.parientes||[]).find(z=>z.pid===P0.pid); if(p) p.presideA=null; } if(P0&&P0.p154&&P0.p154.hijo){ const hh=(S.familia.hijos||[]).find(z=>(z.fid||z.nombre)===P0.p154.hijo); if(hh) hh.presideA154=null; } }catch(x){}
+      const nom=(()=>{ try{ return nombreLocal(S.p.ciudad,chance(.75)?'h':'m')+' '+apellidoCiudad(S.p.ciudad); }catch(x){ return 'Un gerente nuevo'; } })();
+      e.presidente={nombre:nom,pid:null,capaz:ri(5,9),honrado:ri(5,9),sueldo:(P0&&P0.sueldo)||Math.max(3,Math.round((e.ingresos||0)*.012)),tipo:'gerente',desde:A()}; e.moral=cl((e.moral||50)-3,0,100); e.caja=Math.max(0,(e.caja||0)-Math.round((e.ingresos||0)*.004)); return 'Cambió el gerente de <b>'+E(e.nombre)+'</b>: entra <b>'+E(nom)+'</b>.'; }
+    return ''; }
+
+  function escenaVoto(e,P,quien,luego){ const r=contar(e,P,quien); const q=quien==='tu'?'tu propuesta':'la propuesta de '+E(quien.nombre);
+    const caja=escena({rubro:'Asamblea de accionistas',titulo:E(PROPS[P].n),
+      cuerpo:'Se vota '+q+'. Cada acción vale un voto. '+(PROPS[P].grande&&tiene(e,'reforzada')?'Por el pacto, hace falta <b>75%</b>.':'Hace falta más del <b>50%</b>.'),
+      html:'<div class="urna" id="urna240">'+r.filas.map((f,i)=>'<div class="voto" id="v240_'+i+'"><span class="quien"><b>'+E(f.h.id==='tu'?'Tú':f.h.nombre)+'</b><small>'+E(TIPO_N[f.h.tipo]||f.h.tipo||'')+' · '+Math.round(f.peso*100)+'% de las acciones</small></span><span class="papeleta" id="p240_'+i+'">—</span></div>').join('')+'</div><div class="marcador" id="marcador240"></div>',opciones:[]});
+    let i=0; const rev=()=>{ if(i>=r.filas.length){ cerrar(); return; } const f=r.filas[i], fila=caja&&caja.querySelector('#v240_'+i), pap=caja&&caja.querySelector('#p240_'+i);
+      if(fila){ fila.classList.add('revelado',f.v===true?'si':f.v===false?'no':'si'); if(pap) pap.textContent=f.v===true?'a favor':f.v===false?'en contra':'se abstiene'; } i++; setTimeout(rev,quieto0()?0:380); };
+    const cerrar=()=>{ const m=caja&&caja.querySelector('#marcador240'); const msg=aplicar(e,P,quien,r.gana);
+      if(m) m.innerHTML='<span><span class="cifra" style="color:'+(r.gana?'var(--jade)':'var(--lacre)')+'">'+Math.round(r.frac*100)+'%</span> a favor (hacía falta más del '+Math.round(r.umbral*100)+'%)</span>';
+      const caj=caja&&caja.querySelector('#eleccion'); const b=document.createElement('button'); b.className='carta'; b.innerHTML='<div class="encabezado"><span class="nom">'+(r.gana?'Aprobado':'Rechazado')+'</span></div><div class="txt">'+msg+'</div>'; b.onclick=()=>{ cerrarModal(); log(msg,r.gana?'hito':'mal'); if(typeof luego==='function') luego(); else render(); }; if(caj) caj.appendChild(b); };
+    setTimeout(rev,quieto0()?0:480); return r; }
+
+  /* hablar con los socios antes de votar */
+  function escenaPreVoto(e,P,quien,luego){ const so=socios(e).slice().sort((a,b)=>b.n-a.n).slice(0,3); const c=Math.max(5,Math.round(pat()*.003)); const r0=contar(e,P,quien);
+    const ops=so.filter(h=>h!==quien).map(h=>({t:'Hablar con '+h.nombre+' ('+fm(c)+')',cat:'compania',d:'Quiere '+QUIERE_T[h.quiere240||'dividendos']+'. Ánimo: '+palabra(humor(h))+'.',dis:S.efectivo<c?'No te alcanza':null,cerrar:true,run:()=>{ tom(c); mover(h,quien==='tu'?14:-14); log('Hablaste con <b>'+E(h.nombre)+'</b> antes de la asamblea.'); setTimeout(()=>escenaPreVoto(e,P,quien,luego),0); }}));
+    ops.push({t:'Ir a votar',cat:'capital',cerrar:true,run:()=>escenaVoto(e,P,quien,luego)});
+    ops.push({t:quien==='tu'?'Retirar la propuesta':'Dejar pasar',cat:'legado',cerrar:true,run:()=>{ if(typeof luego==='function') luego(); else render(); }});
+    escena({rubro:'Antes de la asamblea',titulo:E(PROPS[P].n),ancho:true,cerrable:false,cuerpo:'Cuentas rápidas: hoy '+(r0.gana?'se aprobaría':'no se aprobaría')+' (alrededor del '+Math.round(r0.frac*100)+'% a favor; hace falta más del '+Math.round(r0.umbral*100)+'%). Puedes hablar con los socios antes. Cada uno pesa lo que pesa su parte.',
+      html:'<table class="libro">'+so.map(h=>'<tr><td><b>'+E(h.nombre)+'</b><br><small>'+E(TIPO_N[h.tipo]||'')+' · '+Math.round(h.n/tot(e)*100)+'%</small></td><td>'+E(palabra(humor(h)))+'<br><small>quiere '+E(QUIERE_T[h.quiere240||'dividendos'])+'</small></td></tr>').join('')+'</table>',opciones:ops}); }
+
+  function escenaAsamblea(e){ const hay=e.presidente&&!(typeof presides==='function'&&presides(e));
+    const ops=Object.keys(PROPS).filter(k=>k!=='presidente'||hay).map(k=>({t:PROPS[k].n,cat:'capital',d:PROPS[k].d,cerrar:true,run:()=>escenaPreVoto(e,k,'tu',()=>{ try{ render(); }catch(x){} })}));
+    ops.push({t:'Volver a la ficha',cat:'legado',cerrar:true,run:()=>escenaFicha(e)});
+    escena({rubro:E(e.nombre),titulo:'Convocar una asamblea',ancho:true,cerrable:true,cuerpo:'Se vota por acciones y se decide por mayoría ('+(tiene(e,'reforzada')?'75% para lo grande, por el pacto':'más del 50%')+').',opciones:ops}); }
+
+  /* ---------- la ficha de la compañía ---------- */
+  function forma(e){ try{ return window.formaDe223(e); }catch(x){ return {n:'—',sigla:''}; } }
+  function escenaFicha(e){ if(!comps().includes(e)) return; const T=tot(e); const filas=(e.holders||[]).filter(h=>h&&h.n>0).slice().sort((a,b)=>b.n-a.n).map(h=>{ carga(h); const mio=esMio(h);
+      return '<tr><td><b>'+E(h.id==='tu'?'Tú':h.nombre)+'</b><br><small>'+E(h.id==='fo153'?'family office, vota contigo':(TIPO_N[h.tipo]||h.tipo||''))+'</small></td><td>'+Math.round(h.n/T*100)+'%<br><small>'+(mio?'tuyo':E(palabra(humor(h))))+'</small></td></tr>'; }).join('');
+    const f=forma(e); const pres=(typeof presides==='function'&&presides(e))?'tú':(e.presidente&&e.presidente.nombre)||'sin presidente'; const cl2=Object.keys(CLAUS).filter(k=>tiene(e,k)).map(k=>CLAUS[k].n).join(' · ')||'sin pacto';
+    const ops=[];
+    ops.push({t:'Convocar una asamblea',cat:'capital',d:'Proponer un dividendo, un aumento de capital o cambiar al gerente.',dis:socios(e).length?null:'No hay socios con quien votar',cerrar:true,run:()=>escenaAsamblea(e)});
+    ops.push({t:'El pacto de accionistas',cat:'compania',d:'Preferencia, mayoría reforzada y sindicato de voto.',dis:socios(e).length?null:'No hay socios con quien pactar',cerrar:true,run:()=>escenaPacto(e)});
+    ops.push({t:'Cambiar la forma legal ('+(f.sigla||'')+')',cat:'compania',d:'Reformar los estatutos en la Cámara de Comercio.',cerrar:false,run:()=>{ if(typeof window.escenaTransformar223==='function') window.escenaTransformar223(e); }});
+    ops.push({t:'Cerrar',cat:'legado',cerrar:true,run:()=>{}});
+    escena({rubro:'La compañía',titulo:E(e.nombre),ancho:true,cerrable:true,cuerpo:'<b>'+E(f.n||'')+'</b> ('+E(f.sigla||'')+') · preside <b>'+E(pres)+'</b> · '+(e.publica?'cotiza en bolsa':'privada')+'<br><small>Pacto: '+E(cl2)+'.</small>',html:'<table class="libro">'+filas+'</table>',opciones:ops}); }
+  function escenaGobierno(){ const L=comps().filter(e=>socios(e).length||otros(e).length); if(!L.length){ escena({rubro:'Gobierno',titulo:TIT,cerrable:true,cuerpo:'Todas tus compañías son tuyas y de nadie más: no hay a quien convocar.',opciones:[{t:'Cerrar',cat:'legado',run:()=>{}}]}); return; }
+    if(L.length===1){ escenaFicha(L[0]); return; }
+    escena({rubro:'Gobierno',titulo:TIT,ancho:true,cerrable:true,cuerpo:'Escoge una compañía para ver sus socios, su pacto y convocar una asamblea.',opciones:L.map(e=>({t:e.nombre+' · '+(forma(e).sigla||''),cat:'compania',d:otros(e).length+' accionista'+(otros(e).length===1?'':'s')+' · tu parte '+Math.round(miP(e)*100)+'%',cerrar:true,run:()=>escenaFicha(e)})).concat([{t:'Cerrar',cat:'legado',run:()=>{}}])}); }
+
+  /* ---------- los desafíos de los socios ---------- */
+  function evDividendos(e,h){ const v=Math.round(Math.max(0,(e.caja||0)*.2)); carga(h);
+    return {p:8,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h)&&(e.caja||0)>30,t:()=>'<b>'+E(h.nombre)+'</b>, con el '+Math.round(h.n/tot(e)*100)+'% de <b>'+E(e.nombre)+'</b>, pide dividendos: "Llevamos años viendo crecer la caja y nada de utilidades".',
+      o:[{t:'Convocar la asamblea y votar un dividendo',f:()=>{ setTimeout(()=>escenaPreVoto(e,'dividendos','tu',()=>{ try{ render(); }catch(x){} }),30); return 'Convocaste la asamblea: hablarán las acciones.'; }},
+         {t:'Pagarles ya un dividendo parcial ('+fm(v)+')',f:()=>{ if(v<=0) return 'No había caja.'; e.caja-=v; const mio=Math.round(v*miP(e)); S.efectivo+=mio; mover(h,10); otros(e).forEach(x=>{ if(x!==h) mover(x,3); }); return 'Pagaste '+fm(v)+' de dividendo en <b>'+E(e.nombre)+'</b>. A ti te llegaron '+fm(mio)+'. '+E(primer(h.nombre))+' quedó satisfecho.'; }},
+         {t:'Decirles que no es el momento',f:()=>{ mover(h,-10); if(h.tipo==='rival'&&chance(.4)){ h.quiere240='control'; return 'Dijiste que no. '+E(h.nombre)+' lo tomó como una ofensa y empezó a mirar el control.'; } return 'Dijiste que no. Quedó un silencio frío en la sala.'; }}]}; }
+  function evLlamado(e,h){ carga(h); const hum=h.tipo==='rival'?'una casa rival':h.tipo==='fondo'?'un fondo':'un socio';
+    return {p:8,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h),t:()=>'<b>'+E(h.nombre)+'</b>, '+hum+' con el '+Math.round(h.n/tot(e)*100)+'% de <b>'+E(e.nombre)+'</b>, propone un aumento de capital para entrar con más fuerza: "La compañía necesita plata fresca. Nosotros la ponemos."',
+      o:[{t:'Aceptar',f:()=>{ const r=aplicar(e,'capital',h,true); mover(h,8); return r; }},
+         {t:'Dar la pelea en asamblea',f:()=>{ setTimeout(()=>escenaPreVoto(e,'capital',h,()=>{ try{ render(); }catch(x){} }),30); return 'Convocaste la asamblea: hay que contar los votos.'; }},
+         {t:'Ofrecer comprarle su parte',f:()=>{ const precio=(typeof valuar==='function'?valuar(e):0)*h.n/tot(e)*1.12; if(S.efectivo<precio) return 'No te alcanzó la plata para comprarle su parte ('+fm(precio)+').'; S.efectivo-=precio; const mio=(e.holders||[]).find(x=>x.id==='tu'); if(mio) mio.n+=h.n; e.holders=e.holders.filter(x=>x!==h); return 'Le compraste su parte por '+fm(precio)+'. <b>'+E(e.nombre)+'</b> queda más tuya.'; }}]}; }
+  function evSocioVende(e,h){ carga(h); const base=(typeof valuar==='function'?valuar(e):0)*h.n/tot(e); const precio=base*(tiene(e,'preferencia')?.92:1.05);
+    return {p:8,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h),t:()=>'<b>'+E(h.nombre)+'</b> quiere vender su '+Math.round(h.n/tot(e)*100)+'% de <b>'+E(e.nombre)+'</b>. '+(tiene(e,'preferencia')?'Por el pacto, tiene que ofrecértelo primero.':'No hay pacto: puede venderle a quien quiera.'),
+      o:[{t:'Comprarle su parte ('+fm(precio)+')',f:()=>{ if(S.efectivo<precio) return 'No te alcanzó la plata ('+fm(precio)+').'; S.efectivo-=precio; const mio=(e.holders||[]).find(x=>x.id==='tu'); if(mio) mio.n+=h.n; else e.holders.push({id:'tu',nombre:'Tú',tipo:'control',n:h.n}); e.holders=e.holders.filter(x=>x!==h); return 'Le compraste su parte a '+E(h.nombre)+'. Tu parte en <b>'+E(e.nombre)+'</b> sube al '+Math.round(miP(e)*100)+'%.'; }},
+         {t:'Dejar que busque comprador',f:()=>{ if(tiene(e,'preferencia')){ mover(h,-3); return 'Por el pacto, se lo ofreció a otros socios primero y la venta quedó entre ustedes.'; } if(chance(.5)){ const r=(typeof rivalesVivas==='function'?rivalesVivas():[])[0]; const nom=r?'Los '+r.apellido:'Un grupo nuevo'; h.nombre=nom; h.tipo='rival'; h.humor240=22; h.quiere240='control'; return 'Se lo vendió a <b>'+E(nom)+'</b>, que no te quiere bien. Ahora tienes a un rival sentado en la mesa.'; } h.nombre='Un inversionista'; h.tipo='socio'; h.humor240=55; return 'Se lo vendió a un inversionista tranquilo. Todo sigue más o menos igual.'; }}]}; }
+  function evOferta(e,h){ carga(h); const fee=Math.max(4,Math.round(pat()*.003));
+    return {p:7,c:()=>ACTIVO()&&comps().includes(e)&&(e.holders||[]).includes(h)&&!tiene(e,'preferencia'),t:()=>'<b>'+E(h.nombre)+'</b> te propone firmar un pacto de accionistas en <b>'+E(e.nombre)+'</b>: "Para que ninguno de los dos se despierte con un extraño en la mesa."',
+      o:[{t:'Firmar (derecho de preferencia y sindicato, '+fm(fee*2)+')',f:()=>{ tom(fee*2); firmar(e,'preferencia'); firmar(e,'sindicato'); mover(h,6); return 'Firmaron el pacto: preferencia y sindicato de voto en <b>'+E(e.nombre)+'</b>.'; }},
+         {t:'Dejarlo para después',f:()=>{ mover(h,-2); return 'Dijiste que lo hablaban otro día. Él tomó nota.'; }}]}; }
+
+  /* ---------- el año ---------- */
+  function anual(){ if(!ACTIVO()||nino()||(S.p.edad||0)<18) return; if(cola.length>=2) return; const G=comps();
+    G.forEach(e=>{ otros(e).forEach(h=>{ carga(h); mover(h,(e.utilidad||0)>0?1:-2); }); });
+    const L=G.filter(e=>con(e).length); if(!L.length||!chance(.14)) return; const e=L[ri(0,L.length-1)], h=con(e).sort((a,b)=>b.n-a.n)[0]; if(!h) return; carga(h);
+    const k=[()=>(h.quiere240==='dividendos'||humor(h)<45)&&(e.caja||0)>30?evDividendos(e,h):null,()=>(h.tipo==='fondo'||h.tipo==='rival'||h.quiere240==='control')?evLlamado(e,h):null,()=>(h.quiere240==='salir'||chance(.3))?evSocioVende(e,h):null,()=>!tiene(e,'preferencia')?evOferta(e,h):null];
+    for(let i=0;i<8;i++){ const ev=k[ri(0,k.length-1)](); if(ev){ cola.push(ev); return; } } }
+
+  /* ---------- enganches ---------- */
+  function wrapDefensa(){ const old=window.defensaRival; if(typeof old!=='function'||window.__SA240_DEF) return; window.__SA240_DEF=true;
+    window.defensaRival=function(r){ try{ const e=S.emp; if(e&&tiene(e,'preferencia')&&chance(.6)){ log('El pacto de accionistas frenó a los '+E(r.apellido)+': ningún socio podía venderles sin ofrecerte primero.','bien'); return; } }catch(x){ console.error(x); } return old.apply(this,arguments); }; }
+  function wrapPaso(){ const old=window.pasarAnio; if(typeof old!=='function'||window.__SA240_PASO) return; window.__SA240_PASO=true; window.pasarAnio=function(){ const r=old.apply(this,arguments); try{ if(S&&S.p&&!S.muerto) anual(); }catch(e){ console.error(e); } return r; }; }
+  function grupo(){ const G=window.GRUPOS_91; if(!Array.isArray(G)) return; const g=G.find(x=>x.id==='corporativo'); if(!g||!Array.isArray(g.miembros)) return; if(!g.miembros.some(m=>m[1]===TIT)) g.miembros.push(['Gobierno',TIT]); }
+  function wrapAcciones(){ const old=window.listaAcciones; if(typeof old!=='function'||window.__SA240_ACC) return; window.__SA240_ACC=true;
+    window.listaAcciones=function(){ try{ grupo(); }catch(e){} const L=old.apply(this,arguments);
+      try{ if(Array.isArray(L)&&ACTIVO()&&!nino()&&(S.p.edad||0)>=18&&comps().some(e=>otros(e).length)&&!L.some(x=>x&&x.t===TIT)) L.push({t:TIT,cat:'capital',d:'Los socios de cada compañía con su ánimo, el pacto de accionistas y la asamblea donde se vota.',mov:0,modal:true,run:()=>escenaGobierno()}); }catch(x){ console.error(x); }
+      try{ if(typeof window.replegarAcciones192==='function') window.replegarAcciones192(L); }catch(e){}
+      return L; }; window.listaAcciones.__v240=true; }
+  function wrapCat(){ const old=window.catDe; if(typeof old!=='function'||window.__SA240_CAT) return; window.__SA240_CAT=true; window.catDe=function(t){ if(t===TIT) return 'capital'; return old.apply(this,arguments); }; }
+
+  function init240(){ wrapDefensa(); wrapPaso(); wrapAcciones(); wrapCat(); try{ grupo(); }catch(e){}
+    Object.assign(window,{escenaGobierno240:escenaGobierno,escenaFicha240:escenaFicha,escenaPacto240:escenaPacto,escenaAsamblea240:escenaAsamblea,escenaPreVoto240:escenaPreVoto,escenaVoto240:escenaVoto,contarVotos240:contar,aplicarVoto240:aplicar,firmarPacto240:firmar,pactoDe240:pacto,humorSocio240:humor,cargarSocio240:carga,anualGobierno240:anual,CLAUSULAS_240:CLAUS,PROPUESTAS_240:PROPS,
+      eventosGobierno240:{dividendos:evDividendos,llamado:evLlamado,vende:evSocioVende,oferta:evOferta}}); }
+  window.__SA240={version:V240};
+  init240(); setTimeout(init240,40); setTimeout(init240,220); setTimeout(init240,650); setTimeout(init240,950); setTimeout(init240,1500);
 })();
 </script>
 
