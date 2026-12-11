@@ -1,0 +1,36 @@
+/* ── Tokens de diseño: marfil y latón sobre una mesa de roble oscuro ── */
+:root{
+  --noche:#14100C; --mesa:#1C1712; --mesa2:#241E17; --mesa3:#2D261D; --mesa4:#383024;
+  --borde:#3A3126; --borde2:#54463A;
+  --marfil:#F0E7D5; --marfil2:#D9CFBA; --humo:#A0937F; --humo2:#766B5B;
+  --laton:#D6A648; --laton2:#EBC97E; --laton3:#9C7A2E; --laton-tenue:rgba(214,166,72,.14);
+  --jade:#6CC08F; --lacre:#B2413A; --lacre2:#E0766E; --alerta:#E3A646; --azur:#6C93C9; --pur:#A27BC2;
+  --papel:#F3EAD6; --papel2:#E7DCC1; --tinta:#2A2218; --tinta2:#5E5240; --sello:#8E2A22;
+  --radio:10px; --radio2:6px;
+  --sombra:0 10px 34px rgba(0,0,0,.45);
+  --display:"Bodoni 72","Bodoni MT","Didot","Playfair Display","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --texto:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --ui:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--noche);color:var(--marfil);font-family:var(--ui);font-size:14px;line-height:1.45;-webkit-text-size-adjust:100%;
+  background-image:radial-gradient(1100px 560px at 78% -12%,rgba(214,166,72,.10),transparent 62%),radial-gradient(800px 500px at -10% 108%,rgba(178,65,58,.07),transparent 60%);
+  background-attachment:fixed;overflow:hidden}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:.01em}
+h1,h2{font-family:var(--display);font-weight:500}
+p{margin:.5em 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--laton2)}
+.oculto{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.tenue{color:var(--humo)} .texto2{color:var(--marfil2)}
+.mono{font-family:var(--mono)}
+.serif{font-family:var(--texto)}
+.bien{color:var(--jade)} .mal{color:var(--lacre2)} .alerta{color:var(--alerta)} .laton{color:var(--laton2)}
+::selection{background:rgba(214,166,72,.32)}
+:focus-visible{outline:2px solid var(--laton);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:#3a3226;border-radius:6px;border:2px solid var(--noche)} ::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

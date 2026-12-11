@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100C">
+<meta name="description" content="Sociedad Anónima: España. Funda una casa en cualquier año entre 1800 y hoy y haz que su apellido sobreviva: herencias, legítimas, títulos, fincas, negocios y siglos de historia de España.">
+<title>Sociedad Anónima · España</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/pantallas.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-raiz"></div>
+<div id="toasts"></div>
+<div id="tooltip" role="tooltip"></div>
+
+<!-- Datos -->
+<script src="js/core/util.js"></script>
+<script src="js/core/bus.js"></script>
+<script src="data/bienes.js"></script>
+<script src="data/carreras.js"></script>
+<script src="data/derecho.js"></script>
+<script src="data/economia.js"></script>
+<script src="data/historia.js"></script>
+<script src="data/nombres.js"></script>
+<script src="data/origenes.js"></script>
+<script src="data/regiones.js"></script>
+<script src="data/sectores.js"></script>
+<script src="data/titulos.js"></script>
+<!-- Núcleo -->
+<script src="js/core/estado.js"></script>
+<script src="js/core/tiempo.js"></script>
+<script src="js/core/acciones.js"></script>
+<script src="js/core/efectos.js"></script>
+<script src="js/core/decisiones.js"></script>
+<!-- Sistemas de simulación (el orden de ejecución lo fijan las prioridades de Tiempo.registrar, no este orden) -->
+<script src="js/sistemas/carreras.js"></script>
+<script src="js/sistemas/casa.js"></script>
+<script src="js/sistemas/economia.js"></script>
+<script src="js/sistemas/empresas.js"></script>
+<script src="js/sistemas/eventos.js"></script>
+<script src="js/sistemas/familia.js"></script>
+<script src="js/sistemas/guardado.js"></script>
+<script src="js/sistemas/historia.js"></script>
+<script src="js/sistemas/impuestos.js"></script>
+<script src="js/sistemas/mundo.js"></script>
+<script src="js/sistemas/patrimonio.js"></script>
+<script src="js/sistemas/personas.js"></script>
+<script src="js/sistemas/puntuacion.js"></script>
+<script src="js/sistemas/sucesion.js"></script>
+<script src="js/sistemas/titulos.js"></script>
+<!-- Interfaz -->
+<script src="js/ui/dom.js"></script>
+<script src="js/ui/escudo.js"></script>
+<script src="js/ui/graficos.js"></script>
+<script src="js/ui/mapa.js"></script>
+<script src="js/ui/arbol.js"></script>
+<script src="js/ui/componentes.js"></script>
+<script src="js/pantallas/inicio.js"></script>
+<script src="js/pantallas/creacion.js"></script>
+<script src="js/pantallas/casa.js"></script>
+<script src="js/pantallas/familia.js"></script>
+<script src="js/pantallas/patrimonio.js"></script>
+<script src="js/pantallas/negocios.js"></script>
+<script src="js/pantallas/sucesion.js"></script>
+<script src="js/pantallas/cronica.js"></script>
+<script src="js/pantallas/mundo.js"></script>
+<script src="js/pantallas/partidas.js"></script>
+<script src="js/pantallas/final.js"></script>
+<script src="js/app.js"></script>
+<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
