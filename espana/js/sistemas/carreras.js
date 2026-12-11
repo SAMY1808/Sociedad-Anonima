@@ -79,6 +79,7 @@ window.ESPANA = window.ESPANA || {};
       const lista = D().carrerasPara(p.sexo, E.anio).filter(c => c.educ <= Math.min(cap, o.maxEduc == null ? 9 : o.maxEduc));
       return U.pesado(lista, c => {
         let w = (W[c.id] || [1, 1, 1, 1, 1])[k];
+        if (o.minPeso && w < o.minPeso) return 0;                 // o.minPeso: descarta oficios impropios de su clase aunque no haya otro
         if (padres.includes(c.id)) w *= 2.1;
         if (p.rasgos.includes('devoto') && (c.id === 'clero' || c.id === 'religiosa')) w *= 2.6;
         if (p.rasgos.includes('estudioso') && c.educ >= 3) w *= 1.5;

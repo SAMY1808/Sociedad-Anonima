@@ -18,6 +18,8 @@ window.ESPANA = window.ESPANA || {};
           <div class="col">
             <div class="tarjeta"><h3>Ajustes</h3>
               <label class="fila" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;cursor:pointer"><input type="checkbox" id="a-auto" ${E.ajustes.auto ? 'checked' : ''} style="margin-top:3px"><span><b>Decisiones automáticas</b><br><span class="tenue" style="font-size:12.5px">Cuando surja un dilema, la casa lo resuelve por ti con la opción más prudente. Para avanzar rápido; pierdes el control de los momentos clave.</span></span></label>
+              <label class="fila" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;cursor:pointer;margin-top:10px"><input type="checkbox" id="a-bodas" ${E.ajustes.bodasSolas ? 'checked' : ''} style="margin-top:3px"><span><b>Dejar que los míos se casen solos</b><br><span class="tenue" style="font-size:12.5px">Por defecto, cuando alguien de la casa está en edad de casarse te llegan propuestas y eliges con quién. Si lo marcas, se casarán con quien se les presente.</span></span></label>
+              <label class="fila" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;cursor:pointer;margin-top:10px"><input type="checkbox" id="a-bautizo" ${E.ajustes.bautizo !== false ? 'checked' : ''} style="margin-top:3px"><span><b>Elegir el nombre de mis hijos</b><br><span class="tenue" style="font-size:12.5px">Cuando nace un hijo tuyo, eliges cómo se llama. Si lo desmarcas, la familia le pone el nombre que toque. (Siempre puedes cambiar el nombre de alguien de la casa desde su ficha.)</span></span></label>
             </div>
             <div class="tarjeta"><h3>Sobre el juego</h3><p class="tenue" style="font-size:12.5px;margin:0 0 8px">Sociedad Anónima: España ${esc(C.VERSION)}. Personajes, fincas, empresas y títulos son inventados. Las leyes y los impuestos están estilizados con fines de juego: no son asesoramiento jurídico ni fiscal.</p><button class="btn chico" id="g-ayuda">❓ Cómo se juega</button></div>
           </div></div>`;
@@ -34,6 +36,8 @@ window.ESPANA = window.ESPANA || {};
       UI.$('#g-imp', el).onchange = e => { const f = e.target.files[0]; if (f) C.Guardado.importar(f).then(r => { if (r.ok) C.App.comenzar(); else UI.toast(esc(r.msg), 'mal'); }); };
       UI.$('#g-menu', el).onclick = () => C.Guardado.guardar(E.meta.slot || null).then(() => { UI.cerrarModales(); C.Pantallas.inicio.render(document.getElementById('app')); });
       UI.$('#a-auto', el).onchange = e => { E.ajustes.auto = e.target.checked; UI.toast(E.ajustes.auto ? 'Las decisiones se resolverán solas.' : 'Las decisiones vuelven a ser tuyas.'); };
+      UI.$('#a-bodas', el).onchange = e => { E.ajustes.bodasSolas = e.target.checked; UI.toast(E.ajustes.bodasSolas ? 'Los tuyos se casarán por su cuenta.' : 'Volverás a elegir con quién se casan los tuyos.'); };
+      UI.$('#a-bautizo', el).onchange = e => { E.ajustes.bautizo = e.target.checked; UI.toast(E.ajustes.bautizo ? 'Elegirás el nombre de tus hijos.' : 'Los niños recibirán el nombre que toque.'); };
       UI.$('#g-ayuda', el).onclick = () => C.App.ayuda();
       UI.$$('[data-cargar]', el).forEach(b => b.onclick = () => C.Guardado.cargar(b.dataset.cargar).then(r => r.ok ? C.App.comenzar() : UI.toast(esc(r.msg), 'mal')));
       UI.$$('[data-borrar]', el).forEach(b => b.onclick = () => UI.confirmar({ titulo: 'Borrar partida', texto: 'Se borrará para siempre. ¿Seguro?', si: 'Borrar', peligro: true }).then(ok => { if (ok) C.Guardado.borrar(b.dataset.borrar).then(() => C.App.refrescar()); }));

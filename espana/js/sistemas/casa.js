@@ -39,8 +39,8 @@ window.ESPANA = window.ESPANA || {};
       x += E.cartera.deuda * (U.serie('tipoReal', y) * .8 + .012) + E.cartera.bolsa * .05 + E.cartera.ext * .025;
       for (const em of E.empresas) {
         const s = D().sector(em.sector), f = D().forma(em.forma);
-        const ben = em.valor * em.part * s.roe * ((D().region(em.region) || reg).voc[s.id] || 1) * .9;
-        x += f.fisc === 'sociedad' ? ben * (1 - C.Impuestos.sociedades(y)) * em.payout * (1 - C.Impuestos.tipoAhorro(y)) : ben * em.payout;
+        const ben = em.valor * em.part * C.Empresas.rentaBase(E, em) * .9, po = C.Empresas.payoutReal(E, em);
+        x += f.fisc === 'sociedad' ? ben * (1 - C.Impuestos.sociedades(y)) * po * (1 - C.Impuestos.tipoAhorro(y)) : ben * po;
       }
       for (const p of P().vivos(E)) {
         if (p.rama !== 'casa') continue;

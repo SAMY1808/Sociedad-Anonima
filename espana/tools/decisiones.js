@@ -123,5 +123,55 @@ for (const ev of C.Eventos.lista) {
   if (abre) imprimir(abre, `suceso «${ev.id}»`, filas);
 }
 console.log('\nSucesos directos ejecutados: ' + Object.entries(directos).map(([k, v]) => `${k} ${v}`).join(' · '));
+
+/* 3. La familia: las propuestas de boda del jefe soltero y el nombre de un hijo del jefe */
+if (!solo || solo === 'boda' || solo === 'bautizo') {
+  const filas = { boda: {}, bautizo: {} };
+  for (const a of [1810, 1870, 1920, 1960, 2005]) origenes.forEach((origen, io) => {
+    for (let s = 1; s <= semillas; s++) {
+      if (!solo || solo === 'boda') {
+        const E0 = nueva({ semilla: s * 7001 + io * 13 + a, anio: a, origen, casado: false }, `boda ${a} ${origen}`);
+        if (E0) {
+          E0.pendientes.length = 0;
+          const J = P.jefe(E0);
+          if (F.puedeCasar(E0, J) && F.propuesta(E0, J)) probar(E0, 'boda', `boda ${a} ${origen}`, filas.boda);
+        }
+      }
+      if (!solo || solo === 'bautizo') {
+        const E1 = nueva({ semilla: s * 7013 + io * 19 + a, anio: a, origen, casado: true }, `bautizo ${a} ${origen}`);
+        const J = E1 && P.jefe(E1), c = J && P.conyuge(E1, J);
+        if (c) {
+          E1.pendientes.length = 0;
+          const m = J.sexo === 'M' ? J : c, h = J.sexo === 'M' ? c : J;
+          const b = F.nacer(E1, m, h); F.bautizo(E1, b, [b], m, h);
+          probar(E1, 'bautizo', `bautizo ${a} ${origen}`, filas.bautizo);
+        }
+      }
+    }
+  });
+  for (const k of Object.keys(filas)) if (Object.keys(filas[k]).length) imprimir(k, 'familia', filas[k]);
+}
+/* 4. Las empresas: la plantilla se queja, un socio quiere vender y alguien ofrece comprar */
+const DE_EMPRESA = ['obreros', 'socio_vende', 'oferta_compra'];
+if (!solo || DE_EMPRESA.includes(solo)) {
+  const filas = { obreros: {}, socio_vende: {}, oferta_compra: {} };
+  for (const a of [1860, 1920, 1975, 2010]) origenes.forEach((origen, io) => {
+    for (let s = 1; s <= semillas; s++) for (const clave of DE_EMPRESA) {
+      if (solo && solo !== clave) continue;
+      const E0 = nueva({ semilla: s * 7027 + io * 23 + a + clave.length, anio: a, origen, casado: true }, `${clave} ${a} ${origen}`);
+      if (!E0 || !P.jefe(E0)) continue;
+      E0.pendientes.length = 0;
+      E0.efectivo += 20 * RHO;
+      const sector = clave === 'obreros' ? 'textil' : 'comercio';
+      if (!C.DATA.sector(sector) || a < C.DATA.sector(sector).desde || a >= C.DATA.sector(sector).hasta) continue;
+      const em = C.Empresas.crear(E0, { sector, forma: a < 1886 ? 'colectiva' : 'sa', valor: 30 * RHO, part: .6 });
+      em.clima = 30; em.ultimo = { r: C.DATA.sector(sector).roe * 1.4, ben: 1 * RHO, div: .5 * RHO };
+      E0.empresas.push(em);
+      C.Decisiones.crear(E0, clave, clave === 'obreros' ? { e: em.id } : clave === 'socio_vende' ? { e: em.id, d: .15 } : { e: em.id, k: 1.2 });
+      probar(E0, clave, `${clave} ${a} ${origen}`, filas[clave]);
+    }
+  });
+  for (const k of Object.keys(filas)) if (Object.keys(filas[k]).length) imprimir(k, 'empresas', filas[k]);
+}
 console.log(`\nResumen: ${abiertas} decisiones abiertas, ${resueltas} opciones resueltas, ${cerradas} cerradas por falta de medios, ${excepciones} excepciones, ${fallos} fallos de invariantes.`);
 process.exitCode = excepciones || fallos ? 1 : 0;

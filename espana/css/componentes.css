@@ -9,6 +9,8 @@
 .btn.fant{background:transparent;border-color:transparent;color:var(--marfil2)} .btn.fant:hover{background:var(--mesa2)}
 .btn.ancho{width:100%}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+.pie-gestiones{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;width:100%}
+.pie-gestiones .btn{padding:6px 4px;gap:4px;white-space:nowrap}
 .btn .coste{font-size:10.5px;background:rgba(0,0,0,.28);border-radius:10px;padding:1px 6px;color:var(--laton2)}
 .btn.prim .coste{color:#3a2a07;background:rgba(255,255,255,.32)}
 .tarjeta{background:linear-gradient(180deg,var(--mesa2),var(--mesa));border:1px solid var(--borde);border-radius:var(--radio);padding:14px 16px;position:relative;min-width:0;box-shadow:inset 0 1px 0 rgba(255,236,190,.04)}

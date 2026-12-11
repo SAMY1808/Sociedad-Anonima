@@ -55,6 +55,7 @@ window.ESPANA = window.ESPANA || {};
         if (p.id !== E.casa.jefe && C.Sucesion.candidatos(E).some(c => c.id === p.id)) botones.push(UI.botonGestion('testamento', { sucesor: p.id }, '📜 Nombrar sucesor'));
         if (puedeCon('donar', 'persona', p.id)) botones.push(UI.botonGestion('donar', { persona: p.id }, '🎁 Donar en vida'));
         if (puedeCon('apartar', 'persona', p.id)) botones.push(UI.botonGestion('apartar', { persona: p.id }, '🤝 Apartar de la herencia'));
+        if (p.rama === 'casa') botones.push(`<button class="btn" data-renombrar="${esc(p.id)}">✎ Cambiar nombre</button>`);
       }
       const vida = (p.vida || []).slice().reverse().slice(0, 16);
       const cuerpo = `<div class="fila" style="gap:14px;align-items:center;margin-bottom:12px">${Comp().avatar(p, 58)}<div style="min-width:0"><div style="font-family:var(--display);font-size:24px;line-height:1.1">${esc(P().nombre(p, true))}</div>
@@ -75,7 +76,16 @@ window.ESPANA = window.ESPANA || {};
       m.el.addEventListener('click', e => {
         const a = e.target.closest('a[data-persona]');
         if (a) { e.preventDefault(); e.stopPropagation(); m.cerrar(); C.Pantallas.familia.ficha(a.dataset.persona); return; }
-        if (e.target.closest('[data-gestion]')) m.cerrar();
+        if (e.target.closest('[data-gestion]')) { m.cerrar(); return; }
+        if (e.target.closest('[data-renombrar]')) {
+          e.stopPropagation();
+          UI.pedir({ titulo: 'Cambiar el nombre', etiqueta: 'Nombre de pila de ' + P().nombre(p), valor: p.n, si: 'Cambiar', max: 30 }).then(v => {
+            if (v == null) return;
+            const r = C.Familia.renombrar(C.E, C.E.personas[id], v);
+            UI.toast(esc(r.msg), r.ok ? 'bien' : 'mal');
+            if (r.ok) { m.cerrar(); C.App.refrescar(); C.Pantallas.familia.ficha(id); }
+          });
+        }
       }, true);
     }
   };

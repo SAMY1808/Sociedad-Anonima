@@ -69,13 +69,16 @@ window.ESPANA = window.ESPANA || {};
       return nuevos;
     },
     /* Casa a p en el año y con alguien de su entorno, sin gastos ni crónica. */
-    casarPrevio(E, p, y, rho) {
+    casarPrevio(E, p, y, rho, cj) {
       const real = E.anio; E.anio = y;
       try {
-        const c = F().candidato(E, p, rho ? { rho } : {});
+        /* cj = { nombre?, circulo? }: lo que el jugador pidió al crear la partida sobre su pareja */
+        cj = cj || {};
+        const c = F().candidato(E, p, Object.assign(rho ? { rho } : {}, cj.circulo ? { circulo: cj.circulo } : {}));
+        if (cj.nombre) c.attrs.n = U.limpia(cj.nombre, 30) || c.attrs.n;
         const casa = p.rama === 'casa';
         const s = P().crear(E, Object.assign({}, c.attrs, { rama: casa ? 'casa' : 'fuera', patri: 0 }));
-        s.conyuge = p.id; p.conyuge = s.id; s.boda = p.boda = y; s.vecindad = p.vecindad; s.region = p.region;
+        s.conyuge = p.id; p.conyuge = s.id; s.boda = p.boda = y; s.vecindad = p.vecindad; s.region = p.region; s.afin = p.afin = c.afin;
         if (casa) s.ciudad = E.casa.ciudad;
         s.vida.push([y, 'Se casa con ' + P().nombre(p)]); p.vida.push([y, 'Se casa con ' + P().nombre(s)]);
         return s;
@@ -98,7 +101,7 @@ window.ESPANA = window.ESPANA || {};
         } finally { E.anio = real; }
       }
       if (boda == null) return null;
-      const s = Mundo.casarPrevio(E, p, boda, o.rho);
+      const s = Mundo.casarPrevio(E, p, boda, o.rho, o.conyuge);
       const m = p.sexo === 'M' ? p : s, h = p.sexo === 'M' ? s : p;
       Mundo.hijosPrevios(E, m, h, boda, hoy);
       return s;
@@ -273,7 +276,7 @@ window.ESPANA = window.ESPANA || {};
       if (J.oficio && J.oficio.id === 'hacendado') E.bienes.filter(b => D().sub(b.sub).tipo === 'finca').slice(0, 5).forEach(b => { b.uso = 'directa'; });
 
       /* Matrimonio e hijos del jefe, y vidas de los hermanos mayores */
-      Mundo.vidaPrevia(E, J, { casado: opts.casado, rho });
+      Mundo.vidaPrevia(E, J, { casado: opts.casado, rho, conyuge: opts.casado === true ? opts.conyuge : undefined });
       for (const h of fam.herm) {
         if (!h.vivo || h.rama === 'casa') continue;
         Mundo.camino(E, h, rho * .35);
@@ -294,6 +297,7 @@ window.ESPANA = window.ESPANA || {};
 
       Pat().elegirVivienda(E);
       Pat().generarOfertas(E);
+      C.Empresas.generarOfertas(E);
       C.Casa.recorte(E, true, true);
 
       const neto = Pat().neto(E);
