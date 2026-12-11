@@ -142,18 +142,99 @@ escudo.
 - **Decisiones** (`js/core/decisiones.js`): `definir(clave, { icono, tipo, titulo, texto, opciones })`. Una opción es
   `{ t, d, ok?(E,ctx) → true | 'motivo', f(E,ctx) → mensaje, auto? }`. Las opciones son **funciones puras** de `E` y
   del contexto: se recalculan al mostrar la decisión (`Decisiones.vivas`) y al resolverla, de modo que el dinero que
-  hay *ahora* decide qué se puede elegir.
+  hay *ahora* decide qué se puede elegir. El contexto debe poder serializarse (los candidatos de una boda se guardan en
+  él). Una decisión puede pedir además un **texto** (`campo(E, ctx) → { etiqueta, ph, max }`): las opciones con
+  `texto: true` reciben lo escrito como tercer argumento de `f` (así se nombra a un hijo).
+- **Decisiones de la familia**: `boda` (propuestas al jefe soltero: tres candidatos de círculos distintos, «que decida por
+  su cuenta» o «todavía no») y `bautizo` (nombre de cada hijo del jefe, con sugerencias y casilla de texto).
+- **Decisiones de empresa**: `obreros` (la plantilla protesta), `socio_vende` (derecho de tanteo) y `oferta_compra`
+  (un inversor quiere tu empresa). Se abren desde `Empresas.sucesos`, como mucho una al año.
 - **Sucesos** (`js/sistemas/eventos.js`): unos aplican su efecto y lo cuentan en la crónica; otros abren una decisión.
 - La **Guerra Civil** y el franquismo se tratan con sobriedad: se juega la supervivencia de la casa y de la familia,
   sin tomar partido ni glorificar a ningún bando, y se mencionan las violencias de ambas zonas.
 
 ## 6. Gestiones
 
-`Acciones.registrar({ id, nombre, icono, grupo, costo, desc, disponible, campos, previa, ejecutar })`: 28 gestiones repartidas en
-**casa** (7), **familia** (2), **patrimonio** (7), **negocios** (6) y **sucesión** (6). Los `campos` describen el
+`Acciones.registrar({ id, nombre, icono, grupo, costo, desc, disponible, campos, previa, ejecutar })`: 33 gestiones repartidas en
+**casa** (7), **familia** (2), **patrimonio** (7), **negocios** (11) y **sucesión** (6). Los `campos` describen el
 formulario (`tarjetas`, `select`, `rango`) y la interfaz los dibuja con un único renderizador genérico (`UI.gestion`):
 vuelve a pintar al cambiar un campo, muestra la `previa` (cuánto cuesta, cuánto se gana, cuánto se paga de impuestos)
 y deshabilita «Hacer» con el motivo si no se puede. Cada gestión cuesta puntos (◆) y cada año hay una cantidad limitada.
+
+### Dirigir una empresa
+
+Además de fundarla, ampliarla, venderla o cambiar de director, cada empresa tiene cuatro palancas
+(`js/sistemas/empresas.js`). Todas actúan sobre **una única fórmula**, `Empresas.factores(E, em)`, que devuelve la
+rentabilidad media del año (`m`), su variabilidad (`sd`) y la lista de factores en puntos de rentabilidad; la ficha de la
+empresa dibuja esa lista tal cual, de modo que se ve qué suma y qué resta. El orden de las operaciones es: sector → ciclo
+→ comunidad → director → **rumbo** → **sueldos** → **mejoras** (suman) → **clima** (suma o resta) → coyuntura del sector →
+efecto temporal (huelga, ERTE, compra en apuros) → penalización por tamaño excesivo; el resultado se recorta entre −60 %
+y +100 %. Una empresa a la que no se toca nada (línea habitual, sueldos de mercado, sin mejoras) rinde **exactamente** lo
+mismo que antes de existir las palancas (`tools/empresas.js` lo comprueba con 40 empresas en cinco épocas) y las partidas
+guardadas antiguas se completan al cargarlas (`Empresas.normalizar`, llamada desde `Estado.migrar`).
+
+- **Rumbo** (1 ◆; no se puede volver a cambiar hasta pasados 2 años). *Línea habitual*; *Prudencia* (rentabilidad ×0,97,
+  riesgo ×0,6, sensibilidad al ciclo ×0,6, clima +4); *Expansión* (×1,10, riesgo ×1,5, sensibilidad ×1,35, clima −2; reparte
+  como mucho el 35 % y cada año hay un 4 % de que una apuesta salga mal y la empresa pierda del 10 al 30 % de su valor);
+  *Exprimirla* (×1,10, riesgo ×1,1, clima −30; reparte al menos el 90 % y pierde un 1,5 % de valor al año por no invertir).
+  La política de dividendos que fija el jugador se queda dentro de esos topes (`Empresas.payoutReal`).
+- **Sueldos** (0 ◆). *Bajos* (rentabilidad ×1,06, clima objetivo 34), *de mercado* (×1, 60) y *generosos* (×0,965, 78).
+  Las industrias y las minas parten 4 puntos por debajo.
+- **Clima laboral** (0–100). Cada año se acerca un 30 % a su objetivo (sueldos + sector + rumbo). Solo pesa en la
+  rentabilidad cuando es muy malo (por debajo de 40, hasta −5 puntos) o muy bueno (por encima de 70, hasta +2). Por
+  debajo de 40 puede haber **huelga**: probabilidad `(40 − clima)/40 × 0,5` multiplicada por un factor de época (0 antes de
+  1855, 0,4 hasta 1880, 1 hasta 1980, 0,6 desde entonces: el movimiento obrero llega con la industria). Una huelga resta
+  7 puntos de rentabilidad el año siguiente y alivia 8 puntos el clima. El suceso `huelga` de `eventos.js` elige primero
+  las empresas industriales con peor clima.
+- **Mejoras** (1 ◆, las paga la propia empresa con sus reservas): maquinaria (+30 % de la rentabilidad habitual del sector
+  durante 7 años), nuevos mercados (+20 %, 5 años) y formación (+12 %, 6 años, y +10 de clima). Cuestan
+  `valor × rentabilidad del sector × fracción × años de amortización` (unos 3 años de la ganancia que suman), no se repite
+  el mismo proyecto mientras dure y no se pueden pedir si la empresa se quedaría por debajo del 20 % de su capital inicial.
+- **Socios** (1 ◆, solo en las formas con socios). Comprar cuesta el valor de la parte a precio de mercado +5 % y un 2 % de
+  gastos; vender cobra −5 % y −2 %, tributa la plusvalía y obliga a quedarse con un 5 % como mínimo; no se puede vender
+  mientras dure el compromiso de mantener la empresa familiar (`em.mantener`).
+- **Comprar una empresa** (2 ◆). Cada año, desde 1812, `generarOfertas` pone en venta 0, 1 o 2 empresas (30/45/25 %) de un
+  tamaño que la casa puede pagar, más probables en el sector y la comunidad que mejor le vengan. Un 14 % (y un 25 % más con
+  la economía en recesión fuerte) son «ocasiones» entre un 15 y un 30 % más baratas, pero arrancan con dos años flojos
+  (−3 puntos). Las ofertas se renuevan cada año.
+- **Sucesos** (`Empresas.sucesos`, como mucho uno al año y ninguno si ya hay dos decisiones pendientes): `obreros` (clima
+  por debajo de 45, desde 1840: negociar, subir los sueldos, mano dura o nada), `socio_vende` (un socio vende del 8 al
+  25 %: derecho de tanteo o dejar entrar a otro) y `oferta_compra` (un inversor paga del 12 al 35 % sobre el precio de
+  mercado por una empresa que va bien).
+
+#### Calibración de las palancas
+
+`tools/calibra-empresas.js` simula 250 empresas por celda durante 20 años con cada política (`node tools/calibra-empresas.js
+250 20 1830,1900,1960 textil,comercio`) y compara cuántas veces recupera su valor inicial una casa que reinvierte los
+dividendos al 4 %: `mult4 = (valor final + dividendos reinvertidos) / valor inicial`. La meta era que ninguna palanca
+domine en todas las épocas y que cada una tuviera su precio.
+
+| Época · sector | Habitual | Prudencia | Expansión | Exprimirla | Sueldos bajos | Sueldos generosos |
+|---|---:|---:|---:|---:|---:|---:|
+| 1830 · textil | 3,66 | 4,04 | 3,58 | 2,83 | 3,77 | 3,64 |
+| 1830 · comercio | 3,46 | 3,60 | 3,48 | 2,65 | 3,53 | 3,48 |
+| 1900 · textil | 5,07 | 4,76 | 6,50 | 3,45 | 4,91 | 5,15 |
+| 1900 · comercio | 4,11 | 3,86 | 4,38 | 3,02 | 4,08 | 4,12 |
+| 1960 · textil | 2,36 | 2,13 | 2,51 | 2,14 | 2,25 | 2,35 |
+| 1960 · comercio | 2,11 | 1,92 | 2,01 | 1,92 | 2,12 | 2,09 |
+
+El error típico de cada cifra va de 0,02 a 0,23 (el mayor, en la expansión del textil de 1900). Lo que se lee:
+
+- **Prudencia**: gana entre un 4 y un 10 % en la época más convulsa (los 20 años desde 1830 incluyen las guerras
+  carlistas) y pierde entre un 6 y un 10 % en las de bonanza.
+- **Expansión**: solo gana con claridad en el auge (el textil de 1900, +28 %; +7 % en su comercio) y en el textil de 1960
+  (+6 %); en 1830 empata y en el comercio de 1960 pierde un 5 %, siempre con más variabilidad.
+- **Exprimirla**: deja entre un 9 y un 32 % menos al cabo de 20 años aunque reparta más dividendos, y provoca más
+  huelgas (2,2 en 20 años en el textil de 1900 frente a 0,85 de la línea habitual).
+- **Sueldos**: los bajos solo compensan antes de 1855 (+2–3 %, cuando no hay huelgas); después empatan o pierden hasta un
+  5 % y llevan de 2 a 5 veces más huelgas. Los generosos y los de mercado quedan a menos de un 2 % entre sí: lo que
+  compra el sueldo generoso es tranquilidad (0,1–0,2 huelgas en 20 años en lugar de 0,85 en el textil).
+- No hubo ninguna quiebra en ninguna celda.
+
+Límites de esta calibración: prueba una palanca cada vez (no las combinaciones, p. ej. prudencia + sueldos generosos +
+formación), solo en dos sectores y tres épocas, y las mejoras no se han simulado aparte (su rendimiento sale de cómo se
+construyen: unos tres años de la ganancia que suman). Es una calibración de coherencia, no una prueba de que el equilibrio
+guste: eso solo lo dirá jugar.
 
 ## 7. Interfaz
 
@@ -161,6 +242,10 @@ y deshabilita «Hacer» con el motivo si no se puede. Cada gestión cuesta punto
   del año y evolución del patrimonio), familia (árbol, personas, linaje), patrimonio, negocios, sucesión (simulador
   con pergamino, derecho aplicable, testamento), España (mapa de comunidades por derecho civil, impuesto o bienes),
   crónica (filtrable y descargable) y partidas.
+- **Ficha de empresa** (`Pantallas.negocios.ficha`): modal con gráficos de valor y rentabilidad, el desglose de
+  `Empresas.factores` y una botonera con todas las gestiones. Al pulsar una, la ficha se cierra y se vuelve a abrir al
+  terminar o cancelar (`UI.gestion(id, args, { alCerrar })`), ya con los datos nuevos. La decisión con texto
+  (`modalDecision`) dibuja la casilla y no deja resolver una opción de texto sin escribir nada.
 - **Escudo de armas** (`js/ui/escudo.js`): heráldica procedimental a partir del apellido y la región: siete esmaltes,
   trece particiones, doce figuras y corona según el rango; la figura elige su esmalte por **contraste** con el campo.
 - **Mapa de mosaicos** de las 17 comunidades (`js/ui/mapa.js`), **árbol genealógico** (`js/ui/arbol.js`) y gráficos SVG
@@ -184,17 +269,26 @@ y deshabilita «Hacer» con el motivo si no se puede. Cada gestión cuesta punto
   testador, caos) y comprueban **invariantes** tras cada año: cifras finitas, bienes con valor, prestigio en rango,
   jefe vivo, cónyuges que existen y efectivo no negativo tras el cierre.
 - `tools/decisiones.js` prueba cada decisión con cada opción en casas de todos los orígenes y años, y mide cuánto
-  mueve cada opción el patrimonio.
+  mueve cada opción el patrimonio (incluidas las de familia —`boda`, `bautizo`— y las de empresa).
+- `tools/bodas.js`, `tools/nombres.js` y `tools/empresas.js` comprueban, cada una, las gestiones y decisiones de su
+  tema (la de empresas incluye que una empresa sin tocar rinde exactamente lo mismo que antes de existir las palancas
+  y que las partidas guardadas antiguas se completan al cargarlas). `tools/calibra-empresas.js` es el Monte Carlo con
+  el que se calibraron los rumbos y los sueldos.
 - `tools/demografia.js` contrasta la demografía con los objetivos históricos (esperanza de vida por época, hijos por
   matrimonio, mortalidad infantil).
-- `tools/humo.js` recorre la interfaz real en Chromium (móvil y escritorio) de principio a fin; `tools/offline.js`
-  comprueba el modo sin conexión del service worker.
+- `tools/humo.js` recorre la interfaz real en Chromium (móvil y escritorio) de principio a fin;
+  `tools/humo-gestiones.js` hace lo propio con elegir esposa, concertar bodas, nombrar y renombrar, y gestionar empresas;
+  `tools/offline.js` comprueba el modo sin conexión del service worker.
 
 ## 10. Simplificaciones conocidas y hoja de ruta
 
 - Sin adopción, sin divorcio con liquidación de gananciales ni dispensa de colación; el régimen económico del
   matrimonio es único.
 - Sin Ceuta ni Melilla; una sola vecindad civil por persona.
+- Los candidatos a boda no son personas hasta que se casan: se generan por tandas y se guardan el resto del año. La
+  afinidad es un número que solo afecta a la fecundidad de la pareja.
+- Una empresa tiene un solo «clima laboral» y una plantilla meramente orientativa: no hay sindicatos, convenios ni
+  despidos, y las huelgas son un efecto de un año (desde 1855 y con más fuerza entre 1880 y 1980).
 - La inflación, los salarios y los tipos siguen series estilizadas, no estadísticas oficiales.
 - Posibles ampliaciones: más hitos y sucesos regionales, banca y crédito con más detalle, más carreras, actividad
   política (cargos reales de cada época), modo de varias casas rivales y logros.

@@ -115,7 +115,7 @@ window.ESPANA = window.ESPANA || {};
     },
 
     /* ── El formulario genérico de una gestión: sus campos salen de Acciones.get(id).campos(E, args) ── */
-    gestion(id, args0) {
+    gestion(id, args0, opts) {
       const a = C.Acciones.get(id), E = C.E;
       if (!a) return;
       const args = Object.assign({}, args0 || {});
@@ -148,7 +148,7 @@ window.ESPANA = window.ESPANA || {};
       const cuerpoEl = document.createElement('div');
       const pieEl = document.createElement('div');
       pieEl.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;width:100%;flex-wrap:wrap;align-items:center';
-      const m = UI.modal({ titulo: esc(a.nombre), icono: a.icono, cuerpo: cuerpoEl, pie: pieEl, clase: 'medio' });
+      const m = UI.modal({ titulo: esc(a.nombre), icono: a.icono, cuerpo: cuerpoEl, pie: pieEl, clase: 'medio', alCerrar: opts && opts.alCerrar });
       const pintar = () => {
         const sc = m.cuerpo.scrollTop;
         campos = camposDe();

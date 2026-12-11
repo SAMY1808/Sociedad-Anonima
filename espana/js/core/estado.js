@@ -32,9 +32,9 @@ window.ESPANA = window.ESPANA || {};
         pendientes: [],
         cronica: [],
         informe: null,
-        ofertas: { anio: 0, bienes: [], novios: {} },
+        ofertas: { anio: 0, bienes: [], novios: {}, empresas: [] },
         serie: [],
-        ajustes: { auto: false, trenAuto: true, perfil: 'equilibrado' },
+        ajustes: { auto: false, trenAuto: true, perfil: 'equilibrado', bodasSolas: false, bautizo: true },
         ui: {}
       };
     },
@@ -52,6 +52,8 @@ window.ESPANA = window.ESPANA || {};
       E.meta.nombrePartida = L(E.meta.nombrePartida, 40);
       if (E.casa) { E.casa.apellido = L(E.casa.apellido, 40); E.casa.nombre = L(E.casa.nombre, 50); }
       for (const p of Object.values(E.personas || {})) { p.n = L(p.n, 40); p.a1 = L(p.a1, 40); p.a2 = L(p.a2, 40); }
+      for (const em of E.empresas || []) { em.nombre = L(em.nombre, 60); if (C.Empresas) C.Empresas.normalizar(em); }
+      if (!Array.isArray(E.ofertas.empresas)) E.ofertas.empresas = [];
       E.meta.esquema = ESQUEMA;
       E.meta.version = C.VERSION;
       return E;

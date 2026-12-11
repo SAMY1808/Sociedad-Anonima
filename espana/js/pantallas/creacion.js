@@ -13,7 +13,14 @@ window.ESPANA = window.ESPANA || {};
     render(el) {
       C.E = null; C.Mundo.preparar();
       const reg0 = C.Mundo.regionAleatoria();
-      const S = { paso: 0, anio: 1900, origen: null, region: reg0.region, ciudad: reg0.ciudad, sexo: 'H', nombre: '', apellido: '', manual: false, edad: 30, casado: 'azar', rasgos: [], nombrePartida: '' };
+      const S = { paso: 0, anio: 1900, origen: null, region: reg0.region, ciudad: reg0.ciudad, sexo: 'H', nombre: '', apellido: '', manual: false, edad: 30, casado: 'azar', conNombre: '', conCirculo: 'igual', rasgos: [], nombrePartida: '' };
+      /* lo que se haya escrito en los campos de texto del paso 3, antes de volver a pintarlo */
+      const leerTextos = () => {
+        const n = UI.$('#c-nom', el), a = UI.$('#c-ape', el), c = UI.$('#c-cn', el);
+        if (n) S.nombre = U.limpia(n.value, 30);
+        if (a) S.apellido = U.limpia(a.value, 30);
+        if (c) S.conNombre = U.limpia(c.value, 30);
+      };
 
       const sugerir = forzar => {
         if (S.manual && !forzar) return;
@@ -55,7 +62,12 @@ window.ESPANA = window.ESPANA || {};
               <div class="campo"><label for="c-ape">Apellido</label><input type="text" id="c-ape" maxlength="30" value="${esc(S.apellido)}"></div>
               <button class="btn chico" id="c-sug">🎲 Otro nombre</button>
               <div class="campo" style="margin-top:14px"><div class="rango-v"><span class="et">Edad</span><b id="c-edad-v">${S.edad} años</b></div><input type="range" id="c-edad" min="${e0}" max="${e1}" value="${S.edad}"></div>
-              <div class="campo"><label for="c-cas">Estado civil</label><select id="c-cas"><option value="azar" ${S.casado === 'azar' ? 'selected' : ''}>Lo que dicte la suerte</option><option value="si" ${S.casado === 'si' ? 'selected' : ''}>Casado/a, con familia</option><option value="no" ${S.casado === 'no' ? 'selected' : ''}>Soltero/a</option></select></div></div>
+              <div class="campo"><label for="c-cas">Estado civil</label><select id="c-cas"><option value="azar" ${S.casado === 'azar' ? 'selected' : ''}>Lo que dicte la suerte</option><option value="si" ${S.casado === 'si' ? 'selected' : ''}>Casado/a, con familia</option><option value="no" ${S.casado === 'no' ? 'selected' : ''}>Soltero/a</option></select></div>
+              ${S.casado === 'si' ? (() => {
+                const cs = C.Familia.circulosEn(S.anio), cir = cs.find(x => x.id === S.conCirculo) || cs[0];
+                return `<div class="campo"><label for="c-cn">${S.sexo === 'H' ? 'Nombre de tu esposa' : 'Nombre de tu esposo'} (opcional)</label><input type="text" id="c-cn" maxlength="30" value="${esc(S.conNombre)}" placeholder="Si lo dejas vacío, se sortea"></div>
+                <div class="campo"><label for="c-cc">¿De qué familia procede?</label><select id="c-cc">${cs.map(x => `<option value="${x.id}" ${x.id === cir.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select><span class="tenue" id="c-cc-t" style="font-size:12.5px">${esc(cir.t)}</span></div>`;
+              })() : ''}</div>
               <div class="tarjeta"><h3>Carácter (hasta dos rasgos)</h3><div class="opciones" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${D().rasgos.map(r => `<button class="opcion ${S.rasgos.includes(r.id) ? 'sel' : ''}" data-r="${r.id}" type="button"><span class="t"><span>${r.ic}</span>${esc(r.n)}</span><span class="d">${esc(r.t)}</span></button>`).join('')}</div>
               <p class="tenue" style="font-size:12px;margin-bottom:0">Sin elegir ninguno, los rasgos se sortean.</p></div></div>`;
         },
@@ -94,7 +106,7 @@ window.ESPANA = window.ESPANA || {};
         UI.$('#c-sig', el).onclick = () => {
           if (S.paso === 1 && !S.origen) { UI.toast('Elige de qué casa vienes.', 'mal'); return; }
           if (S.paso === 2 && !S.manual) sugerir();
-          if (S.paso === 3) { S.nombre = U.limpia(UI.$('#c-nom', el).value, 30); S.apellido = U.limpia(UI.$('#c-ape', el).value, 30); S.manual = true; }
+          if (S.paso === 3) { leerTextos(); S.manual = true; }
           if (S.paso === 4) { S.nombrePartida = U.limpia(UI.$('#c-partida', el).value, 40) || S.nombrePartida; comenzar(); return; }
           S.paso++;
           if (S.paso === 3 && !S.nombre) sugerir(true);
@@ -115,14 +127,16 @@ window.ESPANA = window.ESPANA || {};
           UI.$('#c-azar', el).onclick = () => { const x = C.Mundo.regionAleatoria(); S.region = x.region; S.ciudad = x.ciudad; S.manual = false; pintar(); };
         }
         if (S.paso === 3) {
-          UI.$$('#c-sexo button', el).forEach(b => b.onclick = () => { S.nombre = U.limpia(UI.$('#c-nom', el).value, 30); S.apellido = U.limpia(UI.$('#c-ape', el).value, 30); S.sexo = b.dataset.s; if (!S.manual) sugerir(true); else S.nombre = C.Mundo.nombreSugerido(S.sexo, S.anio, S.region); pintar(); });
+          UI.$$('#c-sexo button', el).forEach(b => b.onclick = () => { leerTextos(); S.sexo = b.dataset.s; if (!S.manual) sugerir(true); else S.nombre = C.Mundo.nombreSugerido(S.sexo, S.anio, S.region); pintar(); });
           UI.$('#c-sug', el).onclick = () => { S.nombre = C.Mundo.nombreSugerido(S.sexo, S.anio, S.region); S.apellido = C.Mundo.apellidoSugerido(S.region, S.origen); UI.$('#c-nom', el).value = S.nombre; UI.$('#c-ape', el).value = S.apellido; S.manual = true; };
           const ed = UI.$('#c-edad', el); ed.oninput = () => { S.edad = +ed.value; UI.$('#c-edad-v', el).textContent = S.edad + ' años'; };
-          UI.$('#c-cas', el).onchange = e => { S.casado = e.target.value; };
+          UI.$('#c-cas', el).onchange = e => { leerTextos(); S.casado = e.target.value; pintar(); };
+          const cc = UI.$('#c-cc', el);
+          if (cc) cc.onchange = () => { S.conCirculo = cc.value; const x = C.Familia.circulosEn(S.anio).find(y => y.id === cc.value); UI.$('#c-cc-t', el).textContent = x ? x.t : ''; };
           UI.$$('[data-r]', el).forEach(b => b.onclick = () => {
             const id = b.dataset.r, i = S.rasgos.indexOf(id);
             if (i >= 0) S.rasgos.splice(i, 1); else { S.rasgos.push(id); if (S.rasgos.length > 2) S.rasgos.shift(); }
-            S.nombre = U.limpia(UI.$('#c-nom', el).value, 30); S.apellido = U.limpia(UI.$('#c-ape', el).value, 30); pintar();
+            leerTextos(); pintar();
           });
         }
       };
@@ -131,7 +145,8 @@ window.ESPANA = window.ESPANA || {};
         let E;
         try {
           E = C.Mundo.nueva({ anio: S.anio, origen: S.origen, sexo: S.sexo, region: S.region, ciudad: S.ciudad, edad: S.edad, nombre: S.nombre, apellido: S.apellido,
-            casado: S.casado === 'si' ? true : S.casado === 'no' ? false : undefined, rasgos: S.rasgos, nombrePartida: S.nombrePartida });
+            casado: S.casado === 'si' ? true : S.casado === 'no' ? false : undefined, conyuge: S.casado === 'si' ? { nombre: S.conNombre, circulo: C.Familia.circulosEn(S.anio).some(x => x.id === S.conCirculo) ? S.conCirculo : 'igual' } : undefined,
+            rasgos: S.rasgos, nombrePartida: S.nombrePartida });
         } catch (e) { console.error(e); UI.toast('No se pudo crear la partida: ' + esc(e.message), 'mal'); return; }
         C.Guardado.guardar(null, S.nombrePartida).then(() => C.App.comenzar());
       };

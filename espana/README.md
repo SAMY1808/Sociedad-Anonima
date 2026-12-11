@@ -26,11 +26,29 @@ Es una PWA (manifiesto, iconos y service worker): tras la primera carga funciona
   sexo, edad, estado civil y carácter (14 rasgos). Escudo de armas generado para cada apellido.
 - **Un turno es un año.** Vida completa de cada persona: nacimientos, bodas, viudedades, estudios, oficios (21
   carreras), enfermedades, muertes por cada época (partos, epidemias, guerras), huérfanos y tutelas si el jefe es menor.
+- **Decides con quién se casan los tuyos.** Para cada boda eliges el círculo donde buscar pareja (el tuyo, casar por
+  arriba, la nobleza, de tu tierra, de fuera o por amor) entre cuatro candidatos por tanda, con su familia, dote,
+  afinidad, carácter y oficio; si no te gusta ninguno, pides otra tanda. El jefe soltero recibe propuestas, al crear
+  la casa puedes nombrar a tu cónyuge y elegir de qué familia viene, y un ajuste deja que los tuyos se casen solos.
+  La afinidad influye en la fecundidad de la pareja.
+- **Pones nombre a tus hijos.** Cada hijo del jefe abre un bautizo con sugerencias (el padre, los abuelos, los nombres
+  de la época) o el nombre que escribas; se cambia después desde la ficha de la persona. Otro ajuste lo salta.
 - **Patrimonio**: casas, pisos, solares, fincas, viñedos, dehesas, arte; mercado anual de bienes, hipotecas,
   deuda pública, bolsa y valores extranjeros, préstamos, inflación y ciclos (precio de la tierra, de los inmuebles y
   de la bolsa), y la **moneda de cada época**: reales, pesetas (desde 1868) y euros (desde 2002).
 - **Negocios**: 27 sectores y 6 formas legales (empresario individual, sociedad colectiva, comanditaria,
-  anónima, limitada —desde 1953— y cooperativa), con director familiar o gerente, dividendos, ampliaciones y ventas.
+  anónima, limitada —desde 1953— y cooperativa). Cada empresa tiene su **ficha de gestión**: gráficos de valor y
+  rentabilidad, el desglose de lo que mueve sus beneficios (sector, ciclo, lugar, director, rumbo, sueldos, mejoras,
+  clima laboral…) y todas las palancas:
+  - **Rumbo**: prudencia (menos riesgo, aguanta mejor las crisis), expansión (más rentabilidad, más riesgo y alguna
+    apuesta fallida) o exprimirla (más caja ahora a costa del valor y de la plantilla).
+  - **Sueldos y clima laboral**: pagar poco da margen, pero la plantilla se enfría: desde 1840 llegan sus quejas
+    (una decisión para ti) y desde 1855 las huelgas; pagar bien compra paz.
+  - **Mejoras** que paga la propia empresa (maquinaria, nuevos mercados, formación), **director** (tú, un familiar o un
+    gerente), **dividendos**, **ampliaciones**, **cambio de forma legal** y **venta**.
+  - **Socios**: comprar o vender participaciones, y decidir cuando un socio quiere salirse (derecho de tanteo).
+  - **Empresas en venta**: cada año salen unas pocas (también ocasiones con trampa) y puedes comprarlas; a veces
+    un inversor ofrece comprar la tuya.
 - **Sucesión** (lo que distingue al juego):
   - **7 derechos civiles**: común, catalán, aragonés, navarro, vasco, gallego y balear, con su legítima, su mejora
     y su usufructo viudal; las Leyes de Toro antes de 1889 y el Código Civil después.
@@ -51,7 +69,7 @@ Es una PWA (manifiesto, iconos y service worker): tras la primera carga funciona
 ## Cómo se juega
 
 Cada año dispones de unas pocas **gestiones** (◆): modo de vida, cambiar de oficio, mecenazgo, política, casar a un
-hijo, comprar o vender bienes, fundar o dirigir una empresa, otorgar testamento, donar en vida… Avanza con
+hijo, comprar o vender bienes, fundar, dirigir, mejorar o comprar empresas, otorgar testamento, donar en vida… Avanza con
 **▶ Un año** (tecla `N`) o **⏩ Cinco años**; el tiempo se detiene cuando surge una decisión o una herencia.
 La pestaña *Sucesión* es tu cuadro de mando: usa el simulador antes de que sea tarde.
 
@@ -73,7 +91,8 @@ espana/
 ├── js/ui/        dom · escudo · graficos · mapa · arbol · componentes
 ├── js/pantallas/ inicio · creacion · casa · familia · patrimonio · negocios · sucesion · cronica · mundo · partidas · final
 ├── js/app.js
-├── tools/        headless · prueba · estres · jugador · demografia · decisiones · humo · iconos · generar-sw
+├── tools/        headless · prueba · estres · jugador · demografia · decisiones · bodas · nombres · empresas ·
+│                 calibra-empresas · humo · humo-gestiones · offline · iconos · generar-sw
 └── docs/DISENO.md
 ```
 
@@ -86,6 +105,11 @@ node tools/estres.js 60 1 1800 1990 100    # 60 dinastías: fallos, extinciones,
 node tools/estres.js 40 7 1850 1990 100 --politica=caos   # jugador que prueba gestiones al azar
 node tools/decisiones.js 3                 # cada decisión con cada opción, en casas de todos los orígenes
 node tools/demografia.js                   # esperanza de vida, hijos por matrimonio y mortalidad infantil
+node tools/bodas.js                        # elegir cónyuge: decisión «boda», gestión «casar», círculos, tandas y dote
+node tools/nombres.js                      # bautizo (sugerencias y nombre escrito), gemelos, ajustes y renombrar
+node tools/empresas.js                     # gestión de empresas: rumbo, sueldos y clima, mejoras, socios, compra
+node tools/calibra-empresas.js 250 20      # Monte Carlo: cuánto rinde cada rumbo y política de sueldos (200+ partidas)
+node tools/humo-gestiones.js capturas      # Chromium: bodas, nombres y ficha de empresa con todas sus gestiones
 node tools/humo.js capturas --movil        # recorrido completo en Chromium (Playwright), con capturas; también --escritorio
 node tools/offline.js                      # service worker: carga el juego, corta la red, recarga y empieza a fundar una casa
 node tools/generar-sw.js                   # regenera sw.js: ejecútalo tras cambiar cualquier archivo

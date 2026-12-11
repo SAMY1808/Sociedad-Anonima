@@ -11,6 +11,7 @@ window.ESPANA = window.ESPANA || {};
   const ruralV = E => H().valorBienes(E, H().esRural);
   const mejorBien = (E, f) => { const l = E.bienes.filter(f || (() => true)); return l.length ? U.pesado(l, b => Pat().valor(E, b)) : null; };
   const INDUSTRIA = ['textil', 'minas', 'siderurgia', 'naviera', 'construccion', 'automocion', 'quimica', 'electricidad', 'conservas'];
+  const propensa = e => INDUSTRIA.includes(e.sector) && (e.clima == null || e.clima < 68) && !e.efecto;
   const era = (E, a, b) => E.anio >= a && E.anio < b;
   const ex = (E, p) => P().conyuge(E, p);
 
@@ -58,9 +59,11 @@ window.ESPANA = window.ESPANA || {};
       if (E.informe && E.informe.rend) E.informe.rend.cartera = (E.informe.rend.cartera || 0) - x;
       Efx().log(E, era(E, 2009, 2014) ? `Tu caja de ahorros se hunde y los títulos que te vendieron como «seguros» valen una fracción: pierdes ${U.din(x)}.` : `Quiebra el banco donde tenías colocada parte de tu cartera: pierdes ${U.din(x)}.`, 'mal');
     } },
-    { id: 'huelga', desde: 1880, p: .045, si: E => E.empresas.some(e => INDUSTRIA.includes(e.sector)), f(E) {
-      const e = U.pick(E.empresas.filter(e => INDUSTRIA.includes(e.sector)));
+    { id: 'huelga', desde: 1880, p: .045, si: E => E.empresas.some(propensa), f(E) {
+      /* donde peor se trata a la plantilla, más probable es la huelga; con sueldos generosos casi no ocurre */
+      const e = U.pesado(E.empresas.filter(propensa), x => 100 - (x.clima == null ? 60 : x.clima));
       e.efecto = { hasta: E.anio + 1, d: -.05, t: 'Huelga' };
+      if (e.clima != null) e.clima = Math.min(100, e.clima + 12);
       Efx().log(E, `Huelga en «${e.nombre}»: producción parada unas semanas y beneficios a la baja.`, 'mal');
     } },
     { id: 'contrata', p: .035, si: E => E.empresas.length > 0, f(E) {

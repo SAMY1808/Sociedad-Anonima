@@ -100,14 +100,26 @@ window.ESPANA = window.ESPANA || {};
       const hito = p.tipo === 'historia';
       const ops = C.Decisiones.vivas(E, p);                      // con el dinero y la familia de ahora, no con los de cuando se abrió
       const botones = os => os.map((o, i) => `<button class="btn dec-op" data-op="${i}" ${o.ok ? '' : 'disabled'}><b>${esc(o.t)}</b>${o.d ? `<span>${esc(o.d)}</span>` : ''}${!o.ok && o.why ? `<span class="why">${esc(o.why)}</span>` : ''}</button>`).join('');
+      const campo = C.Decisiones.campo(E, p);                    // casilla de texto (p. ej. el nombre de un hijo), si la decisión la pide
       const cuerpo = `${hito ? `<div class="hito-cab"><span class="anio num">${p.fecha}</span><span class="tenue">${esc(D().epoca(p.fecha).n)}</span></div>` : ''}
         <div class="decision-cab"><div class="decision-ic">${esc(p.icono || '📜')}</div><div style="min-width:0">${hito ? '' : `<div class="decision-fecha">${p.fecha}</div>`}<div class="serif" style="font-size:15.5px;line-height:1.6">${UI.parrafos(p.texto)}</div></div></div>
-        <h3 style="margin:16px 0 8px;font-size:11.5px;letter-spacing:.14em;color:var(--humo);text-transform:uppercase">${p.opciones.length > 1 ? '¿Qué haces?' : ''}</h3>
+        ${campo ? `<div class="campo" style="margin:14px 0 0"><label for="d-campo">${esc(campo.etiqueta || '')}</label><input type="text" id="d-campo" maxlength="${campo.max || 30}" autocomplete="off" placeholder="${esc(campo.ph || '')}"></div>` : ''}
+        <h3 style="margin:16px 0 8px;font-size:11.5px;letter-spacing:.14em;color:var(--humo);text-transform:uppercase">${p.opciones.length > 1 ? (campo ? 'Elige' : '¿Qué haces?') : ''}</h3>
         <div class="col" id="d-ops">${botones(ops)}</div>`;
       const m = UI.modal({ titulo: esc(p.titulo), icono: hito ? '🏛' : null, cuerpo, sinCerrar: true, clase: 'medio' });
+      const casilla = () => UI.$('#d-campo', m.el);
+      if (campo) casilla().addEventListener('keydown', e => {      // Intro en la casilla elige la opción que usa el texto
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const i = C.Decisiones.vivas(E, p).findIndex(o => o.texto && o.ok);
+        const b = i >= 0 ? UI.$(`[data-op="${i}"]`, m.el) : null; if (b) b.click();
+      });
       m.cuerpo.addEventListener('click', e => {
         const b = e.target.closest('[data-op]'); if (!b || b.disabled) return;
-        const r = C.Decisiones.resolver(E, p.id, +b.dataset.op);
+        const op = C.Decisiones.vivas(E, p)[+b.dataset.op];
+        const escrito = campo && casilla() ? casilla().value : undefined;
+        if (op && op.texto && !String(escrito || '').trim()) { UI.toast('Escribe primero el nombre.', 'mal'); if (casilla()) casilla().focus(); return; }
+        const r = C.Decisiones.resolver(E, p.id, +b.dataset.op, escrito);
         if (r.ok === false) { UI.toast(esc(r.msg), 'mal'); const d = UI.$('#d-ops', m.el); if (d) d.innerHTML = botones(C.Decisiones.vivas(E, p)); return; }
         const sigue = () => { m.cerrar(); App.refrescar(); App.revisarPendientes(); };
         if (!r.msg) { sigue(); return; }
