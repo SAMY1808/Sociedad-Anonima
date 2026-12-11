@@ -35,6 +35,13 @@ SG.circulo = function(E,pasos){
   return out;
 };
 SG.vivos = E=> SG.circulo(E);
+/* cada año reinando: ¿sigue limpia la sangre del círculo del trono? (nadie nacido de primos o de parientes más cercanos) */
+SG.LIMPIA = 40;   // años seguidos así que premia «Sangre nueva»
+SG.limpia = E=> !SG.vivos(E).some(p=>(p.F||0)>=.0625);
+SG.anio = function(E){
+  if(E.fase!=='reinando') return;
+  E.f.limpios = SG.limpia(E) ? (E.f.limpios||0)+1 : 0;
+};
 SG.indice = function(E){
   const v=SG.vivos(E); if(!v.length) return 0;
   return v.reduce((a,p)=>a+(p.F||0),0)/v.length;

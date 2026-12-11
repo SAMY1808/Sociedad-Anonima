@@ -188,6 +188,7 @@ T.cerrar = function(E){
   if(S.Nobleza) T.seguro('Nobleza',()=>S.Nobleza.anio(E));
   if(S.Heraldica) T.seguro('Heráldica',()=>S.Heraldica.anio(E));
   if(S.Sucesion) T.seguro('Sucesión',()=>S.Sucesion.anio(E));
+  if(S.Sangre) T.seguro('Sangre',()=>S.Sangre.anio(E));
   if(S.Logros) T.seguro('Logros',()=>S.Logros.anio(E));
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);
