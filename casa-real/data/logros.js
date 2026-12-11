@@ -72,7 +72,7 @@ L({ id:'suc_civil',      cat:'Sucesión', ic:'espada', f:'anio', nom:'Pretendien
 L({ id:'suc_convenio',   cat:'Sucesión', ic:'pluma',  f:'anio', nom:'Un convenio a tiempo', d:'Evitar o terminar una guerra por la sucesión con un convenio y no con una batalla.', cond:E=>!!E.cues&&E.cues.convenios>=1 });
 L({ id:'suc_abrazo',     cat:'Sucesión', ic:'anillo', f:'anio', nom:'El abrazo de las dos ramas', d:'Cerrar una disputa dinástica con una boda que une a las dos ramas de la Casa.', cond:E=>!!E.cues&&E.cues.reconc>=1 });
 L({ id:'suc_razon',      cat:'Sucesión', ic:'corona', f:'anio', nom:'El rey que recobró la razón', d:'Ver volver al soberano al trono después de una regencia por incapacidad.', cond:E=>reinando(E)&&E.f.recobro!=null });
-L({ id:'suc_sangre',     cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Sangre nueva', d:'Reinar cuarenta años seguidos sin que nadie en la familia cercana del soberano sea hijo de primos o de parientes más cercanos.', cond:E=>reinando(E)&&(E.f.limpios||0)>=S.Sangre.LIMPIA });
+L({ id:'suc_sangre',     cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Sangre nueva', d:'Reinar un siglo entero sin que nadie en la familia cercana del soberano sea hijo de primos o de parientes más cercanos.', cond:E=>reinando(E)&&(E.f.limpios||0)>=S.Sangre.LIMPIA });
 
 /* ── cuentas, fortuna y popularidad ── */
 L({ id:'sin_deuda', cat:'Cuentas', ic:'bolsa', f:'anio', nom:'Cuentas claras', d:'Entrar en el siglo XX sin deuda pública: estar reinando en 1900 con la deuda a cero.', cond:E=>reinando(E)&&E.anio===1900&&E.rei.de<=.02*D.EP.tam(1900) });
