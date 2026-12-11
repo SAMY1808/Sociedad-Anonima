@@ -127,7 +127,7 @@ CR.txt = function(E,t,ent){
          : 'Una junta de oficiales ha ocupado la radio y exige que {rey} nombre un gobierno «de salvación». En el cuartel de la guardia real nadie contesta al teléfono.',
     quiebra: 'Los acreedores han cerrado el crédito: no hay con qué pagar sueldos, ni deuda, ni siquiera las velas del palacio. {vB} propone cuatro soluciones; las cuatro cuestan la corona o parte de ella.',
     parlamento: y<1914 ? 'La mayoría del Parlamento se niega a votar nada mientras {rey} no cambie de ministros. Se habla ya, en voz baja, de «vacante del trono».'
-              : 'La cámara y el gobierno acusan a {rey} de haber traspasado los límites de su función. {vL} avisa de que, si no se resuelve, algún diputado pedirá abolir la Corona.',
+              : 'La cámara y el gobierno acusan {alRey} de haber traspasado los límites de su función. {vL} avisa de que, si no se resuelve, algún diputado pedirá abolir la Corona.',
     guerra: 'El ejército ha sido batido. Los vencedores ocupan las provincias del este y el gobierno ya negocia sin consultar con palacio. Una derrota no se perdona a la Casa que mandaba.',
     plebiscito: 'Los partidos han pactado un referéndum: «¿Monarquía o república?». Las encuestas dicen que el país está dividido; los periódicos, que {rey} está solo.'
   };

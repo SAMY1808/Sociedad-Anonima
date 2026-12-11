@@ -217,7 +217,7 @@ ev({ id:'entrevista_tv', tit:'Una entrevista en televisión', tipo:'fam', ic:'mi
 
 ev({ id:'tabloides', fase:'ambas', tit:'Los tabloides persiguen a {S.n}', tipo:'fam', ic:'camara', a:[1975,2026], w:1, cd:8,
   suj:H.sujFam((p,E)=>F().edad(E,p)>=15 && p.id!==E.casa.mon),
-  txt:'Seis fotógrafos acampan frente a la casa de {S.el}. Cada gesto, cada paso, cada cena, cada amigo: nada escapa. {vP} pide un pacto con la prensa. {vL} pide una ley. {vA} pide misa.',
+  txt:'Seis fotógrafos acampan frente a la casa {S.del}. Cada gesto, cada paso, cada cena, cada amigo: nada escapa. {vP} pide un pacto con la prensa. {vL} pide una ley. {vA} pide misa.',
   ops:[
     {t:'Acordar una «ventana de acceso»: fotos autorizadas a cambio de respeto a la intimidad.', v:'P', e:{P:+1,es:-2}, x:'Una sesión de fotos oficial y un acuerdo que sólo dura hasta el primer descuido.'},
     {t:'Denunciar el acoso ante los tribunales.', v:'L', e:{L:+1,es:+1,P:+1,cx:-.2}, x:'Un juez impone una orden de alejamiento. Los fotógrafos se alejan… veinte metros.'},

@@ -97,6 +97,8 @@ SO.objetivos = function(E){
   if(gob && rg>=2){ for(const k in gob.e) add(k,'Gobierno: '+EP.nomGob(E.gob,y),gob.e[k]); }
   /* la voz de cada socio en la Corte */
   if(S.Corte) S.Corte.objetivos(E,add);
+  /* y la de cada ministro en el Consejo */
+  if(S.Consejo) S.Consejo.objetivos(E,add);
   /* modificadores temporales */
   E.mods.forEach(m=>{ for(const k in m.t) add(k,m.n,m.t[k]); });
   return {t,tr};

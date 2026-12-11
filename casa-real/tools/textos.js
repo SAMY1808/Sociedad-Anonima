@@ -4,10 +4,10 @@ const {cargar}=require('./headless.js');
 const C=cargar(); const S=C.S, U=C.U, D=C.D, EV=S.Eventos;
 const N=+(process.argv[2]||6), seed0=+(process.argv[3]||50);
 const malos=new Map();
-const rx=/\{[^}\s]{1,24}\}|undefined|NaN|\[object|null\b/;
+const rx=/\{[^}\s]{1,24}\}|undefined|NaN|\[object|null\b|(?<![\p{L}])[Dd]e el(?![\p{L}])|(?<![\p{L}])[Aa] el(?![\p{L}])|\bde la ministro\b|\bel ministra\b|  |\.\.(?!\.)/u;
 function chk(id,campo,txt){ if(typeof txt!=='string') return; const m=txt.match(rx); if(m){ const k=id+'|'+campo; if(!malos.has(k)) malos.set(k,txt.slice(Math.max(0,m.index-40),m.index+60)); } }
 function clonar(E){ const t={libro:E.libro,ser:E.ser,gaceta:E.gaceta,informe:E.informe,golpesPrev:E.golpesPrev}; E.libro=[];E.ser=[];E.gaceta=null;E.informe=null;E.golpesPrev=[]; const c=JSON.parse(JSON.stringify(E)); Object.assign(E,t); c.gaceta={a:c.anio,nombre:'',items:[]}; return c; }
-let vistos=0, resueltos=0;
+let vistos=0, resueltos=0, AUCUENTA=0; const CUENTA={}, ACUENTA={};
 /* eventos forzados que sólo existen con un contexto: se les prepara uno de prueba */
 const casaRei=c=>(c.casas||[]).find(x=>x.est==='rei'&&x.pod>=1);
 const PREP={
@@ -18,6 +18,20 @@ const PREP={
   guerra_vecino:(c,ctx)=>{ const h=casaRei(c); if(!h) return false; ctx.casa=h.id; },
   pacto_llamada:(c,ctx)=>{ const h=casaRei(c); if(!h) return false; ctx.casa=h.id; }
 };
+/* sucesos del Consejo: contexto de prueba (la cartera gira con el año) */
+const CNIDS=['cons_escandalo','cons_dimision','cons_estrella','cons_complot','cons_pugna','cons_remodelacion'];
+CNIDS.forEach(id=>{
+  PREP[id]=(c,ctx)=>{
+    const CN=S.Consejo; if(c.fase!=='reinando'||!c.cons||!CN) return false;
+    const ks=CN.ks(c); if(!ks.length) return false;
+    const k=ks[c.anio%ks.length], k2=ks[(c.anio+3)%ks.length];
+    if((id==='cons_pugna'||id==='cons_remodelacion') && k===k2) return false;
+    if(id==='cons_remodelacion' && !(c.parl&&c.parl.pm)) return false;
+    ctx.k=k; ctx.k2=(id==='cons_pugna'||id==='cons_remodelacion')?k2:null; ctx.mot=['cansancio','desacuerdo','ambicion'][c.anio%3];
+    CN.candidatos(c,k,true); if(ctx.k2) CN.candidatos(c,ctx.k2,true);
+    ctx.extra=CN.tokens(c,k,ctx.k2);
+  };
+});
 /* sucesos de la Corte: se les da el mismo contexto que les da S.Corte.sucesos */
 const CKS=['A','S','B','L','P'];
 ['corte_conjura','corte_escandalo','corte_pretension','corte_consejo','corte_metedura','corte_rivalidad','corte_memorias'].forEach(id=>{
@@ -38,18 +52,79 @@ function revisar(E){
     else { if(def.a && (E.anio<def.a[0]||E.anio>def.a[1])) continue; const fase=def.fase||'reinando'; if(fase!=='ambas'&&fase!==E.fase) continue; if(def.suj){ const s=def.suj(E); if(s==null) continue; ctx.suj=s; } if(def.cond){ try{ if(!def.cond(E,ctx)) continue; }catch(e){ continue; } } }
     const c=clonar(E);
     if(PREP[id] && PREP[id](c,ctx)===false) continue;
-    let v=null;
-    try{ v=EV.presentar(c,{k:def.k==='prueba'?'prueba':'def',id,ctx:{...ctx}}); }catch(e){ malos.set(id+'|EXC-present',e.message); continue; }
-    if(!v) continue; vistos++;
-    chk(id,'tit',v.tit); chk(id,'txt',v.txt); chk(id,'info',v.info);
-    v.ops.forEach((o,i)=>{ chk(id,'op'+i,o.t); (o.chips||[]).forEach(ch=>chk(id,'chip'+i,ch.t)); });
-    for(let i=0;i<v.ops.length;i++){
-      if(v.ops[i].dis) continue;
-      const cc=clonar(c); cc.ev.pend=JSON.parse(JSON.stringify(v));
-      try{ EV.resolver(cc,i); resueltos++; const r=cc.ev.res; if(r){ chk(id,'res.x'+i,r.x); chk(id,'res.el'+i,r.elegida); chk(id,'res.tit'+i,r.tit); } }
-      catch(e){ malos.set(id+'|EXC-resolver'+i,e.message+' '+(e.stack||'').split('\n')[1]); }
-    }
+    probar(c,id,ctx,def);
   }
+}
+/* presenta un suceso con un contexto y resuelve cada opción en una copia */
+function probar(c,id,ctx,def,tag){
+  let v=null;
+  try{ v=EV.presentar(c,{k:def.k==='prueba'?'prueba':'def',id,ctx:{...ctx}}); }catch(e){ malos.set(id+'|EXC-present'+(tag||''),e.message+' '+(e.stack||'').split('\n')[1]); return; }
+  if(!v) return; vistos++; (CUENTA[id]=CUENTA[id]||0); CUENTA[id]++;
+  const T=id+(tag||'');
+  chk(T,'tit',v.tit); chk(T,'txt',v.txt); chk(T,'info',v.info);
+  v.ops.forEach((o,i)=>{ chk(T,'op'+i,o.t); (o.chips||[]).forEach(ch=>chk(T,'chip'+i,ch.t)); });
+  for(let i=0;i<v.ops.length;i++){
+    if(v.ops[i].dis) continue;
+    const cc=clonar(c); cc.ev.pend=JSON.parse(JSON.stringify(v));
+    try{ EV.resolver(cc,i); resueltos++; const r=cc.ev.res; if(r){ chk(T,'res.x'+i,r.x); chk(T,'res.el'+i,r.elegida); chk(T,'res.tit'+i,r.tit); } }
+    catch(e){ malos.set(T+'|EXC-resolver'+i,e.message+' '+(e.stack||'').split('\n')[1]); }
+  }
+}
+/* el Consejo: cada suceso con cada cartera (aunque no exista en la época), para revisar todos los textos */
+function revisarConsejo(E){
+  const CN=S.Consejo; if(!CN || E.fase!=='reinando' || !E.cons) return;
+  D.CART.forEach((def,ix)=>{
+    CNIDS.forEach(id=>{
+      const dd=D.EVID[id]; if(!dd) return;
+      (id==='cons_dimision'?['cansancio','desacuerdo','ambicion']:[null]).forEach(mot=>{
+        if((id==='cons_remodelacion') && !(E.parl&&E.parl.pm)) return;
+        const c=clonar(E);
+        D.CART.forEach(d=>{ if(!c.cons.m[d.k]) c.cons.m[d.k]=CN.nuevo(c,d.k,{}); });
+        const k2=D.CART[(ix+1)%D.CART.length].k;
+        const ctx={k:def.k, k2:(id==='cons_pugna'||id==='cons_remodelacion')?k2:null, mot};
+        CN.candidatos(c,ctx.k,true); if(ctx.k2) CN.candidatos(c,ctx.k2,true);
+        ctx.extra=CN.tokens(c,ctx.k,ctx.k2);
+        probar(c,id,ctx,dd,'@'+def.k+(mot?'/'+mot:'')+'/reg'+E.reg);
+      });
+    });
+  });
+}
+/* las audiencias (acciones): nombre, descripción, coste y texto de cada opción; el relevo del Consejo con un ministro elegido */
+function revisarAcciones(E){
+  const AC=S.Acciones; if(!AC || E.fase==='fin') return;
+  const c=clonar(E);
+  if(c.fase==='reinando' && c.cons && S.Consejo){ const ks=S.Consejo.ks(c); if(ks.length) S.Consejo.preparar(c,ks[c.anio%ks.length]); }
+  let lista=[]; try{ lista=AC.lista(c); }catch(e){ malos.set('acc|EXC-lista',e.message+' '+(e.stack||'').split('\n')[1]); return; }
+  lista.forEach(a=>{
+    const T='acc:'+a.id; ACUENTA[a.id]=(ACUENTA[a.id]||0)+1;
+    chk(T,'nom',a.nom); chk(T,'d',a.d); chk(T,'costo',a.costoTxt);
+    if(!a.conOpciones) return;
+    let ops=[]; try{ ops=AC.opciones(c,a.id)||[]; }catch(e){ malos.set(T+'|EXC-opciones',e.message+' '+(e.stack||'').split('\n')[1]); return; }
+    ops.forEach((o,i)=>{ chk(T,'op'+i,o.t); (o.chips||[]).forEach(ch=>chk(T,'chip'+i,ch.t)); });
+    /* y se ejecuta cada opción en una copia: el texto del resultado también cuenta */
+    ops.forEach((o,i)=>{
+      if(o.dis || a.dis) return;
+      const cc=clonar(c); cc.aud=Math.max(cc.aud,3); cc.rei.te=Math.max(cc.rei.te,5*D.EP.tam(cc.anio)); cc.casa.caja=Math.max(cc.casa.caja,5*D.EP.tam(cc.anio));
+      try{ const r=AC.hacer(cc,a.id,o.k); if(r&&r.x!=null) chk(T,'res.x'+i,r.x); if(r&&r.error) return; }
+      catch(e){ malos.set(T+'|EXC-hacer'+i,e.message+' '+(e.stack||'').split('\n')[1]); }
+    });
+  });
+}
+/* la audiencia semanal con el presidente: cada tema, cada derecho, tres tiradas distintas */
+function revisarAudiencias(E){
+  const PLs=S.Parl; if(!PLs || E.fase!=='reinando' || !E.parl || !E.parl.pm) return;
+  const c=clonar(E); let tem=[];
+  try{ tem=PLs.temas(c,40); }catch(e){ malos.set('aud|EXC-temas',e.message+' '+(e.stack||'').split('\n')[1]); return; }
+  tem.forEach(t=>{
+    chk('aud:'+t.k,'nom',t.nom); chk('aud:'+t.k,'ctx',t.ctx);
+    ['aconsejar','animar','advertir','escuchar'].forEach(q=>{
+      for(let r=0;r<3;r++){
+        const cc=clonar(c); for(let i=0;i<r*2+1;i++) U.r(cc);
+        try{ const res=PLs.audiencia(cc,t.k,q); AUCUENTA++; if(res && res.x!=null) chk('aud:'+t.k+'/'+q,'x'+r,res.x); if(res&&res.error) break; }
+        catch(e){ malos.set('aud:'+t.k+'/'+q+'|EXC',e.message+' '+(e.stack||'').split('\n')[1]); break; }
+      }
+    });
+  });
 }
 function jugar(i,esc,fu){
   const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif:'historica',seed:seed0+i});
@@ -59,10 +134,16 @@ function jugar(i,esc,fu){
     let n=0; while((E.ev.pend||E.ev.res)&&n++<40){ if(E.ev.res){ EV.continuar(E); continue; } const ok=E.ev.pend.ops.map((o,i)=>(o.dis||o.fin)?-1:i).filter(i=>i>=0); EV.resolver(E,ok[Math.floor(rnd()*ok.length)]); }
     if(E.fase==='fin') break;
     if(E.anio%7===0 || E.anio===1815 || E.fase==='exilio'&&E.anio%11===0) revisar(E);
+    if(E.fase==='reinando' && (E.anio%23===0 || E.anio===1900)) revisarConsejo(E);
+    if(E.anio%9===0 || E.anio===1815 || E.fase==='exilio'&&E.anio%13===0) revisarAcciones(E);
+    if(E.fase==='reinando' && E.anio%11===0) revisarAudiencias(E);
     const r=S.Tiempo.cerrar(E); if(r&&r.error) throw new Error(r.error);
   }
 }
 const ESCS=['continental','atlantico','alpino'], FUS=['restaurado','soldado','ilustrado','campechano'];
 for(let i=0;i<N;i++){ try{ jugar(i,ESCS[i%3],FUS[i%4]); }catch(e){ console.log('EXC partida',i,e.stack.split('\n').slice(0,4).join(' | ')); } }
 console.log('presentados',vistos,'resueltos',resueltos,'problemas',malos.size);
+if(process.env.CUENTA) console.log('audiencias con el presidente probadas:',AUCUENTA);
+if(process.env.CUENTA) console.log('acciones revisadas:',Object.keys(ACUENTA).length,'ids ·',Object.values(ACUENTA).reduce((x,y)=>x+y,0),'listas');
+if(process.env.CUENTA) console.log('sucesos del Consejo presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^cons_/.test(k)))));
 for(const [k,v] of malos) console.log(' -',k,'→',v.replace(/\n/g,' '));

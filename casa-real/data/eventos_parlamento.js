@@ -69,7 +69,7 @@ ev({ id:'crisis_ministerial', tit:'Cae el gobierno', tipo:'pol', ic:'sobre', a:[
   txt:(E,ctx)=>{
     const mocion=ctx&&ctx.extra&&ctx.extra.motivo==='mocion';
     const e=E.parl&&E.parl.esc?S.Parl.escTxt(E,E.parl.esc):'';
-    return (mocion?'La moción de censura ha prosperado: ':'El gobierno ha perdido una votación decisiva en {camara} y ')+'{pmN} ha puesto su cargo a disposición de la Corona. '+(e?'El reparto de escaños es: '+e+'. ':'')+'El jefe de la oposición pide ser llamado. Los notables piden un gobierno de concentración. {PmT} saliente pide la disolución de {camara}. {vL} te trae un listado de nombres, y todos, a su manera, tienen razón.';
+    return (mocion?'La moción de censura ha prosperado: ':'El gobierno ha perdido una votación decisiva en {camara} y ')+'{pmN} ha puesto su cargo a disposición de la Corona. '+(e?'El reparto de escaños es: '+e+'. ':'')+'El jefe de la oposición pide ser llamado. Los notables piden un gobierno de concentración. {PmT} saliente pide la disolución {delCamara}. {vL} te trae un listado de nombres, y todos, a su manera, tienen razón.';
   },
   ops:(E,ctx)=>{
     const ops=[

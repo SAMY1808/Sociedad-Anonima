@@ -105,7 +105,7 @@ AC.hacer = function(E,id,arg){
   let x='';
   if(def.x) x=EV().tpl(E,def.x,ctx);
   if(opt && opt.x) x=(x?x+' ':'')+EV().tpl(E,opt.x,ctx);
-  x=(x+(extra?' '+extra:'')+fxt).trim();
+  x=(x+(extra?' '+extra:'')+fxt).replace(/\s{2,}/g,' ').trim();
   E.moral += (def.m||0)+(opt&&opt.m||0);
   E.aud -= def.aud||1;
   E.cdAcc = E.cdAcc||{}; E.cdAcc[def.id]=E.anio;

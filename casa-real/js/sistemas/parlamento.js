@@ -174,8 +174,10 @@ PL.instalar = function(E,k,o){
   const P=E.parl;
   const co=PL.coalicion(E,k,P.esc);
   P.coal=co.bloques; P.gobEsc=co.esc;
-  P.pm=(o&&o.mantener&&P.pm&&P.pm.k===k) ? P.pm : PL.nuevoPM(E,k,o);
+  const mant=!!(o&&o.mantener&&P.pm&&P.pm.k===k);
+  P.pm=mant ? P.pm : PL.nuevoPM(E,k,o);
   P.estab=Math.round(PL.estabObjetivo(E));
+  if(!mant && S.Consejo) S.Consejo.alInstalar(E,k,o);   // el gabinete cambia con el presidente
   return P.pm;
 };
 /* un gobierno nuevo (llamado desde RG.setGob y desde los eventos de la Corona) */
@@ -334,7 +336,7 @@ PL.probAudiencia = function(E,tk,q){
 PL.catP = p=> p>=.7?'Muy probable':p>=.55?'Probable':p>=.4?'Incierto':'Poco probable';
 /* los temas de la semana, por relevancia */
 PL.temas = function(E,n){
-  const lista=PA().TEMAS.map(t=>({k:t.k, nom:t.nom, ic:t.ic, ctx:t.ctx(E), sal:t.sal(E)+(U.hash(E.seed+'|'+E.anio+'|'+t.k)%100)/900, dial:t.dial||null}));
+  const lista=PA().TEMAS.filter(t=>!t.cond||t.cond(E)).map(t=>({k:t.k, nom:t.nom, ic:t.ic, ctx:t.ctx(E), sal:t.sal(E)+(U.hash(E.seed+'|'+E.anio+'|'+t.k)%100)/900, dial:t.dial||null}));
   lista.sort((a,b)=>b.sal-a.sal);
   return lista.slice(0,n||6);
 };
@@ -365,6 +367,7 @@ PL.audiencia = function(E,tk,q){
         if(nuevo!==cur){ E.prog[op.dial.k]=nuevo; x+=' El Gobierno fija una nueva política: «'+D.EP.POL[op.dial.k].nom+': '+D.EP.POL[op.dial.k].vals[nuevo].toLowerCase()+'».'; }
       }
       if(op.est) P.estab=U.clamp((P.estab||50)+op.est,0,100);
+      if(op.fx){ const fr=op.fx(E); if(typeof fr==='string' && fr) x+=' '+fr; }
       pm.conf=U.clamp(pm.conf+pos.conf.ok,0,100);
       if(pm.ras.indexOf('ambicioso')>=0 && q==='animar') pm.conf=U.clamp(pm.conf+1,0,100);
     } else {

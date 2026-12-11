@@ -289,7 +289,7 @@ pru({ id:'p1946', anio:1946, tit:'El referéndum de la posguerra', ic:'urna', ti
 pru({ id:'p1967', anio:1967, tit:'La noche de los coroneles', ic:'canon', tipo:'golpe', dif:44, letal:true,
   pesos:{S:.45,L:.25,P:.25,A:.05},
   presagio:'En el ejército se oye hablar de «reservistas patrióticos» y de «peligro rojo». El jefe de la policía política tiene una lista con tu nombre.',
-  txt:'A las tres de la madrugada, tres coroneles ocupan la radio y cortan las comunicaciones. Anuncian un «gobierno de salvación nacional» y piden a {rey} que lo bendiga. En la antesala, el jefe de la guardia espera órdenes. En el patio, un tanque ya ha roto un macetero.',
+  txt:'A las tres de la madrugada, tres coroneles ocupan la radio y cortan las comunicaciones. Anuncian un «gobierno de salvación nacional» y piden {alRey} que lo bendiga. En la antesala, el jefe de la guardia espera órdenes. En el patio, un tanque ya ha roto un macetero.',
   ops:[
     {t:'Aceptar el hecho consumado y jurar al «gobierno de salvación».', v:'S', bono:3, e:{S:+4,L:-8,P:-5,pt:-6,m:-2},
      ok:{x:'Los coroneles gobiernan; tú reinas, de manera decorativa. Dependerás de ellos hasta que otros los echen.', e:{S:+3,es:+8,L:-3}},

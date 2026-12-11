@@ -50,7 +50,10 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
   y se firman **pactos de defensa** con otras casas reinantes que luego te llaman a las armas.
 - **La Corte.** Cada socio tiene a su hombre en palacio, con talento, lealtad y ambición. Un buen cortesano leal empuja a su socio; uno ambicioso y descontento conspira.
   Se honra, se releva (con candidatos propios y del resto de socios) y los cesados con rencor escriben memorias.
-- **Memoria entre partidas.** Treinta y seis logros y un Panteón de dinastías que no se borran al empezar otra vida.
+- **Un Consejo de Ministros.** Entre siete y once carteras que cambian con la época (Guerra pasa a Defensa, aparecen Fomento, Instrucción, Trabajo, Sanidad, Cultura…), cada una con
+  su ministro: talento, lealtad, ambición, honradez, partido y nombre. Quién nombra depende del régimen (la Corona; el presidente con tu firma; sólo el presidente; sólo el protocolo).
+  Presides el Consejo y eliges una propuesta (con sus riesgos), relevas, o te toca lidiar con escándalos, dimisiones, pugnas por el presupuesto, ministros estrella y conjuras.
+- **Memoria entre partidas.** Treinta y nueve logros y un Panteón de dinastías que no se borran al empezar otra vida.
 - **Un reinado con más vida.** Más de cien sucesos (epidemias, sufragismo, sindicatos, un impostor que reclama el trono, un espía en la antecámara…), cuatro hitos con fecha
   (los primeros aviadores, la gripe, la tumba del soldado desconocido, la radio) y, con carta o parlamento, una cámara alta de fondo (Senado, Pares o Consejo de los Cantones).
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria; cada persona se
@@ -67,13 +70,13 @@ Diseño completo, fórmulas y calibración en [`docs/DISENO.md`](docs/DISENO.md)
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · logros ·
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · logros ·
 │                eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util (RNG con semilla, formato, plantillas)
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa ·
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · consejo · crisis · exilio · empresa ·
 │                plan · guerra · cronica · gaceta · guardado · logros · acciones · tiempo        (no tocan el DOM)
 ├── js/ui/       ui · heraldica · graficos                              (SVG a mano; incluye el hemiciclo)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · memoria
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · memoria
 ├── js/app.js    controlador
 ├── tools/       headless · prueba · simular · diag · textos
 └── docs/DISENO.md
@@ -93,7 +96,9 @@ node tools/diag.js 5 atlantico soldado 5                  # línea de tiempo de 
 
 Variables de entorno de `simular.js` para mirar cada pieza: `PLANES=1` (planes ofrecidos, adoptados y cumplidos), `WARCAL=1` (cada guerra histórica jugada con copias de la partida
 y comparada con la tirada antigua), `EVC=1` (frecuencia de cada suceso), `LOGROS=1` (tabla de logros desbloqueados) y `LGSTAT=1` (máximos por partida de las magnitudes que miden los logros);
-`NOPLAN`, `NOPACTO`, `NOCORTEBOT`, `NOEMP` y `NOPM` apagan en el bot sabio cada política para aislar su efecto.
+`NOPLAN`, `NOPACTO`, `NOCORTEBOT`, `NOCONSBOT`, `NOEMP` y `NOPM` apagan en el bot sabio cada política para aislar su efecto, y `CONSDUMP=1850,1900` vuelca el gabinete de esos años.
+`SET='S.Consejo.AMPLITUD=0;S.Consejo.EFECTO=0;S.Consejo.P_SUCESO=0'` apaga el peso del Consejo para compararlo con la versión anterior.
+`node tools/textos.js` revisa ahora también las audiencias (con el presidente y las acciones de cada época).
 
 `simular.js` acepta `SET='S.Socios.K_BRECHA=3.5'` para ajustar parámetros al vuelo y `VOLCAR=<carpeta>` para guardar las partidas
 terminadas como JSON (se pueden abrir luego con `CASA.App.abrir(estado)` en la consola del navegador).

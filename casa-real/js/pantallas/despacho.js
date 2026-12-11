@@ -99,6 +99,8 @@ P.despacho = function(E){
 
   /* un cortesano a punto de dar un disgusto */
   if(E.fase==='reinando' && P.corteAviso){ const ca=P.corteAviso(E); if(ca) el.appendChild(ca); }
+  /* un ministro a punto de dar otro */
+  if(E.fase==='reinando' && P.consejoAviso){ const cv=P.consejoAviso(E); if(cv) el.appendChild(cv); }
 
   /* la Empresa de la Restauración (sólo en el exilio) */
   if(E.fase==='exilio' && P.empresa){ const em=P.empresa(E); if(em) el.appendChild(em); }
@@ -201,6 +203,7 @@ P.corona = function(E){
     }
     el.appendChild(rg);
     const pc=P.parlamento?P.parlamento(E):null; if(pc) el.appendChild(pc);
+    const cj=P.consejoCard?P.consejoCard(E):null; if(cj) el.appendChild(cj);
     const pj=P.planCorona?P.planCorona(E):null; if(pj) el.appendChild(pj);
   }
 

@@ -61,7 +61,7 @@ F.titulo = function(E,p){
 F.ctx = function(E,p){
   if(!p) return {n:'—',nombre:'—',tit:'príncipe',el:'el príncipe',art:'el',Art:'El',o:'o',hijo:'hijo',el_:'el'};
   const f=p.sx==='F', tit=F.titulo(E,p), nom=F.nombreCompleto(E,p);
-  return {n:p.n, nombre:nom, tit, el:(f?'la ':'el ')+tit+' '+nom, El:(f?'La ':'El ')+tit+' '+nom,
+  return {n:p.n, nombre:nom, tit, el:(f?'la ':'el ')+tit+' '+nom, El:(f?'La ':'El ')+tit+' '+nom, del:(f?'de la ':'del ')+tit+' '+nom, al:(f?'a la ':'al ')+tit+' '+nom,
           art:f?'la':'el', Art:f?'La':'El', o:f?'a':'o', hijo:f?'hija':'hijo', edad:F.edad(E,p), sx:p.sx};
 };
 

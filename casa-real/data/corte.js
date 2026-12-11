@@ -157,7 +157,7 @@ acc({ id:'corte_honrar', cat:'casa', ic:'medalla', aud:1, cd:2, a:[1815,2026],
   opciones:E=>K.map(k=>{
     const v=CT.dato(E,k);
     return { k, t:U.cap(CT.completo(E,k))+' · talento '+CT.palTalento(v.cap).toLowerCase()+' · '+CT.palLealtad(v.lea).toLowerCase(), e:{cx:-.15},
-      x:'Una cena para doce, un collar para él y un discurso sobre «los servicios prestados». {cn} sale de palacio más ligero de espíritu y más pesado de joyas.',
+      x:S.Eventos.tpl(E,'Una cena para doce, un collar para él y un discurso sobre «los servicios prestados». {cn} sale de palacio más ligero de espíritu y más pesado de joyas.',{extra:CT.tokens(E,k)}),
       fx:E=>{ CT.honrar(E,k); } };
   }) });
 

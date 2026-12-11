@@ -120,7 +120,7 @@ ev({ id:'cuenta_exterior', tit:'La cuenta de Zúrich', tipo:'pat', ic:'llave', f
 ev({ id:'encargo_gobierno', tit:'Tras las urnas: ¿quién gobierna?', tipo:'pol', ic:'urna', forzado:true, pri:7, vista:'hemiciclo',
   txt:(E,ctx)=>{
     const x=(ctx&&ctx.extra)||{};
-    const urnas = x.escTxt ? 'Escrutinio de {camara}: '+x.escTxt+' (participación del '+x.part+' %). ' : '';
+    const urnas = x.escTxt ? 'Escrutinio {delCamara}: '+x.escTxt+' (participación del '+x.part+' %). ' : '';
     const mayoria = x.coalOk
       ? (x.solo ? 'Los {gobNuevo} tienen mayoría absoluta por sí solos: '+x.coalN+' escaños de 100. '
                 : 'Los {gobNuevo} reúnen una mayoría con sus aliados ({coalTxt}: '+x.coalN+' escaños de 100). ')

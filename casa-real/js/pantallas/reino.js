@@ -11,8 +11,9 @@ function barra(t,v,o){ o=o||{}; return h('div.barr',h('span',t),UI.meter(v,{colo
 P.reino = function(E){
   const el=h('div');
   const r=E.rei, T=D.EP.tam(E.anio);
-  const sub=UI.subReino||'estado';
-  el.appendChild(h('div.sub',[['estado','Estado'],['historia','Historia'],['mundo','Potencias']].map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subReino=s[0]; C.App.refrescar(); }},s[1]))));
+  const subs=[['estado','Estado']].concat(E.fase==='reinando'&&P.consejo?[['consejo','Consejo']]:[]).concat([['historia','Historia'],['mundo','Potencias']]);
+  let sub=UI.subReino||'estado'; if(!subs.some(s=>s[0]===sub)) sub='estado';
+  el.appendChild(h('div.sub',subs.map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subReino=s[0]; C.App.refrescar(); }},s[1]))));
   if(sub==='estado'){
     if(E.fase!=='reinando'){
       const x=E.ex||(E.exilios&&E.exilios[E.exilios.length-1])||{};
@@ -41,6 +42,8 @@ P.reino = function(E){
       r.gu>0?h('div.chips',{style:{marginTop:'8px'}},h('span.chip.mal','En guerra: '+r.gu+' año'+(r.gu>1?'s':'')+' más')):null,
       r.col>0?h('div.kv',h('span','Colonias'),h('b',Math.round(r.col)+' %')):null,
       r.conc>0?h('div.kv',h('span','Concesiones cedidas'),h('b',Math.round(r.conc*100)+' % de la renta')):null));
+  } else if(sub==='consejo'){
+    el.appendChild(P.consejo(E));
   } else if(sub==='historia'){
     const ser=E.ser||[];
     const vista=UI.serVista||'cot';

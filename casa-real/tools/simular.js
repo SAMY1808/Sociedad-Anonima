@@ -163,6 +163,21 @@ function corteSabio(E){
   }
 }
 
+/* ── el Consejo: el sabio releva al ministro torpe, venal o conspirador (sólo si la Corona nombra) ── */
+function consejoSabio(E){
+  const CN=S.Consejo; if(process.env.NOCONSBOT || !CN || E.fase!=='reinando' || CN.autoridad(E)<2) return;
+  let n=0;
+  while(E.aud>=2 && n++<2 && !E.ev.pend && !E.ev.res){
+    let w=null, ws=0;
+    CN.ks(E).forEach(k=>{ const v=CN.dato(E,k); const s=(v.cap<=32?32-v.cap:0)+((v.amb>=62&&v.lea<=38)?(v.amb-50)/2+(40-v.lea)/2:0)+(v.hon<=25?(30-v.hon)/2:0); if(s>ws){ ws=s; w=k; } });
+    if(!w || ws<6) break;
+    CN.preparar(E,w);
+    const c=CN.candidatos(E,w); let bi=0, bs=-1e9;
+    c.forEach((x,i)=>{ const s=x.v.cap*.5+x.v.lea*.4+x.v.hon*.2-x.v.amb*.2; if(s>bs){ bs=s; bi=i; } });
+    const r=S.Acciones.hacer(E,'cons_relevar',c[bi].tag); if(r.error){ E.cons.sel=null; break; }
+  }
+}
+
 /* ── el trato con el presidente del gobierno: la audiencia semanal ── */
 const POSTURAS=['aconsejar','animar','advertir'];
 function audienciaPM(E,rnd){
@@ -224,6 +239,7 @@ function turno(E,rnd){
   empresaSabia(E);
   planSabio(E);
   corteSabio(E);
+  consejoSabio(E);
   /* un pacto de defensa con la casa más poderosa que nos mire bien */
   if(E.fase==='reinando' && !process.env.NOPACTO && S.Guerra && !E.guerra && (E.pactos||[]).length<1 && E.aud>1){ const c=S.Guerra.candidatos(E)[0]; if(c) S.Acciones.hacer(E,'dip_pacto',c.id); }
   /* educación de los niños */
@@ -338,7 +354,9 @@ function jugar(i){
       mx('reinoMax',Math.max(...E.casa.reyes.map(r=>(r.hasta==null?E.anio:r.hasta)-r.desde)));
       if(E.lg&&E.lg.c) mx('sd',E.lg.c.sd||0);
       mx('reyes',E.casa.reyes.length);
+      if(S.Consejo && E.cons){ mx('consN',E.cons.n); mx('consTal',S.Consejo.mediaTalento(E)); mx('consEsc',E.cons.esc); mx('consSinEsc',E.cons.sinEsc); }
     }
+    if(process.env.CONSDUMP && E.fase==='reinando' && seed<seed0+(+process.env.CONSDUMP_N||2) && process.env.CONSDUMP.split(',').indexOf(String(E.anio))>=0 && S.Consejo){ const CN=S.Consejo; console.log('\n== seed',seed,esc.slice(0,4),E.anio,'reg',E.reg,'aut',CN.autoridad(E),'·',(CN.resumen(E)||[]).length,'carteras · talento medio',CN.mediaTalento(E)); (CN.resumen(E)||[]).forEach(r=>console.log('   '+r.def.k.padEnd(12)+r.cargo.T.padEnd(42)+(r.v.pila+' '+r.v.n).padEnd(26)+'cap '+String(r.v.cap).padStart(3)+' lea '+String(Math.round(r.v.lea)).padStart(3)+' amb '+String(Math.round(r.v.amb)).padStart(3)+' hon '+String(r.v.hon).padStart(3)+' '+(r.par||'—').padEnd(10)+' ef '+r.e)); }
     if(process.env.WARCAL && E.fase==='reinando'){ const pr=(D.PRU||[]).find(p=>p.anio===E.anio && p.tipo==='guerra' && (!p.esc||p.esc.indexOf(E.meta.esc)>=0) && (!p.cond||p.cond(E))); if(pr) warcal(E,pr,info); }
     if(process.env.TRAZA && +process.env.TRAZA===seed && E.fase!=='fin'){ const T=D.EP.tam(E.anio-1),R=E.rei; console.log(E.anio-1, E.fase.slice(0,3), 'reg',E.reg,'pil',['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),'cot',Math.round(E.cot),'pr',Math.round(R.pr),'ec',Math.round(R.ec),'te',(R.te/T).toFixed(1),'de',(R.de/T).toFixed(1),'ac',Math.round(R.ac),'bal',(R.bal/T).toFixed(1),'ing',(R.ing/T).toFixed(1),'gu',R.gu,'caja',(E.casa.caja/T).toFixed(1),'pat',(S.Patri.total(E)/T).toFixed(1),'prog',JSON.stringify(E.prog).replace(/"/g,'').slice(0,60)); }
     if(E.fase!==ultFase){ if(E.fase==='exilio') info.caidas.push(E.anio); ultFase=E.fase; }

@@ -33,7 +33,7 @@ acc({ id:'abrir_cortes', cat:'gob', ic:'micro', rg:[1,4], aud:1, cd:1,
       const afin=d.afin.indexOf(pm.k)>=0;
       const cg=S.Parl.cargo(E,pm);
       pm.conf=U.clamp(pm.conf+(afin?+3:-2),0,100);
-      return afin ? ' '+U.cap(cg.t)+' asiente: el discurso es, en lo esencial, el suyo.' : ' '+U.cap(cg.t)+' tuerce el gesto: no era el guion pactado.';
+      return afin ? U.cap(cg.t)+' asiente: el discurso es, en lo esencial, el suyo.' : U.cap(cg.t)+' tuerce el gesto: no era el guion pactado.';
     }
   })), m:0 });
 })();

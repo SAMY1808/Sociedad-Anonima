@@ -50,6 +50,7 @@ ES.nueva = function(o){
   const ob2=S.Socios.objetivos(E); E.tgt=ob2.t; E.tr=ob2.tr;
   E.cot=S.Socios.cot(E);
   if(S.Plan) S.Plan.migrar(E); if(S.Guerra) S.Guerra.migrar(E); if(S.Corte) S.Corte.migrar(E);
+  if(S.Consejo) S.Consejo.migrar(E,true);
   S.Tiempo.inicioPartida(E);
   return E;
 };

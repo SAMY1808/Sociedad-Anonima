@@ -27,7 +27,7 @@ EV.tokens = function(E,ctx){
   const suj = ctx && ctx.suj!=null ? F.P(E,ctx.suj) : null;
   const t={ anio:E.anio, reino:E.meta.reino, casa:E.meta.casa,
     M:F.ctx(E,mon), C:F.ctx(E,con), H:F.ctx(E,her), S:F.ctx(E,suj),
-    rey:(mon&&mon.sx==='F')?'la reina':'el rey', Rey:(mon&&mon.sx==='F')?'La reina':'El rey',
+    rey:(mon&&mon.sx==='F')?'la reina':'el rey', Rey:(mon&&mon.sx==='F')?'La reina':'El rey', delRey:(mon&&mon.sx==='F')?'de la reina':'del rey', alRey:(mon&&mon.sx==='F')?'a la reina':'al rey',
     sup:(mon&&mon.sx==='F')?'Su Majestad':'Su Majestad', consorte:(mon&&mon.sx==='F')?'su esposo':'su esposa',
     patron:(D.EP.POTENCIAS.find(p=>p.k===E.rei.patron)||{n:'una potencia amiga'}).n,
     periodico:S.Gaceta?S.Gaceta.nombre(E):'La Gaceta', dolencia:(D.DOLENCIAS.find(d=>d.k===E.casa.dolK)||{nom:'el mal'}).nom

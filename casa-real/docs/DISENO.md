@@ -169,7 +169,7 @@ Cada socio tiene a **su hombre en palacio** (el confesor, el general, el banquer
 - La pestaña **Casa → Corte** muestra cada voz con talento y lealtad en palabras («Eficaz», «Dudoso», «Hostil») y el aviso «En palacio se murmura» del Despacho avisa de quien conspira.
 
 ### 1.13 Logros y Panteón de dinastías
-Treinta y seis logros en ocho familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
+Treinta y nueve logros en nueve familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Gobierno, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
 algunos se ganan en un año concreto («Un siglo en el trono», «Planificación quinquenal»), otros al final («Sin una grieta», «Hasta hoy»). Al desbloquearlos sale un aviso y la pestaña **Libro → Memoria**
 los lista por familias. Cada partida terminada deja una ficha en el **Panteón de dinastías** (las 24 mejores por puntuación, con sus dos reyes más largos y el número de logros).
 Los logros son sólo memoria y orgullo: no alteran ninguna mecánica.
@@ -182,6 +182,26 @@ la ayuda a un país vecino, una visita del Papa…, y cuatro **hitos con fecha**
   hacer una *hornada* de nuevos miembros), un veterano ofrece su bloque de votos a cambio de un título, se debate su reforma y la Corona nombra un escaño vitalicio (obispo, general, banquero, científico o dirigente obrera). No tiene escaños: no altera la calibración del Parlamento.
 - **Menos repetición.** El sorteo de sucesos tiene ahora *fatiga*: cada vez que sale uno, pesa `1/(1 + 0,4·veces)` en el sorteo de ese año, y los que aún no han salido pesan ×1,3. Los eventos familiares que más se repetían
   (el tutor, la propuesta de matrimonio, la boda plebeya, el hijo rebelde, las andanzas del príncipe) tienen además enfriamientos más largos.
+
+### 1.15 El Consejo de Ministros
+Mientras la Casa reina existe un **gabinete** (`js/sistemas/consejo.js`, datos en `data/consejo.js`). El cuerpo se llama «el Consejo de Ministros» (continental), «el Gabinete» (atlántico) o «el Consejo Federal» (alpino, con *consejeros federales*)
+y tiene de **siete a once carteras que cambian con la época**: Estado (Asuntos Exteriores desde 1900), Guerra (Defensa desde 1946), Marina (1815–1938, no en el escenario alpino), Hacienda (Economía y Hacienda desde 1980),
+Gobernación (Interior desde 1950), Justicia, Asuntos Eclesiásticos (hasta 1978), Fomento (1832; Obras Públicas en 1930; Fomento otra vez en 1990), Instrucción Pública (1880; Educación 1945; Educación y Ciencia 1980),
+Trabajo (1910), Sanidad (1935), Cultura (1975) y Colonias (hasta 1959, sólo si hay imperio). Cada ministro tiene **talento**, **lealtad**, **ambición** y **honradez** (0–100), nombre, edad, sexo (cada vez más ministras desde 1975)
+y, con carta o parlamento, **partido** (reacción, orden, nación, reforma o progreso; los de reacción y orden se sienten más en casa en palacio que los de progreso).
+- **Quién nombra** depende del régimen (`autoridad`): con régimen absoluto o carta (3) la Corona; con régimen constitucional (2) propone el presidente y la Corona firma (imponer un ministro cuesta confianza y estabilidad);
+  con régimen parlamentario (1) nombra sólo el presidente y la Corona puede aconsejar en la audiencia semanal (tema «El gabinete»); con régimen ceremonial (0) la Corona sólo registra los nombramientos.
+  Cuando el Parlamento instala un presidente nuevo se rehace el Consejo: con un relevo dentro del mismo partido continúa el 80 % del equipo, con un presidente del mismo bloque que ya gobernaba el 60 % y si cambia el bloque, sólo el 14 %.
+- **Tres efectos.** (1) *Sobre su socio:* `efecto = AMPLITUD·q·(0,4 + 0,6·lealtad/100)` con `q = (talento − 50)/50` y `AMPLITUD = 1,2` (−1,0 si la lealtad baja de 25), sumado al objetivo del socio de su cartera (el general, el banquero, el jurista…).
+  (2) *Sobre el Estado, cada año:* cada cartera mueve una magnitud con `q` (Hacienda el Tesoro, Guerra el ejército, Fomento la economía y el progreso, Gobernación y Trabajo la presión social, Justicia la corrupción, Exterior, Marina y Cultura el prestigio,
+  Sanidad y Educación el afecto y el progreso, Colonias las colonias); la honradez baja de 50 empuja además la corrupción. (3) *Sucesos* (hasta uno al año, `P_SUCESO = 0,15`): escándalo, dimisión, pugna por el presupuesto, ministro estrella, conjura y remodelación.
+- **Presidir el Consejo** (audiencia, enfriamiento de un año): cada año se ponen tres propuestas sobre la mesa (de 29 posibles, una por cartera, elegidas con una tirada independiente de la semilla y el año para que no dependa del orden de las cosas);
+  la que eliges sale bien con probabilidad `clamp(base + 0,35·q, 0,1…0,9)` y la lectura «muy probable / probable / incierto / arriesgado» sale de ahí. El ministro de la propuesta elegida gana lealtad si sale bien (+2,5) y la pierde poco si sale mal (−1);
+  los de las propuestas que se quedaron en la mesa pierden 1,5 y se vuelven algo más ambiciosos. «Escuchar sin decidir» da +1,5 de lealtad a todos.
+- **Relevar** (audiencia): tres candidatos —el técnico, el hombre de confianza y el protegido de la camarilla o del partido—. Cesar a un ministro capaz y leal enfada a su socio (−2); con régimen constitucional cuesta además 6 puntos de confianza del presidente y 3 de estabilidad (con la carta, 2 de confianza).
+  Los ministros se retiran desde los 68 años y se cansan tras ocho en la cartera.
+- La pestaña **Reino → Consejo** muestra cada cartera con su ministro (talento y lealtad en palabras y en barra, rasgos, lo que «mueve», el aviso de peligro y el botón de relevar), la tarjeta de la Corona resume el gabinete y el Despacho avisa de un ministro ambicioso y desleal.
+- Tres logros nuevos (familia *Gobierno*): *Un gabinete de talentos*, *La cabecera de la mesa* (presidir veinticinco consejos) y *Manos limpias* (treinta años sin escándalo ministerial).
 
 ## 2. Estructura técnica (mismo planteamiento que Curul)
 

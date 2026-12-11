@@ -48,6 +48,11 @@ L({ id:'corte_fiel', cat:'Corte', ic:'palacio',f:'anio', nom:'Palacio de fiar', 
 L({ id:'corte_vieja',cat:'Corte', ic:'llave',  f:'anio', nom:'La vieja guardia', d:'Un cortesano que sirve a la Casa treinta y dos años seguidos.', cond:E=>reinando(E)&&S.Corte&&S.Corte.K.some(k=>{ const v=S.Corte.dato(E,k); return v&&(E.anio-v.ent)>=32; }) });
 L({ id:'corte_genios',cat:'Corte',ic:'libro',  f:'anio', nom:'Los mejores cerebros', d:'Tener a las cinco voces con talento notable al mismo tiempo.', cond:E=>reinando(E)&&S.Corte&&S.Corte.K.every(k=>{ const v=S.Corte.dato(E,k); return v&&v.cap>=56; }) });
 
+/* ── el Consejo de Ministros ── */
+L({ id:'gabinete_genios',  cat:'Gobierno', ic:'libro',  f:'anio', nom:'Un gabinete de talentos', d:'Reunir un Consejo de al menos seis ministros cuyo talento medio sea notable.', cond:E=>reinando(E)&&S.Consejo&&S.Consejo.ks(E).length>=6&&S.Consejo.mediaTalento(E)>=64 });
+L({ id:'gabinete_mesa',    cat:'Gobierno', ic:'ley',    f:'anio', nom:'La cabecera de la mesa', d:'Presidir veinticinco consejos de ministros.', cond:E=>!!E.cons&&E.cons.n>=25 });
+L({ id:'gabinete_limpio',  cat:'Gobierno', ic:'escudo', f:'anio', nom:'Manos limpias', d:'Treinta años seguidos sin un solo escándalo ministerial.', cond:E=>reinando(E)&&!!E.cons&&E.cons.sinEsc>=30 });
+
 /* ── cuentas, fortuna y popularidad ── */
 L({ id:'sin_deuda', cat:'Cuentas', ic:'bolsa', f:'anio', nom:'Cuentas claras', d:'Entrar en el siglo XX sin deuda pública: estar reinando en 1900 con la deuda a cero.', cond:E=>reinando(E)&&E.anio===1900&&E.rei.de<=.02*D.EP.tam(1900) });
 L({ id:'fortuna',   cat:'Cuentas', ic:'moneda',f:'anio', nom:'Una gran fortuna', d:'Reunir un patrimonio de familia equivalente a ocho presupuestos del Estado.', cond:E=>S.Patri.neto(E)>=8*S.Reino.base(E) });
