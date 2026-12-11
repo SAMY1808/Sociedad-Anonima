@@ -1,0 +1,226 @@
+/* CASA REAL, S. A. — simulador con bots para calibrar el juego.
+   uso: node tools/simular.js <bot> <n> [escenario] [fundador] [dificultad] [semilla0]
+   bots: aleatorio | sabio */
+'use strict';
+const {cargar}=require('./headless.js');
+const C=cargar(); const S=C.S, U=C.U, D=C.D;
+/* SET='S.Socios.K_BRECHA=3;S.Crisis.HZ=0.2' ajusta parámetros al vuelo (calibración) */
+(process.env.SET||'').split(';').filter(Boolean).forEach(a=>{ const [k,v]=a.split('='); const ps=k.split('.'); let o=C; for(let i=0;i<ps.length-1;i++) o=o[ps[i]]; o[ps[ps.length-1]]=JSON.parse(v); });
+const bot=process.argv[2]||'aleatorio', N=+(process.argv[3]||20);
+const escArg=process.argv[4]||'rot', fuArg=process.argv[5]||'rot', dif=process.argv[6]||'historica', seed0=+(process.argv[7]||1);
+const ESCS=['continental','atlantico','alpino'], FUS=['restaurado','soldado','ilustrado','campechano'];
+
+function clonar(E){
+  const t={libro:E.libro, ser:E.ser, gaceta:E.gaceta, informe:E.informe, golpesPrev:E.golpesPrev};
+  E.libro=[]; E.ser=[]; E.gaceta=null; E.informe=null; E.golpesPrev=[];
+  const c=JSON.parse(JSON.stringify(E));
+  Object.assign(E,t);
+  c.rs=(Math.random()*4294967295)|0;
+  c.gaceta={a:c.anio,nombre:'',items:[]}; 
+  return c;
+}
+/* el bot lee los presagios: cuánto de probable es superar las pruebas de los próximos años con los socios que se avecinan */
+function valorPruebas(E,t){
+  if(E.fase!=='reinando') return 0;
+  t=t||S.Socios.objetivos(E).t; let v=0; const K=['A','S','B','L','P'];
+  for(const def of (D.PRU||[])){
+    const n=def.anio-E.anio; if(n<0||n>10) continue;
+    if(def.esc && def.esc.indexOf(E.meta.esc)<0) continue;
+    if(def.cond && !def.cond(E)) continue;
+    const kk=1-Math.pow(.67,n+1), save=E.pil; E.pil={...save};
+    K.forEach(k=>{ E.pil[k]=save[k]+(t[k]-save[k])*kk; });
+    const p=S.Crisis.pPrueba(E,def,null); E.pil=save;
+    v += (def.letal?1:.2) * (n<=3?1:n<=6?.75:.5) * 22*Math.log(p+.03);
+  }
+  return v;
+}
+function valor(E){
+  if(E.fase==='fin') return -300;
+  const T=D.EP.tam(E.anio);
+  if(E.fase==='exilio'){ const x=E.ex; return -150 + (x? .25*x.memoria+.15*x.apoyo : 0) + 3*Math.log(1+Math.max(0,S.Patri.neto(E))/T); }
+  let v=E.cot;
+  v += 4*Math.log(1+Math.max(0,S.Patri.neto(E))/T);
+  v += 2*Math.min(3,E.rei.te/T);
+  const ratio=E.rei.de/Math.max(1,E.rei.ing); if(ratio>3) v-=(ratio-3)*5;
+  if(E.ev.cola.some(c=>c.k==='crisis')) v-=28;
+  const b2=S.Socios.brechas(E,Math.min(2026,E.anio+8)); v-=S.Socios.K_BRECHA*.5*b2.brecha;
+  v+=valorPruebas(E);
+  v-=34*S.Crisis.adelanto(E);
+  return v;
+}
+function valorSS(E){
+  const t=S.Socios.objetivos(E).t, y=Math.min(2026,E.anio+5), req=D.EP.req(y), imp=D.EP.imp(y);
+  const K=['A','S','B','L','P']; let br=0; K.forEach((k,i)=>{ br+=imp[i]*Math.max(0,req[i]-t[k]); });
+  const pre=S.Reino.presupuesto(E); const rb=pre.bal/Math.max(1,pre.ti);
+  const ratio=E.rei.de/Math.max(1,pre.ti);
+  let v=-S.Socios.K_BRECHA*br + (rb<0? 60*rb : 10*Math.min(rb,.1)) - (ratio>3?(ratio-3)*3:0);
+  v+=valorPruebas(E,t);
+  return v;
+}
+if(process.env.REFLOG){ const orig=S.Regimen.reformar; S.Regimen.reformar=function(E,m){ const r=orig.call(this,E,m); if(r) console.log('  REFORMA',E.seed,E.anio,'→reg',E.reg,'motivo:',m,'| pend:',E.ev.pend&&E.ev.pend.id,'| acc:',E.ev.resAcc&&E.ev.resAcc.id); return r; }; }
+if(process.env.RESTLOG){ const orig=S.Exilio.restaurar; S.Exilio.restaurar=function(E,m){ const x=E.ex; const r=orig.call(this,E,m); if(x) console.log('@@REST '+(E.ev.pend&&E.ev.pend.id)+' '+(E.anio-x.desde)); return r; }; }
+function pick(arr,rnd){ return arr[Math.floor(rnd()*arr.length)]; }
+
+/* ── decidir un evento pendiente ── */
+function decidir(E,rnd){
+  const p=E.ev.pend;
+  const ok=p.ops.map((o,i)=>o.dis?-1:i).filter(i=>i>=0);
+  if(bot==='aleatorio' || bot==='pasivo'){ const ok2=ok.filter(i=>!p.ops[i].fin); return pick(ok2.length?ok2:ok,rnd); }
+  const muestras = (p.prueba||p.k==='crisis') ? 5 : 2;
+  let mejor=ok[0], bv=-1e9;
+  for(const i of ok){
+    let s=0;
+    for(let m=0;m<muestras;m++){
+      const c=clonar(E);
+      try{ S.Eventos.resolver(c,i); }catch(e){ s+=-50; continue; }
+      if(c.ev.res && c.ev.res.cae) s+= -200; else s+=valor(c);
+    }
+    s/=muestras;
+    if(s>bv){ bv=s; mejor=i; }
+  }
+  return mejor;
+}
+function resolverPendiente(E,rnd){
+  let n=0;
+  while((E.ev.pend||E.ev.res) && n++<40){
+    if(E.ev.res){ S.Eventos.continuar(E); continue; }
+    S.Eventos.resolver(E,decidir(E,rnd));
+  }
+}
+
+/* ── turno del bot ── */
+function turno(E,rnd){
+  if(bot==='pasivo') return;
+  if(bot==='aleatorio'){
+    let k=0; while(E.aud>0 && k++<3){
+      const l=S.Acciones.lista(E).filter(a=>!a.dis && !a.conOpciones && a.id!=='ex_renuncia');
+      if(!l.length) break; const a=pick(l,rnd); if(S.Acciones.hacer(E,a.id).error) break;
+    }
+    return;
+  }
+  /* sabio: familia, política, acciones con previsión */
+  const F=S.Familia;
+  /* educación de los niños */
+  Object.values(E.casa.p).forEach(p=>{
+    if(F.vivo(p) && !p.ed && F.edad(E,p)>=5 && F.edad(E,p)<=13 && (p.mix.propia||0)>0 && !p.nat){
+      const ks=Object.keys(D.EDUCACION).filter(k=>!D.EDUCACION[k].desde||E.anio>=D.EDUCACION[k].desde);
+      const pref=E.anio>=1900?['moderna','letrado']:(p.id===E.casa.her?['letrado','militar']:['militar','piadoso','mundano']);
+      S.Acciones.educar(E,p.id,pref.find(k=>ks.indexOf(k)>=0)||ks[0]);
+    }
+  });
+  /* matrimonios: sólo uno por año */
+  if(E.fase==='reinando' && E.aud>0){
+    const cand=Object.values(E.casa.p).filter(p=>F.casable(E,p) && (p.mix.propia||0)>0 && !p.nat && (p.id===E.casa.mon||p.id===E.casa.her||F.edad(E,p)>=F.edadCasar(E)+1)).sort((a,b)=>(b.id===E.casa.mon?1:0)-(a.id===E.casa.mon?1:0)||F.edad(E,b)-F.edad(E,a));
+    if(cand.length){
+      const p=cand[0]; const m=S.Acciones.mercadoDe(E,p.id);
+      if(m && m.lista.length){
+        const sc=m.lista.map((c,i)=>({i,s:c.ali*.5+c.dote*8-300*c.par-(c.dolReal?60:0)-(E.casa.dolK==='hemofilia' && p.sx==='M' && c.dolReal?200:0)+(c.local?-10:0)}));
+        sc.sort((a,b)=>b.s-a.s);
+        S.Acciones.casar(E,p.id,sc[0].i);
+      }
+    }
+  }
+  /* política: un cambio por año como mucho */
+  if(E.fase==='reinando' && E.aud>0 && E.ev.cola.length===0){
+    const base=valorSS(E); let best=null, bg=.8;
+    for(const k of Object.keys(D.EP.POL)){
+      if(!S.Regimen.controla(E,k)) continue;
+      const vals = k==='fomento' ? D.EP.fomentosDisp(E.anio).map(f=>f.k) : [0,1,2];
+      for(const v of vals){
+        if(v===E.prog[k]) continue;
+        const c=clonar(E); c.prog[k]=v; const g=valorSS(c)-base;
+        if(g>bg){ bg=g; best={k,v}; }
+      }
+    }
+    if(best) S.Acciones.politica(E,best.k,best.v);
+  }
+  /* acciones con lookahead */
+  let intentos=0;
+  while(E.aud>0 && intentos++<4 && E.ev.cola.length===0 && !E.ev.pend){
+    const lista=S.Acciones.lista(E).filter(a=>!a.dis && a.id!=='ex_renuncia' && a.id!=='abdicar_ahora' && a.id!=='ley_sucesion' && a.id!=='cambiar_patron' && a.id!=='gabinete');
+    const v0=valor(E); let best=null, bg=.6;
+    for(const a of lista){
+      const args = a.conOpciones ? S.Acciones.opciones(E,a.id).filter(o=>!o.dis).map(o=>o.k) : [undefined];
+      for(const arg of args){
+        let g=0;
+        for(let m=0;m<2;m++){ const c=clonar(E); const r=S.Acciones.hacer(c,a.id,arg); if(r.error){ g=-99; break; } g+=valor(c)-v0; }
+        g/=2;
+        if(g>bg){ bg=g; best={id:a.id,arg}; }
+      }
+    }
+    if(!best) break;
+    const r=S.Acciones.hacer(E,best.id,best.arg); if(r.error) break;
+    if(E.ev.pend) break;
+  }
+  /* reforma del régimen según la época (apoyada en el valor, pero con calendario mínimo) */
+  /* gabinete: sólo si la reforma ya está hecha, se deja al sistema */
+}
+
+/* ── una partida ── */
+function jugar(i){
+  const seed=seed0+i;
+  const esc = escArg==='rot' ? ESCS[i%3] : escArg;
+  const fu = fuArg==='rot' ? FUS[(i>>2)%4] : fuArg;
+  const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif,seed});
+  const rnd=U.mulberry(seed*9301+49297);
+  let guard=0; const info={seed,esc,fu,caidas:[],regs:{},ev:0,fallas:[]};
+  let ultFase=E.fase;
+  while(E.fase!=='fin' && guard++<400){
+    resolverPendiente(E,rnd);
+    if(E.fase==='fin') break;
+    turno(E,rnd);
+    resolverPendiente(E,rnd);
+    if(E.fase==='fin') break;
+    if(E.fase!==ultFase){ if(E.fase==='exilio'){ info.caidas.push(E.anio); info.fallas.push({y:E.anio,tipo:E.ex.tipo,causa:E.ex.causa,cot:Math.round(E.cot),pr:Math.round(E.rei.pr),reg:E.ex.regCaida,pil:['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),prueba:E.ev.ultPrueba&&E.ev.ultPrueba.id}); } ultFase=E.fase; }
+    for(let r=1;r<=4;r++) if(E.reg>=r && info.regs[r]==null) info.regs[r]=E.anio;
+    const r=S.Tiempo.cerrar(E); if(r.error) throw new Error(r.error);
+    if(process.env.TRAZA && +process.env.TRAZA===seed && E.fase!=='fin'){ const T=D.EP.tam(E.anio-1),R=E.rei; console.log(E.anio-1, E.fase.slice(0,3), 'reg',E.reg,'pil',['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),'cot',Math.round(E.cot),'pr',Math.round(R.pr),'ec',Math.round(R.ec),'te',(R.te/T).toFixed(1),'de',(R.de/T).toFixed(1),'ac',Math.round(R.ac),'bal',(R.bal/T).toFixed(1),'ing',(R.ing/T).toFixed(1),'gu',R.gu,'caja',(E.casa.caja/T).toFixed(1),'pat',(S.Patri.total(E)/T).toFixed(1),'prog',JSON.stringify(E.prog).replace(/"/g,'').slice(0,60)); }
+    if(E.fase!==ultFase){ if(E.fase==='exilio') info.caidas.push(E.anio); ultFase=E.fase; }
+  }
+  info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde);
+  info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
+  info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
+  info.neto=S.Patri.neto(E); info.libro=E.libro.length;
+  return info;
+}
+const mean=a=>a.length? a.reduce((x,y)=>x+y,0)/a.length : 0;
+function resumen(res,t0){
+  const cnt={}; res.forEach(r=>{ cnt[r.fin]=(cnt[r.fin]||0)+1; });
+  console.log('bot',bot,'n',res.length,'dif',dif,'tiempo',((Date.now()-t0)/1000).toFixed(1)+'s', process.env.SET?('| SET '+process.env.SET):'');
+  console.log('finales',JSON.stringify(cnt));
+  const cay=res.filter(r=>r.caidas.length);
+  console.log('con alguna caída:',cay.length+'/'+res.length,'| primera caída (años):',cay.map(r=>r.caidas[0]).sort((a,b)=>a-b).join(' '));
+  const vivas=res.filter(r=>r.fin==='reinante'||r.fin==='restaurada'||r.fin==='pretendiente');
+  const surv=res.filter(r=>r.fin==='reinante'||r.fin==='restaurada');
+  console.log('Casa viva en 2026:',vivas.length+'/'+res.length,'| reinan:',surv.length+'/'+res.length,'| reg medio:',mean(surv.map(r=>r.reg)).toFixed(2),'| reinados medios:',mean(res.map(r=>r.reyes)).toFixed(1),'| casas vivas medias:',mean(res.map(r=>r.casas)).toFixed(1));
+  ['continental','atlantico','alpino'].forEach(e=>{ const g=res.filter(r=>r.esc===e); if(g.length) console.log(' ',e,'reinan',g.filter(r=>r.fin==='reinante'||r.fin==='restaurada').length+'/'+g.length,'caídas',g.filter(r=>r.caidas.length).length); });
+  const rg={}; res.forEach(r=>{ for(const k in r.regs){ (rg[k]=rg[k]||[]).push(r.regs[k]); } });
+  console.log('año medio de reforma →',Object.keys(rg).map(k=>'reg'+k+':'+Math.round(mean(rg[k]))+' ('+rg[k].length+')').join('  '));
+  const fall=res.filter(r=>r.caidas.length).map(r=>r.caidas[0]);
+  if(process.env.FALLAS){ res.forEach(r=>r.fallas.forEach(f=>console.log('  caída',r.seed,r.esc.slice(0,4),r.fu.slice(0,4),'→',r.fin,r.anio,JSON.stringify(f)))); const ex=[].concat(...res.map(r=>r.exiliosLen||[])); console.log('  exilios con restauración:',ex.join(',')); }
+  const bins={}; fall.forEach(y=>{ const b=Math.floor(y/25)*25; bins[b]=(bins[b]||0)+1; });
+  console.log('caídas por cuarto de siglo →',Object.keys(bins).sort().map(b=>b+':'+bins[b]).join('  '));
+  console.log('puntos medios',Math.round(mean(res.map(r=>r.pts))),'| cot media final',Math.round(mean(res.map(r=>r.cot))));
+}
+const WK=process.env.WORKER_K, WN=+(process.env.WORKER_N||1);
+if(WK!==undefined){
+  /* trabajador: juega su parte y la imprime en JSON */
+  for(let i=+WK;i<N;i+=WN){
+    try{ console.log('@@'+JSON.stringify(jugar(i))); }catch(e){ console.log('@@ERR '+(seed0+i)+' '+e.stack.split('\n').slice(0,5).join(' | ')); }
+  }
+} else if(process.env.PAR==='0' || N<4){
+  const t0=Date.now(); const res=[];
+  for(let i=0;i<N;i++){ try{ res.push(jugar(i)); }catch(e){ console.log('ERROR partida',i,'seed',seed0+i,e.stack.split('\n').slice(0,6).join('\n')); } }
+  resumen(res,t0);
+} else {
+  /* director: reparte las partidas entre los núcleos */
+  const {spawn}=require('child_process'); const t0=Date.now();
+  const nw=Math.min(N, +(process.env.NW||require('os').cpus().length)); const res=[]; let vivos=nw;
+  for(let k=0;k<nw;k++){
+    const ch=spawn(process.execPath,[__filename,...process.argv.slice(2)],{env:{...process.env,WORKER_K:String(k),WORKER_N:String(nw)}});
+    let buf='';
+    ch.stdout.on('data',d=>{ buf+=d; let j; while((j=buf.indexOf('\n'))>=0){ const l=buf.slice(0,j); buf=buf.slice(j+1); if(l.startsWith('@@REST')) console.log(l); else if(l.startsWith('@@ERR')) console.log(l); else if(l.startsWith('@@')) res.push(JSON.parse(l.slice(2))); } });
+    ch.stderr.on('data',d=>process.stderr.write(d));
+    ch.on('close',()=>{ if(--vivos===0){ res.sort((a,b)=>a.seed-b.seed); resumen(res,t0); } });
+  }
+}
