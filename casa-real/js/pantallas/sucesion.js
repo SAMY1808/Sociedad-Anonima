@@ -66,6 +66,7 @@ P.sangre = function(E){
   el.appendChild(h('div.barr',h('span',{style:{width:'88px',fontSize:'.9rem'}},'Endogamia'),UI.meter(Math.min(100,r.indice/.12*100),{color:col}),h('b',{style:{whiteSpace:'nowrap',minWidth:'3.6em',textAlign:'right'}},pc(r.indice))));
   const chips=h('div.chips',{style:{margin:'6px 0'}});
   chips.appendChild(h('span.chip.'+r.nivel.c,r.nivel.t));
+  if(E.fase==='reinando' && (E.f.limpios||0)>=5) chips.appendChild(h('span.chip.bien',E.f.limpios+' años de sangre limpia'+(E.f.limpios>=SG.LIMPIA?' ✓':'')));
   if(r.enfermos) chips.appendChild(h('span.chip.mal',r.enfermos+(r.enfermos>1?' enfermos':' enfermo')+(dk?' de '+dk.nom.replace(/^(el|la) /,''):'')));
   if(r.portadores) chips.appendChild(h('span.chip.mal',r.portadores+(r.portadores>1?' portadoras':' portadora')));
   if(r.mandibulas) chips.appendChild(h('span.chip.neu',r.mandibulas+' con la mandíbula de la Casa'));
