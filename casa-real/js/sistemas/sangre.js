@@ -69,7 +69,7 @@ SG.parejaPrimos = function(E,pid){
       if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) continue;                  // ni padres ni hijos
       if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) continue;                // ni hermanos
       if(Math.abs(f.edad(E,p)-f.edad(E,q))>12) continue;
-      const par=f.kinship(E,p,q,memo); if(par<.03 || par>.13) continue;                      // desde primos segundos «con trato» hasta tío y sobrina
+      const par=f.kinship(E,p,q,memo); if(par<.06 || par>.13) continue;                      // de primos hermanos (0,0625) a tío y sobrina (0,125)
       return {p,q,par};
     }
   }
