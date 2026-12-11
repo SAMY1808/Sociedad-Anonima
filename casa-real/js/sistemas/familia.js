@@ -123,8 +123,29 @@ F.mezcla = function(a,b){
   const o={}; [a.mix,b.mix].forEach(m=>{ for(const k in m) o[k]=(o[k]||0)+m[k]/2; });
   return o;
 };
-F.parentesco = function(a,b){ let s=0; for(const k in a.mix){ if(b.mix[k]) s+=a.mix[k]*b.mix[k]; } return s; };
-F.consang = function(a,b){ return Math.min(.5, .25*F.parentesco(a,b)); };
+F.LOCAL_W = .05;  // la nobleza del reino es una reserva enorme, no una familia: compartir «sangre local» apenas cuenta como parentesco (el resto de linajes, sí)
+F.parentesco = function(a,b){ let s=0; for(const k in a.mix){ if(b.mix[k]) s+=a.mix[k]*b.mix[k]*(k==='local'?F.LOCAL_W:1); } return s; };
+/* parentesco por el árbol (coeficiente de Wright): la consanguinidad que tendrían los hijos de a y b según los antepasados que se conocen
+   (primos hermanos 0,0625; tío y sobrina o primos dobles 0,125; hermanos 0,25). La mezcla de sangre sólo sabe de linajes enteros: no distingue
+   a dos primos de dos desconocidos del mismo reino; el árbol, sí. «memo» permite reutilizar el cálculo en un barrido. */
+F.kinship = function(E,a,b,memo){
+  const P=E.casa.p; memo=memo||{};
+  const kin=(x,y)=>{
+    if(!x || !y) return 0;
+    if(x.id===y.id) return .5*(1+(x.F||0));
+    if(x.id<y.id){ const t=x; x=y; y=t; }                 // se sube por el más joven: los padres siempre nacen antes que los hijos
+    const k=x.id+'|'+y.id; if(k in memo) return memo[k];
+    memo[k]=0;
+    const pa=x.pa!=null?P[x.pa]:null, ma=x.ma!=null?P[x.ma]:null;
+    return (memo[k]= (pa||ma) ? .5*(kin(pa,y)+kin(ma,y)) : 0);
+  };
+  return kin(a,b);
+};
+/* consanguinidad de los hijos de a y b: la mayor entre la que dice la mezcla de linajes y la que dice el árbol (si se pasa E) */
+F.consang = function(a,b,E,memo){
+  const m=.25*F.parentesco(a,b);
+  return Math.min(.5, E ? Math.max(m, F.kinship(E,a,b,memo)) : m);
+};
 
 /* herencia de la dolencia */
 F.heredaDol = function(E,mad,pad,sx,F_){
@@ -147,10 +168,10 @@ F.heredaDol = function(E,mad,pad,sx,F_){
 F.nacer = function(E,m){
   const pa=F.P(E,m.co);
   const sx = U.chance(E,.512)?'M':'F';
-  const F_ = F.consang(m,pa);
+  const F_ = F.consang(m,pa,E);
   const mix = F.mezcla(m,pa);
   const ras=[];
-  [m,pa].forEach(pp=>pp.ras.forEach(r=>{ if(U.chance(E,.22) && F.compatible(ras,r)) ras.push(r); }));
+  [m,pa].forEach(pp=>pp.ras.forEach(r=>{ if(U.chance(E, (r==='mandibula' && F_<.0625) ? .08 : .22) && F.compatible(ras,r)) ras.push(r); }));    // la mandíbula se hereda, pero sin parientes de por medio se diluye
   const extra = F.rasgosAzar(E, Math.min(2, ras.length + U.ri(E,0,1)), ras);
   if(S.Sangre) S.Sangre.mandibula(E,F_,extra);
   const casaOrigen = pa.casa;
@@ -388,7 +409,8 @@ F.anio = function(E){
 };
 /* poda de la memoria: pasados 15 años se olvida a los muertos que no fueron reyes ni explican a nadie vivo.
    Sin esto una partida completa acumula miles de fichas y el guardado pesa más de 1 MB. No cambia ninguna regla:
-   el parentesco se calcula con la mezcla de sangre (mix), no con los antepasados. */
+   el parentesco se calcula con la mezcla de sangre (mix) y con el árbol de la dinastía, y la poda conserva los
+   antepasados dinásticos de todo el que vive. */
 F.PODA = 15;   // años de gracia (0 = no podar)
 F.podar = function(E){
   if(!F.PODA) return 0;

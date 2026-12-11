@@ -57,17 +57,19 @@ SG.efectoHijos = function(F_){
   return {salud:Math.round(F_*60), mortalidad:Math.round(300*F_)};
 };
 
-/* ── la boda entre primos: ¿hay una pareja así en la Casa? ── */
+/* ── la boda entre primos: ¿hay una pareja así en la Casa? (parientes de verdad, según el árbol: primos, tío y sobrina…) ── */
 SG.parejaPrimos = function(E,pid){
-  const f=F();
-  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && (p.mix.propia||0)>=.4 && f.inmediata(E,p) && (pid==null || p.id===pid));
+  const f=F(), memo={};
+  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && (pid==null || p.id===pid));
+  if(!ps.length) return null;
+  const qs=Object.values(E.casa.p).filter(q=>f.vivo(q) && f.casable(E,q) && (q.mix.propia||0)>0 && !q.nat);
   for(const p of ps){
-    for(const q of Object.values(E.casa.p)){
-      if(q.id===p.id || !f.vivo(q) || !f.casable(E,q) || q.sx===p.sx || (q.mix.propia||0)<.4) continue;
-      if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) continue;
-      if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) continue;
+    for(const q of qs){
+      if(q.id===p.id || q.sx===p.sx) continue;
+      if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) continue;                  // ni padres ni hijos
+      if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) continue;                // ni hermanos
       if(Math.abs(f.edad(E,p)-f.edad(E,q))>12) continue;
-      const par=f.parentesco(p,q); if(par<.2 || par>.7) continue;
+      const par=f.kinship(E,p,q,memo); if(par<.03 || par>.13) continue;                      // desde primos segundos «con trato» hasta tío y sobrina
       return {p,q,par};
     }
   }
@@ -75,8 +77,8 @@ SG.parejaPrimos = function(E,pid){
 };
 /* celebra esa boda sin pasar por el mercado */
 SG.casarPrimos = function(E,p,q){
-  const par=F().parentesco(p,q), F_=Math.min(.5,.25*par);
-  const cand={p:q, casa:null, local:false, ali:55, dote:0, par:F_, parNiv:F_>=.12?'muy cercano':'primos', rumor:false, clase:'de la propia familia', conv:false, dolReal:q.dol, intra:true};
+  const f=F(), F_=Math.min(.5,Math.max(.25*f.parentesco(p,q), f.kinship(E,p,q)));
+  const cand={p:q, casa:null, local:false, ali:55, dote:0, par:F_, parNiv:F_>=.12?'muy cercano':F_>=.06?'primos':'lejano', rumor:false, clase:'de la propia familia', conv:false, dolReal:q.dol, intra:true};
   return S.Casas.boda(E,p,cand,'amor');
 };
 

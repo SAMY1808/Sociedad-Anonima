@@ -200,9 +200,13 @@ function revisarSucesion(E){
     probar(c,'suc_hijas',{suj:hija.id},D.EVID.suc_hijas,'@'+(conHermano?'hermano':'sin_heredero')+'/'+c.anio);
   });
   /* sangre: la boda entre primos, el heredero que sangra, la sangre cansada, la melancolía con regencia */
-  { const c=clonar(E), m=F.mon(c); if(m){
-      const a=F.nuevo(c,{n:'Alberto',sx:'M',nac:c.anio-25,casa:'propia',mix:{propia:.5,local:.5},pa:m.id});
-      F.nuevo(c,{n:'Beatriz',sx:'F',nac:c.anio-24,casa:'propia',mix:{propia:.5,otra:.5}});
+  { const c=clonar(E), m=F.mon(c); if(m && m.pa!=null && F.P(c,m.pa)){
+      /* un hijo del rey y la hija de un hermano del rey: primos hermanos por el árbol */
+      const co=F.P(c,m.co);
+      const hno=F.nuevo(c,{n:'Anselmo',sx:'M',nac:m.nac+2,casa:'propia',mix:Object.assign({},m.mix),pa:m.pa,ma:m.ma});
+      const a=F.nuevo(c,{n:'Alberto',sx:'M',nac:c.anio-25,casa:'propia',mix:{propia:.5,local:.5},pa:m.id,ma:co?co.id:null});
+      const b=F.nuevo(c,{n:'Beatriz',sx:'F',nac:c.anio-24,casa:'propia',mix:{propia:.5,otra:.5},pa:hno.id});
+      m.hi.push(a.id); hno.hi.push(b.id);
       probar(c,'sangre_primos',{suj:a.id},D.EVID.sangre_primos,'@'+c.anio); } }
   { const c=clonar(E), m=F.mon(c), co=F.P(c,m.co); if(m&&co){
       const h=F.nuevo(c,{n:'Rodolfo',sx:'M',nac:c.anio-8,casa:'propia',mix:{propia:.5,local:.5},pa:m.id,ma:co.id}); h.dol=2; h.F=.1; c.casa.dolK='hemofilia'; c.casa.her=h.id;

@@ -280,7 +280,7 @@ SU.candidatos = function(E,p){
     if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) return;                               // ni padres ni hijos
     if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) return;                              // ni hermanos
     if(Math.abs(f.edad(E,p)-f.edad(E,q))>22) return;
-    const par=f.parentesco(p,q), F_=Math.min(.5,.25*par);
+    const F_=f.consang(p,q,E);
     out.push({p:q, casa:null, local:false, ali:60, dote:0, par:F_, parNiv:F_>=.12?'muy cercano':F_>=.06?'primos':F_>=.02?'lejano':'ninguno',
       rumor:false, clase:'de la otra rama de la Casa', conv:false, dolReal:q.dol, reconcilia:true});
   });
