@@ -70,7 +70,7 @@ P.sangre = function(E){
   if(r.portadores) chips.appendChild(h('span.chip.mal',r.portadores+(r.portadores>1?' portadoras':' portadora')));
   if(r.mandibulas) chips.appendChild(h('span.chip.neu',r.mandibulas+' con la mandíbula de la Casa'));
   el.appendChild(chips);
-  el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem',lineHeight:1.45}},'La endogamia mide cuánto se parecen entre sí las sangres que engendraron a los vivos. Con parientes cercanos (primos, sobrinas) los hijos nacen más frágiles y mueren antes; con sangre nueva, no.'));
+  el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem',lineHeight:1.45}},'La endogamia mide cuánta sangre se repite en la familia cercana del soberano (hijos, hermanos, sobrinos, primos…). Con parientes cercanos (primos, sobrinas) los hijos nacen más frágiles y mueren antes; con sangre nueva, no.'));
   if(r.mas) el.appendChild(h('div.row',{style:{padding:'6px 0 0',gap:'8px',cursor:'pointer'},onclick:()=>UI.hoja(P.persona(E,r.mas.id))},UI.retrato(r.mas,26,{edad:F.edad(E,r.mas)}),h('span.sp.muted.ui',{style:{fontSize:'.84rem'}},'La sangre más repetida: '+F.nombreCompleto(E,r.mas)+' ('+Math.round(r.mas.F*100)+' %).')));
   const dis=E.fase==='reinando' && (E.casa.dolK==='hemofilia'||E.casa.dolK==='melancolia');
   if(dis){

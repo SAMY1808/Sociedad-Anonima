@@ -14,7 +14,27 @@ SG.rng = (E,tag)=> U.mulberry(U.hash(E.seed+'|san|'+tag+'|'+E.anio));
 SG.migrar = function(E){ return E; };
 
 /* ── cuánto se ha repetido la sangre ── */
-SG.vivos = E=> Object.values(E.casa.p).filter(p=>F().vivo(p) && (p.mix.propia||0)>0 && !p.nat);
+/* «la Casa», para la sangre: los vivos de la dinastía a cuatro pasos (padre–hijo) del soberano —hijos, hermanos, sobrinos, tíos, primos…—.
+   Con el tiempo la rama de cada soberano se ha cruzado con media nobleza y los descendientes lejanos son cientos: no cuentan, o diluirían lo que importa. */
+SG.PASOS = 4;
+SG.circulo = function(E,pasos){
+  const f=F(), P=E.casa.p, hijos={};
+  const propio=q=>f.vivo(q) && (q.mix.propia||0)>0 && !q.nat;
+  const reyes=E.casa.reyes||[];
+  const raiz=(E.casa.mon!=null && P[E.casa.mon]) ? E.casa.mon : (reyes.length ? reyes[reyes.length-1].id : null);
+  if(raiz==null || !P[raiz]) return Object.values(P).filter(propio);
+  for(const k in P){ const q=P[k]; [q.pa,q.ma].forEach(a=>{ if(a!=null && P[a]) (hijos[a]=hijos[a]||[]).push(q.id); }); }
+  const d={}, out=[], max=pasos==null?SG.PASOS:pasos; d[raiz]=0;
+  const cola=[raiz];
+  while(cola.length){
+    const id=cola.shift(), q=P[id]; if(!q) continue;
+    if(propio(q)) out.push(q);
+    if(d[id]>=max) continue;
+    [q.pa,q.ma].concat(hijos[id]||[]).forEach(v=>{ if(v!=null && P[v] && d[v]==null){ d[v]=d[id]+1; cola.push(v); } });
+  }
+  return out;
+};
+SG.vivos = E=> SG.circulo(E);
 SG.indice = function(E){
   const v=SG.vivos(E); if(!v.length) return 0;
   return v.reduce((a,p)=>a+(p.F||0),0)/v.length;
