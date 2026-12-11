@@ -1,0 +1,170 @@
+/* CASA REAL, S. A. — hojas emergentes: asuntos, pruebas del siglo, crisis, resultados, informe del año, acciones y bodas */
+(function(){
+'use strict';
+const C=window.CASA, U=C.U, D=C.D, S=C.S, UI=C.UI, h=UI.h;
+const P = (UI.P = UI.P || {});
+const F=S.Familia, AC=S.Acciones;
+
+const TIPOS={dom:'Asunto de la Corona',fam:'La familia',pat:'El patrimonio',pol:'La política',est:'El Estado',ext:'El exterior',exi:'El exilio',rev:'Prueba del siglo',guerra:'Prueba del siglo',golpe:'Prueba del siglo',quiebra:'Prueba del siglo',plebiscito:'Prueba del siglo',sanitaria:'Prueba del siglo',crisis:'Crisis de régimen'};
+
+/* ── un asunto pendiente (evento, prueba del siglo o crisis de régimen) ── */
+P.evento = function(E,pend){
+  const esCrisis=!!pend.crisis, esPrueba=!!pend.prueba;
+  const etiqueta = esCrisis ? 'Crisis de régimen' : (TIPOS[pend.tipo]||'Asunto');
+  const cab=h('div.cab'+(esCrisis||esPrueba?'.crisis':''),
+    h('div.ico',UI.ic(pend.ic||'corona',24)),
+    h('div.sp',h('small',etiqueta+' · '+pend.anio),h('h2',pend.tit)),
+    h('button.btn.ghost.sm',{onclick:()=>C.App.minimizar(),title:'Consultar la situación antes de decidir'},UI.ic('mapa',16),'Consultar'));
+  const nodos=[cab];
+  const cuerpo=h('div.card.papel',h('div.txt',UI.parrafos(pend.txt)));
+  if(pend.info) cuerpo.appendChild(h('div.info',pend.info));
+  nodos.push(cuerpo);
+  if(esPrueba){
+    const def=D.EVID[pend.id], f=S.Crisis.fuerza(E,def,null), a=S.Crisis.amenaza(E,def,null);
+    nodos.push(h('div.card',
+      h('div.row',h('span.sc.muted','Tu fuerza'),h('b.tn.sp',{style:{textAlign:'right'}},Math.round(f)),h('span.sc.muted',{style:{marginLeft:'14px'}},'Amenaza'),h('b.tn',Math.round(a))),
+      h('div.meter',{style:{marginTop:'6px'}},h('i',{style:{width:Math.min(100,f)+'%',background:f>=a?'var(--bien)':'var(--mal)'}}),h('u',{style:{left:Math.min(100,a)+'%'}}))));
+  }
+  const ops=h('div');
+  pend.ops.forEach((o,i)=>{
+    const b=h('button.op'+(o.oro?'.oro':''),{disabled:!!o.dis,onclick:()=>C.App.decidir(i)},
+      o.v?UI.sigilo(o.v,32):h('span.sigil',{style:{color:'var(--tenue)',width:'32px',height:'32px'}},UI.ic('corona',16)),
+      h('div.t',
+        h('span.q',o.t),
+        o.oro?h('div.chips',{style:{marginTop:'5px'}},h('span.tag.oro','Acción de oro')):null,
+        o.fin?h('div.chips',{style:{marginTop:'5px'}},h('span.tag.claret','Pone fin a la partida')):null,
+        (o.p!=null)?h('div.prob',h('div.meter',h('i',{style:{width:Math.round(o.p*100)+'%',background:o.p>=.6?'var(--bien)':o.p>=.35?'var(--oro)':'var(--mal)'}})),h('b',o.pcat||'')):null,
+        (o.chips&&o.chips.length)?UI.chips(o.chips):null,
+        o.dis?h('span.why',o.dis):null));
+    ops.appendChild(b);
+  });
+  nodos.push(ops);
+  return h('div',nodos);
+};
+
+/* ── resultado de una decisión ── */
+P.resultado = function(E,res){
+  const esCrisis=!!res.crisis, cae=!!res.cae;
+  let titulo=null, cls='';
+  if(res.prueba){ titulo = res.ok ? 'Prueba superada' : 'Prueba no superada'; cls=res.ok?'bien':'mal'; }
+  if(esCrisis){ titulo = cae ? 'Cae la Corona' : 'La Corona resiste'; cls=cae?'mal':'bien'; }
+  const el=h('div.fade-in',
+    h('div.cab'+(esCrisis||res.prueba?'.crisis':''),h('div.ico',UI.ic(res.ic||'corona',24)),h('div.sp',h('small','Resultado'),h('h2',res.tit))),
+    titulo?h('div.fin-t.'+cls,titulo):null,
+    res.elegida?h('div.info',res.elegida):null,
+    res.x?h('div.card.papel',h('div.txt',UI.parrafos(res.x))):null,
+    res.ref?h('div.card',h('div.big.oro',{style:{textAlign:'center'}},U.fmt(res.ref.pct,1)+' %'),h('div.muted.ui',{style:{textAlign:'center'}},res.ref.ok?'a favor de la Monarquía':'a favor de la Monarquía: no basta')):null,
+    UI.delta(res.delta),
+    h('button.btn.blk',{style:{marginTop:'14px'},onclick:()=>C.App.continuar()},cae?'Hacia el exilio':'Continuar',UI.ic('flecha',18)));
+  return el;
+};
+
+/* ── resultado de una acción (audiencia) ── */
+P.resultadoAccion = function(E,res){
+  return h('div.fade-in',
+    h('div.cab',h('div.ico',UI.ic(res.ic||'corona',24)),h('div.sp',h('small','Audiencia'),h('h2',res.tit))),
+    res.elegida?h('div.info',res.elegida):null,
+    res.x?h('div.card.papel',h('div.txt',UI.parrafos(res.x))):null,
+    UI.delta(res.delta),
+    h('button.btn.blk',{style:{marginTop:'14px'},onclick:()=>C.App.continuar()},'Aceptar'));
+};
+
+/* ── el informe del año que termina ── */
+P.informe = function(E,inf,alCerrar){
+  const T=D.EP.tam(inf.a);
+  const dCot=inf.cot1-inf.cot0;
+  const el=h('div.fade-in',
+    h('div.cab',h('div.ico',UI.ic('reloj',24)),h('div.sp',h('small','Cierre del año'),h('h2','Balance de '+inf.a)),
+      h('div',{style:{textAlign:'right'}},h('div.big',{style:{color:UI.colCot(inf.cot1),fontSize:'1.7rem'}},Math.round(inf.cot1)),h('span.chip.'+(dCot>=0?'bien':'mal'),UI.sgn(dCot,1)+' cot.'))));
+  if(inf.fase==='reinando'){
+    const filas=h('div.card',h('h3','Los cinco socios'));
+    K5.forEach(k=>{
+      const a=inf.pil0[k], b=inf.pil1[k], d=b-a, so=D.EP.SOC[k], tg=inf.tgt&&inf.tgt[k];
+      filas.appendChild(h('div.barr',UI.sigilo(k,22),h('span',{style:{width:'62px'}},so.nom),UI.meter(b,{color:'var(--'+k+')',req:D.EP.req(inf.a)[K5.indexOf(k)],tgt:tg}),h('b',Math.round(b)),h('b.'+UI.clase(d),{style:{width:'38px',fontSize:'.8rem'}},Math.abs(d)>=.5?UI.sgn(d,0):'·')));
+    });
+    filas.appendChild(h('div.muted.ui',{style:{fontSize:'.76rem',marginTop:'4px'}},'│ línea continua: lo que exige la época · punteada: hacia dónde tiende'));
+    el.appendChild(filas);
+    if(inf.golpes && inf.golpes.length){
+      const g={}; inf.golpes.forEach(x=>{ const k=x.et||'Suceso'; (g[k]=g[k]||[]).push(x); });
+      el.appendChild(h('div.card',h('h3','Qué movió a los socios'),Object.keys(g).slice(0,7).map(et=>h('div.kv',h('span',et),h('span.chips',g[et].map(x=>h('span.chip.'+(x.v>0?'bien':'mal'),UI.sigiloMini(x.k),UI.sgn(x.v,0))))))));
+    }
+    el.appendChild(h('div.card',h('h3','Las cuentas'),
+      h('div.kv',h('span','Hacienda del Estado'),h('b.'+UI.clase(inf.bal),(inf.bal<0?'−':'+')+U.M(Math.abs(inf.bal)))),
+      h('div.kv',h('span','Tesoro / Deuda'),h('b',U.M(inf.te1)+' / '+U.M(inf.de1))),
+      h('div.kv',h('span','Caja de la Casa'),h('b.'+UI.clase(inf.caja1-inf.caja0),U.M(inf.caja1))),
+      h('div.kv',h('span','Lista civil y rentas'),h('b',U.M(inf.lista)+' + '+U.M(inf.rend))),
+      h('div.kv',h('span','Gastos de la Casa'),h('b.mal','−'+U.M(inf.gasto)))));
+  } else {
+    el.appendChild(h('div.card',h('h3','El año en el exilio'),h('div.kv',h('span','Caja de la Casa'),h('b',U.M(inf.caja1))),h('div.kv',h('span','Patrimonio neto'),h('b',U.M(inf.neto1)))));
+  }
+  if(inf.fam && inf.fam.length) el.appendChild(h('div.card',h('h3','En la familia'),inf.fam.slice(0,8).map(f=>h('div',{style:{padding:'3px 0',fontSize:'.95rem'}},f.x))));
+  el.appendChild(h('button.btn.blk',{style:{marginTop:'6px'},onclick:()=>{ UI.cerrarHoja(); if(alCerrar) alCerrar(); }},'Abrir '+(inf.a+1),UI.ic('flecha',18)));
+  return el;
+};
+const K5=['A','S','B','L','P'];
+
+/* ── una acción de audiencia (con o sin opciones) ── */
+P.accion = function(E,a){
+  const el=h('div.fade-in',
+    h('div.cab',h('div.ico',UI.ic(a.ic,24)),h('div.sp',h('small','Audiencia · '+a.aud+(a.aud>1?' audiencias':' audiencia')),h('h2',a.nom))),
+    h('div.card.papel',h('div.txt',h('p',a.d))));
+  if(a.costoTxt) el.appendChild(h('div.row.wrap',{style:{marginBottom:'8px'}},h('span.tag.oro','Cuesta '+a.costoTxt)));
+  if(a.chips && a.chips.length) el.appendChild(h('div',{style:{marginBottom:'8px'}},UI.chips(a.chips)));
+  if(a.dis) el.appendChild(h('div.card.claret',a.dis));
+  if(a.conOpciones){
+    AC.opciones(E,a.id).forEach(o=>{
+      el.appendChild(h('button.op',{disabled:!!(o.dis||a.dis),onclick:()=>{ UI.cerrarHoja(); C.App.hacerAccion(a.id,o.k); }},
+        h('div.t',h('span.q',o.t),(o.chips&&o.chips.length)?UI.chips(o.chips):null,o.dis?h('span.why',o.dis):null)));
+    });
+  } else {
+    el.appendChild(h('button.btn.blk',{disabled:!!a.dis,onclick:()=>{ UI.cerrarHoja(); C.App.hacerAccion(a.id); }},'Conceder la audiencia'));
+  }
+  el.appendChild(h('button.btn.ghost.blk',{style:{marginTop:'8px'},onclick:()=>UI.cerrarHoja()},'Cancelar'));
+  return el;
+};
+
+/* ── mercado de matrimonios ── */
+P.mercado = function(E,pid){
+  const p=F.P(E,pid), m=AC.mercadoDe(E,pid);
+  const el=h('div.fade-in',
+    h('div.cab',h('div.ico',UI.ic('anillo',24)),h('div.sp',h('small','Alianzas · 1 audiencia'),h('h2','Buscar cónyuge para '+p.n))),
+    h('div.info','Las bodas de la Casa son tratados: una novia o un novio traen aliados, dote, sangre nueva… y a veces un mal escondido en la familia.'));
+  if(!m||!m.lista.length) el.appendChild(h('div.card','No hay candidatos este año.'));
+  (m?m.lista:[]).forEach((c,ix)=>{
+    const q=c.p, edad=E.anio-q.nac;
+    const nombreCasa = c.casa ? 'Casa de '+c.casa.n : (c.clase||'Nobleza del reino');
+    const avisos=[];
+    if(c.par>=.12) avisos.push(['mal','Parentesco muy cercano']); else if(c.par>=.06) avisos.push(['mal','Primos: sangre repetida']); else if(c.par>=.02) avisos.push(['neu','Parentesco lejano']);
+    if(c.rumor) avisos.push(['mal','Rumores de enfermedad en su familia']);
+    if(c.conv && E.reg<3) avisos.push(['mal','Otra religión: el Altar protestará']);
+    if(c.local && /plebey/.test(c.clase||'')) avisos.push([E.anio<1900?'mal':'bien',E.anio<1900?'Boda plebeya: escándalo en la corte':'Boda plebeya: la Plaza lo celebra']);
+    const rasgos=(q.ras||[]).map(r=>(D.RASGOS[r]||{nom:r}).nom);
+    el.appendChild(h('div.cand',
+      h('div.row.top',{style:{gap:'10px'}},UI.retrato({...q,id:ix+50,mue:null},46,{edad}),
+        h('div.sp',h('b.ui',{style:{fontFamily:'var(--disp)',fontSize:'1.05rem'}},q.n+' · '+edad+' años'),
+          h('div.row',{style:{gap:'6px',marginTop:'2px'}},c.casa?UI.escudoDe(c.casa.n,16):null,h('span.muted.ui',nombreCasa)),
+          h('div.rasgos',rasgos.map(r=>h('span.rasgo',r)))),
+        h('div',{style:{textAlign:'right'}},h('div.sc.muted','Alianza'),h('b.big',{style:{fontSize:'1.3rem'}},c.ali))),
+      h('div.row.wrap',{style:{gap:'6px',margin:'8px 0'}},
+        h('span.chip.'+(c.dote>=.8?'bien':'neu'),UI.ic('moneda',13),'Dote '+(c.dote>0?U.M(c.dote*D.EP.tam(E.anio)):'—')),
+        avisos.map(a=>h('span.chip.'+a[0],a[1]))),
+      h('button.btn.blk.sm',{onclick:()=>{ UI.cerrarHoja(); C.App.casar(pid,ix); }},'Concertar esta boda')));
+  });
+  el.appendChild(h('button.btn.ghost.blk',{style:{marginTop:'10px'},onclick:()=>UI.cerrarHoja()},'Cerrar'));
+  return el;
+};
+
+/* ── ayuda: cómo se juega ── */
+P.ayuda = function(){
+  const sec=(t,x)=>h('div.card',h('h3',t),h('div.txt',UI.parrafos(x)));
+  return h('div.fade-in',
+    h('div.cab',h('div.ico',UI.ic('info',24)),h('div.sp',h('small','Guía'),h('h2','Cómo se gobierna una Casa'))),
+    sec('El objetivo','Es 1815. Tienes una corona, una familia y cinco socios. Tu trabajo es que la Casa llegue a 2026 con la Corona puesta… o, si cae, con la Casa viva. Cada turno es un año: despachas asuntos, concedes audiencias y cierras el año.'),
+    sec('Los cinco socios','La Casa es una sociedad anónima. Sus socios son el Altar, la Espada, la Bolsa, la Ley y la Plaza. Su confianza va de 0 a 100. Cada época exige una forma distinta (la línea clara del radar): en 1815 mandan el Altar y la Espada; en 2026, la Plaza y la Ley. Si te quedas atrás, tu cotización baja y llegan las crisis.'),
+    sec('Las pruebas del siglo','Hay fechas fijas (1820, 1830, 1848, 1914…) en que el mundo examina a las coronas. Se superan según la confianza de los socios y la amenaza del momento. Perder una prueba mortal puede acabar con tu reinado.'),
+    sec('El trinquete del régimen','Puedes ceder poder: carta otorgada, monarquía constitucional, parlamentaria, ceremonial. Cada paso te protege de las revoluciones y te quita palancas, y no tiene vuelta atrás. Ir muy por delante de tu siglo enfurece a la reacción; ir por detrás alimenta a la calle.'),
+    sec('La familia','La sangre importa. Cada persona tiene rasgos, salud y una educación. Las bodas traen aliados y a veces una enfermedad hereditaria que se agrava con la consanguinidad. Sin heredero se abre una disputa; sin sangre, la Casa se extingue.'),
+    sec('El exilio','Si cae la Corona, la partida no termina: la Casa pasa a ser una pretendiente. Con memoria, apoyo y dinero puede aprovechar las crisis de la república y volver. O ser olvidada.'),
+    h('button.btn.blk',{onclick:()=>UI.cerrarHoja()},'Entendido'));
+};
+})();

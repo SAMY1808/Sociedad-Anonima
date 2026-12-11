@@ -181,6 +181,8 @@ function jugar(i){
   info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
   info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
   info.neto=S.Patri.neto(E); info.libro=E.libro.length;
+  /* VOLCAR=<carpeta> [FINTIPO=reinante]: guarda la partida terminada (para abrirla en el navegador con «Importar») */
+  if(process.env.VOLCAR && (!process.env.FINTIPO || info.fin===process.env.FINTIPO)){ try{ require('fs').writeFileSync(process.env.VOLCAR+'/'+info.fin+'_'+seed+'.json', JSON.stringify(E)); }catch(x){} }
   return info;
 }
 const mean=a=>a.length? a.reduce((x,y)=>x+y,0)/a.length : 0;

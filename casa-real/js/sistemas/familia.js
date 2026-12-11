@@ -369,7 +369,31 @@ F.anio = function(E){
     out.sucesion=r;
   }
   F.actualizaHeredero(E);
+  F.podar(E);
   return out;
+};
+/* poda de la memoria: pasados 15 años se olvida a los muertos que no fueron reyes ni explican a nadie vivo.
+   Sin esto una partida completa acumula miles de fichas y el guardado pesa más de 1 MB. No cambia ninguna regla:
+   el parentesco se calcula con la mezcla de sangre (mix), no con los antepasados. */
+F.PODA = 15;   // años de gracia (0 = no podar)
+F.podar = function(E){
+  if(!F.PODA) return 0;
+  const P=E.casa.p, y=E.anio, keep={};
+  const dyn=p=>(p.mix.propia||0)>0;
+  const marca=id=>{ if(id!=null && P[id]) keep[id]=keep[id]||1; };
+  const sube=id=>{ const p=P[id]; if(!p || keep[id]===2) return; keep[id]=2; [p.pa,p.ma].forEach(a=>{ marca(a); if(a!=null && P[a] && dyn(P[a])) sube(a); }); };
+  const reyes={}; (E.casa.reyes||[]).forEach(r=>{ reyes[r.id]=1; });
+  marca(E.casa.mon); marca(E.casa.her);
+  for(const id in P){
+    const p=P[id];
+    if(p.mue==null || y-p.mue<F.PODA || reyes[id]){
+      marca(id);
+      if(dyn(p)) sube(id);
+      if(p.mue==null || reyes[id]) marca(p.co);
+    }
+  }
+  let n=0; for(const id in P){ if(!keep[id]){ delete P[id]; n++; } }
+  return n;
 };
 /* graduación de la educación: aparece un rasgo */
 F.graduar = function(E,p){

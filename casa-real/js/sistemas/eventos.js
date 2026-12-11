@@ -48,6 +48,7 @@ EV.persona = function(E,id,d){
 };
 EV.aplicar = function(E,e,ctx,et){
   if(!e) return;
+  if(typeof et==='function' || (et && et.indexOf('{')>=0)) et=EV.tpl(E,et,ctx);
   const T=D.EP.tam(E.anio), r=E.rei, soc={}, F=S.Familia;
   for(const k in e){
     const v=e[k];
