@@ -75,7 +75,7 @@ F.qMuerte = function(E,p){
   else q=.004*m + .00035*Math.exp(.075*(a-des));
   q *= (1.55 - p.sa/100);
   if(p.ras.indexOf('enfermizo')>=0) q*=1.35;
-  if(p.dol===2 && E.casa.dolK==='hemofilia') q += .018;
+  if(p.dol===2 && E.casa.dolK==='hemofilia') q += .018*(p.cuidado?.45:1);
   if(p.dol===2 && E.casa.dolK==='melancolia') q += .006;
   return Math.min(.95,q);
 };
@@ -152,6 +152,7 @@ F.nacer = function(E,m){
   const ras=[];
   [m,pa].forEach(pp=>pp.ras.forEach(r=>{ if(U.chance(E,.22) && F.compatible(ras,r)) ras.push(r); }));
   const extra = F.rasgosAzar(E, Math.min(2, ras.length + U.ri(E,0,1)), ras);
+  if(S.Sangre) S.Sangre.mandibula(E,F_,extra);
   const casaOrigen = pa.casa;
   const h = F.nuevo(E,{
     n:F.pila(E,sx), sx, nac:E.anio, casa:casaOrigen, mix, pa:pa.id, ma:m.id, F:F_,
@@ -166,6 +167,7 @@ F.nacer = function(E,m){
   /* una dolencia grave puede delatarse al nacer */
   h.ras.forEach(r=>{ const st=(D.RASGOS[r]||{}).st||{}; for(const k in st) h[k]=U.clamp(h[k]+st[k]*.5,3,100); });
   m.hi.push(h.id); pa.hi.push(h.id); m.ult=E.anio;
+  if(S.Sangre) S.Sangre.alNacer(E,h);
   /* riesgo del parto */
   if(U.chance(E,.012*U.interp(D.EP.MORT,E.anio))){ F.morir(E,m,'de parto'); }
   return h;
@@ -188,9 +190,9 @@ const enumera = function(E,p,ley,out,vistos){
     enumera(E,h,ley,out,vistos);
   }
 };
-F.linea = function(E,max){
+F.linea = function(E,max,leyX){
   const mon=F.mon(E); const out=[]; if(!mon) return out;
-  const ley=E.suc, vistos={}; vistos[mon.id]=1;
+  const ley=leyX||E.suc, vistos={}; vistos[mon.id]=1;
   enumera(E,mon,ley,out,vistos);
   let cur=mon, guard=0;
   while(cur && guard++<12){
@@ -206,7 +208,7 @@ F.linea = function(E,max){
   }
   return max ? out.slice(0,max) : out;
 };
-F.heredero = function(E){ const l=F.linea(E,1); return l[0]||null; };
+F.heredero = function(E,ley){ const l=F.linea(E,1,ley); return l[0]||null; };
 /* el heredero se recalcula cada año y tras cada suceso */
 F.actualizaHeredero = function(E){ const h=F.heredero(E); E.casa.her = h? h.id : null; return h; };
 
@@ -239,7 +241,9 @@ F.reinado = function(E,p,motivo){
     const madre=F.P(E,p.ma);
     if(madre && F.vivo(madre) && madre.id!==p.id) regente=madre;
     if(!regente){
-      const tios = Object.values(E.casa.p).filter(q=> F.vivo(q) && q.id!==p.id && F.edad(E,q)>=21 && q.sx==='M' && q.casa==='propia' && (q.pa===p.pa || q.id===p.pa)).sort((a,b)=>a.nac-b.nac);
+      /* quien reclama el trono (pretendiente vivo) no puede ser regente de quien lo ocupa */
+      const pret = (S.Sucesion && E.cues && E.cues.pret && S.Sucesion.viva(E.cues.pret)) ? E.cues.pret.id : null;
+      const tios = Object.values(E.casa.p).filter(q=> F.vivo(q) && q.id!==p.id && q.id!==pret && F.edad(E,q)>=21 && q.sx==='M' && q.casa==='propia' && (q.pa===p.pa || q.id===p.pa)).sort((a,b)=>a.nac-b.nac);
       regente=tios[0]||null;
     }
     E.casa.reg={id: regente?regente.id:null, hasta: p.nac+mayor};
@@ -256,6 +260,7 @@ F.sucede = function(E,motivo){
   const her = F.heredero(E);
   if(her){
     F.reinado(E,her,motivo);
+    if(S.Sucesion) S.Sucesion.alSuceder(E,her);
     return {tipo:'normal', nuevo:her, viejo:prev};
   }
   /* sin heredero por ley: pariente más cercano (sucesión discutida) */
@@ -267,6 +272,7 @@ F.sucede = function(E,motivo){
     S.Socios.golpe(E,{L:-8,P:-4,A:-2});
     S.Socios.mod(E,{id:'disputa',n:'Sucesión discutida',a:5,t:{L:-4,P:-2,S:-1},ic:'ley'});
     S.Eventos.encolar(E,'disputa_sucesoria',{suj:par.id},9);
+    if(S.Sucesion) S.Sucesion.alSuceder(E,par);
     return {tipo:'disputa', nuevo:par, viejo:prev};
   }
   /* la sangre se acaba: cambio de dinastía */
@@ -314,8 +320,9 @@ F.edadCasar = E=> Math.round(U.interp(D.EP.EDAD_CASAR,E.anio));
 F.casable = function(E,p){ return F.vivo(p) && !p.claustro && (p.co==null || !F.vivo(F.P(E,p.co))) && F.edad(E,p)>=F.edadCasar(E)-1 && F.edad(E,p)<=56; };
 F.inmediata = (E,p)=>{ const m=E.casa.mon; return m!=null && (p.id===m || p.id===E.casa.her || p.pa===m || p.ma===m); };
 F.casar = function(E,p,cand,via){
-  const q = cand.p;
+  let q = cand.p;
   if(q.id==null){ q.id=E.casa.sig++; E.casa.p[q.id]=q; }
+  else if(E.casa.p[q.id]) q = E.casa.p[q.id];
   p.co=q.id; q.co=p.id; q.est='vivo';
   const hid = q.casa;
   const casa = E.casas.find(h=>h.id===hid);

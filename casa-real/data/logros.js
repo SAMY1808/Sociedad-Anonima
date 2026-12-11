@@ -66,6 +66,14 @@ L({ id:'her_honores',   cat:'Heráldica', ic:'medalla', f:'anio', nom:'Honores d
 L({ id:'her_estilos',   cat:'Heráldica', ic:'pluma',   f:'anio', nom:'Rey de armas', d:'Reformar el escudo de la Casa con tres estilos distintos a lo largo de los siglos.', cond:E=>!!E.arm&&Object.keys(E.arm.usados||{}).length>=3 });
 L({ id:'her_corona',    cat:'Heráldica', ic:'corona',  f:'anio', nom:'La corona recobrada', d:'Volver del exilio y recuperar el escudo con su corona.', cond:E=>reinando(E)&&!!E.arm&&E.arm.aum.some(a=>a.k==='restauracion') });
 
+/* ── sucesión y sangre ── */
+L({ id:'suc_pragmatica', cat:'Sucesión', ic:'ley',    f:'anio', nom:'La pragmática', d:'Reformar la ley de sucesión y ver reinar a una mujer sin que por ello estalle una guerra civil.', cond:E=>reinando(E)&&!!E.cues&&E.cues.cambios.length>=1&&!(E.cues.guerras>0)&&!!S.Familia.mon(E)&&S.Familia.mon(E).sx==='F' });
+L({ id:'suc_civil',      cat:'Sucesión', ic:'espada', f:'anio', nom:'Pretendiente vencido', d:'Ganar una guerra civil por la sucesión.', cond:E=>!!E.cues&&E.cues.victorias>=1 });
+L({ id:'suc_convenio',   cat:'Sucesión', ic:'pluma',  f:'anio', nom:'Un convenio a tiempo', d:'Evitar o terminar una guerra por la sucesión con un convenio y no con una batalla.', cond:E=>!!E.cues&&E.cues.convenios>=1 });
+L({ id:'suc_abrazo',     cat:'Sucesión', ic:'anillo', f:'anio', nom:'El abrazo de las dos ramas', d:'Cerrar una disputa dinástica con una boda que une a las dos ramas de la Casa.', cond:E=>!!E.cues&&E.cues.reconc>=1 });
+L({ id:'suc_razon',      cat:'Sucesión', ic:'corona', f:'anio', nom:'El rey que recobró la razón', d:'Ver volver al soberano al trono después de una regencia por incapacidad.', cond:E=>reinando(E)&&E.f.recobro!=null });
+L({ id:'suc_sangre',     cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Sangre nueva', d:'Llegar a 1950 reinando, con cuatro reyes a la espalda y la sangre de la Casa bien mezclada.', cond:E=>reinando(E)&&E.anio>=1950&&mil(E).length>=4&&S.Sangre.indice(E)<.012 });
+
 /* ── cuentas, fortuna y popularidad ── */
 L({ id:'sin_deuda', cat:'Cuentas', ic:'bolsa', f:'anio', nom:'Cuentas claras', d:'Entrar en el siglo XX sin deuda pública: estar reinando en 1900 con la deuda a cero.', cond:E=>reinando(E)&&E.anio===1900&&E.rei.de<=.02*D.EP.tam(1900) });
 L({ id:'fortuna',   cat:'Cuentas', ic:'moneda',f:'anio', nom:'Una gran fortuna', d:'Reunir un patrimonio de familia equivalente a ocho presupuestos del Estado.', cond:E=>S.Patri.neto(E)>=8*S.Reino.base(E) });

@@ -64,6 +64,7 @@ AC.opciones = function(E,id){
   const T=D.EP.tam(E.anio);
   return def.opciones(E).map(o=>{
     const ch=EV().chips(E,EE(E,o.e),o.az);
+    if(o.chipsX){ const cx=typeof o.chipsX==='function' ? o.chipsX(E) : o.chipsX; (cx||[]).forEach(c=>ch.push(c)); }
     if(o.costo){
       if(o.costo.te) ch.unshift({k:'costo',t:'Cuesta',a:U.M(o.costo.te*T)+' del Tesoro',bien:null});
       if(o.costo.cx) ch.unshift({k:'costo',t:'Cuesta',a:U.M(o.costo.cx*T)+' de la Casa',bien:null});
@@ -153,7 +154,8 @@ AC.politica = function(E,k,v){
 AC.mercadoDe = function(E,pid){
   if(E.mercado && E.mercado.pid===pid && E.mercado.anio===E.anio) return E.mercado;
   const p=S.Familia.P(E,pid); if(!p) return null;
-  E.mercado={pid, anio:E.anio, lista:S.Casas.mercado(E,p,3,false)};
+  const rama = S.Sucesion ? S.Sucesion.candidatos(E,p) : [];
+  E.mercado={pid, anio:E.anio, lista:rama.concat(S.Casas.mercado(E,p,3,false))};
   return E.mercado;
 };
 AC.razonCasar = function(E,pid){

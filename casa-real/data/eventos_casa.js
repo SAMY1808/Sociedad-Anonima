@@ -126,7 +126,7 @@ ev({ id:'tio_conspira', tit:'Un pariente conspira', tipo:'fam', ic:'llave', a:[1
   ]});
 
 ev({ id:'regente_ambicioso', tit:'La regencia se alarga', tipo:'fam', ic:'cetro', a:[1815,2026], w:2, cd:6,
-  cond:E=>!!E.casa.reg && E.casa.reg.id!=null,
+  cond:E=>!!E.casa.reg && E.casa.reg.id!=null && !E.casa.reg.inc,
   txt:'El soberano es aún menor de edad y quien actúa como regente se ha acostumbrado a mandar. Ha propuesto «extender la regencia hasta que el rey tenga mayor madurez». Los ministros asienten, los periódicos preguntan y {vL} saca el texto de la ley.',
   ops:[
     {t:'Ceder: permitir que la regencia se prolongue unos años.', v:'S', e:{L:-3,P:-1}, x:'Una prórroga de dos años, sin gran debate. El regente, satisfecho, se enamora de su propio poder.', fx:E=>{ if(E.casa.reg) E.casa.reg.hasta+=2; }},

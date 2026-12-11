@@ -54,6 +54,8 @@ En la carpeta [`casa-real/`](casa-real/) está **Casa Real, S. A.**, un juego de
 Casa Real ficticia y tienes que llevarla hasta 2026. Cinco socios —Altar, Espada, Bolsa, Ley y Plaza— exigen cosas distintas en cada siglo,
 el régimen solo se reforma hacia delante, la historia trae pruebas fijas (1830, 1848, 1914…), perder el trono abre un exilio con posible
 restauración, y la familia tiene sangre, dolencias y matrimonios. Reinando hay parlamento, elecciones y una audiencia semanal con el primer
-ministro, la Junta de socios te propone planes de cinco años, las guerras son campañas con frente y pactos de defensa, y cada socio tiene a su
-hombre en la Corte; en el exilio la Casa se convierte en la «Empresa de la Restauración, S. A.» y financia golpes, referéndums y expediciones.
-Hay logros y un Panteón de dinastías que se conservan entre partidas. Independiente de Sociedad Anónima. Ver [`casa-real/README.md`](casa-real/README.md).
+ministro, la Junta de socios te propone planes de cinco años, las guerras son campañas con frente y pactos de defensa, cada socio tiene a su
+hombre en la Corte, un Consejo de Ministros cambia de carteras con las épocas, la nobleza tiene títulos que se conceden, se venden y se pierden,
+y el escudo de la Casa cuenta su historia; la ley de sucesión puede dar el trono a una hija… y crear un pretendiente (y una guerra civil), y la
+sangre repetida de la familia pasa factura. En el exilio la Casa se convierte en la «Empresa de la Restauración, S. A.» y financia golpes,
+referéndums y expediciones. Hay logros y un Panteón de dinastías que se conservan entre partidas. Independiente de Sociedad Anónima. Ver [`casa-real/README.md`](casa-real/README.md).

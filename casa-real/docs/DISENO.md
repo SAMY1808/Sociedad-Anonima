@@ -169,7 +169,7 @@ Cada socio tiene a **su hombre en palacio** (el confesor, el general, el banquer
 - La pestaña **Casa → Corte** muestra cada voz con talento y lealtad en palabras («Eficaz», «Dudoso», «Hostil») y el aviso «En palacio se murmura» del Despacho avisa de quien conspira.
 
 ### 1.13 Logros y Panteón de dinastías
-Cuarenta y ocho logros en once familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Gobierno, Nobleza, Heráldica, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
+Cincuenta y cuatro logros en doce familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Gobierno, Nobleza, Heráldica, Sucesión, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
 algunos se ganan en un año concreto («Un siglo en el trono», «Planificación quinquenal»), otros al final («Sin una grieta», «Hasta hoy»). Al desbloquearlos sale un aviso y la pestaña **Libro → Memoria**
 los lista por familias. Cada partida terminada deja una ficha en el **Panteón de dinastías** (las 24 mejores por puntuación, con sus dos reyes más largos y el número de logros).
 Los logros son sólo memoria y orgullo: no alteran ninguna mecánica.
@@ -236,17 +236,48 @@ El escudo de la Casa deja de ser un adorno fijo (`js/sistemas/heraldica.js` es e
   En la Nobleza, cada casa lleva la corona de su rango (barón, vizconde, conde, marqués, duque), el lambel si es rama de la familia real, un losange si la jefa es una mujer y su cantón si se le concedió un aumento.
 - Cuatro logros (familia *Heráldica*): *Un escudo de familia* (tres alianzas a la vez), *Honores de guerra* (dos aumentos), *Rey de armas* (reformarlo con tres estilos distintos) y *La corona recobrada*. Todo esto es, sobre todo, expresión: los efectos de las audiencias son pequeños y con contrapartida, y el bot de calibración no las usa.
 
+### 1.18 La cuestión sucesoria y la sangre
+Dos sistemas sin DOM que se apoyan en la familia (`js/sistemas/sucesion.js` y `js/sistemas/sangre.js`; datos en `data/sucesion.js`; tarjetas en `js/pantallas/sucesion.js`, dentro de Casa → Familia).
+**La ley de sucesión** (`E.suc`) ya existía —*sálica* (sólo varones), *cognaticia* (varones primero) y *primogenitura absoluta*—, pero cambiarla era gratis. Ahora una reforma que **aparta a quien iba a heredar** crea un agravio.
+- **Qué se ve.** La audiencia *Cambiar la ley de sucesión* enseña en cada opción a quién pone en la línea y a quién aparta («Heredaría Helena (14) · Aparta a Sigismundo (43)»); la primogenitura absoluta es «todavía impensable» antes de 1900.
+  La tarjeta *La cuestión sucesoria* (sólo si hay pretendiente o si las tres leyes darían herederos distintos) enseña quién heredaría con cada una, cuál rige y, si lo hay, al pretendiente: apoyo, protector extranjero, estado y la última línea de su historia.
+- **El pretendiente** (`E.cues.pret`; estados `latente → exiliado → alzado → reconciliado | olvidado | extinto | triunfante`). Se crea cuando una reforma —de la audiencia, del suceso *Una hija y ningún varón* o del referéndum—
+  aparta a una persona viva de la línea: su **apoyo** inicial es `16 + 0,28·descontento` (el descontento es la media de `100 − pilar` de los dos socios que protestan: Altar y Espada si la reforma abre la línea a las mujeres, Ley y Plaza si la cierra),
+  `+6` si es un varón adulto, `−8` si es un niño, `×0,6` si es hijo del propio rey, `−6` con régimen ≥ 2, acotado a 6–70; con un 40 % de probabilidad una casa reinante que no nos quiere bien (relación < 35) lo **apadrina** (`+5`).
+  Su bando se llama como él (*Carlos* → carlistas, *Sigismundo* → sigismundistas). Se restablece la ley antigua y el viejo pretendiente se reconcilia solo (pero quien resulte apartado entonces tendrá la suya).
+- **Tratos.** El suceso *{Fulano} no se resigna* y la audiencia *Tratar con…* (enfriamiento de tres años) ofrecen cuatro tratos: *renta y ducado* (`−22` de apoyo con un 75 %; si no, `−8`), *ratificación de las Cortes* (sólo con régimen ≥ 1; `−14`, o `+6` si el debate sale mal, 30 %),
+  *vigilancia* (`−5`; cuesta un punto de Plaza) y *destierro con honores* (pasa a exiliado, `−3`; un 30 % encuentra protector). No hacer nada sube el apoyo `+8`. Cada año el apoyo deriva en `−1,3 + 0,035·(prestigio − 40) + 0,022·(50 − Plaza)`
+  (`−0,8` más si vive en el destierro, `−1,2` con régimen ≥ 3); por debajo de 3, la causa se apaga («olvidado»). Si el pretendiente muere, su causa pasa a su hijo con el 80 % del apoyo.
+- **El alzamiento.** Al subir al trono un nuevo soberano, el pretendiente se levanta con probabilidad `(0,10 + apoyo/110 [+0,12 en una minoría] [+0,05 si reina una mujer] [+0,08 con protector])·(1 − 0,3·derrotas)·época`, donde la **época** vale 1 hasta 1870, 0,55 en 1914, 0,15 en 1950 y 0 desde 1975
+  (las guerras dinásticas pasan de moda). Si no se levanta, su apoyo se reduce al 70 %. El suceso *{Fulano} reclama la corona* ofrece **marchar** (guerra civil con movilización), un **convenio** (cuesta 0,5 y sale bien una de cada dos; si no, hay guerra con −1) o pedir el **auxilio del protector**.
+  Si hay otra guerra en curso, el alzamiento espera a que termine.
+- **La guerra civil** es un tipo de guerra más (`G.TIPOS.civil`: tres o cuatro años, `mag 1,05`, bajas ×3). La fuerza del rival es `38 + 0,24·apoyo` (`+6` con protector) ± 3. Al terminar: **victoria** (el pretendiente muere en el frente un 30 % de las veces y su causa pasa a un hijo con el 35 % del apoyo; si no, huye con el 35 %; cada derrota del pretendiente le quita un 30 % de probabilidad de volver a alzarse, y la Corona sale con la Espada y el Altar más contentos y menos presión, pero paga la guerra en el Tesoro y con un punto de Plaza),
+  **tablas** (convenio: el pretendiente se exilia con el 50 % del apoyo y sus oficiales entran en el ejército) o **derrota** (los suyos «ganan la guerra»; se paga con Espada, Plaza, prestigio y deuda y, si no se negoció la paz, puede costar la Corona como cualquier guerra perdida).
+- **La boda de reconciliación.** Con un pretendiente vivo, el mercado de matrimonios ofrece primero a los de su rama (el propio pretendiente o sus hijos; nunca un hermano, un padre o un hijo del novio, y con diferencia de edad ≤ 22 años). Casar a un miembro de la Casa con ellos cierra la disputa: el pretendiente se reconcilia,
+  cuatro de los cinco socios dan un respiro (`A +3, S +3, L +1, P +3`) y, en plena guerra civil, el frente se mueve `+25` a favor de la Corona. Es la salida «sin sangre» de la cuestión y da el logro *El abrazo de las dos ramas*.
+- **Una hija y ningún varón** (`suc_hijas`; probabilidad baja, de 1815 a 1960): el soberano sólo tiene hijas y la ley sálica llamaría a un pariente. Se puede **promulgar una pragmática** (cognaticia o, desde 1900, absoluta; con sus consecuencias), **respetar la ley** o **esperar** a un varón.
+
+**La sangre.** `p.F` es el coeficiente de consanguinidad de cada persona (`min(0,5; 0,25·parentesco de los padres)`; primos hermanos ≈ 0,06). Resta `60·F` a la salud al nacer, multiplica `(1 + 3F)` la mortalidad del primer año y agrava la dolencia hereditaria de la Casa (hemofilia, melancolía o degeneración).
+La v5 lo hace **visible y jugable**:
+- **La endogamia** (media de `F` de los miembros vivos de la Casa) tiene una tarjeta propia *La sangre de la Casa*: nivel («sangre bien mezclada», «parentescos moderados», «muy repetida», «agotada»), enfermos y portadores, la persona con más sangre repetida y cuántos tienen **la mandíbula de la Casa**.
+  Ese rasgo hereditario (−8 carisma, −4 salud; la prensa se ríe) sólo aparece cuando `F ≥ 0,0625` con probabilidad `min(0,8; 5F)` (0,31 con primos hermanos, 0,63 con `F = 0,125`). Las personas con `F ≥ 3 %` llevan una etiqueta *Consanguinidad X %*.
+- **Casar con parientes.** Cada candidato del mercado muestra su *informe médico* (sano, portadora, melancolía en la familia…) cuando la Casa lo sabe: tras una **junta médica** (una audiencia y 0,4 de caja, una sola vez y sólo hasta 1949) o desde 1950; antes sólo hay rumores. Si el parentesco es ≥ 0,06 hay que pedir **dispensa a Roma** (0,12 de caja y `A +1`; no hace falta en un reino protestante ni, con régimen ≥ 3, desde 1960)
+  y aparece el chip *Hijos: salud −X · mortalidad infantil +Y %*. El suceso *Una boda entre primos* ofrece dar la dispensa, prohibirlo (durante quince años el mercado evita a los parientes cercanos en tres de cada cuatro candidatos) o pedir antes un informe (un 55 % favorable).
+- **El heredero que sangra** (hemofilia, menor de 20 años): rodearlo de médicos (la mortalidad de la hemofilia baja al 45 %), criarlo como a los demás (azar: un 10 % de morir) o encargar novenas. **La sangre cansada** salta cuando la endogamia pasa de 4,5 % (3 % con degeneración) y ofrece sangre nueva, una junta médica o seguir como hasta ahora.
+- **Cuando al rey lo vence la razón.** La melancolía grave abre ahora una **regencia por incapacidad** (uno o dos años con audiencias de menos; de dos a cuatro si, con régimen ≥ 1, se pide a las Cortes que declaren la incapacidad) y gobierna en nombre del rey el consorte, el heredero o el pariente mayor (nunca el pretendiente). Al terminar, el rey **recobra la razón** (la dolencia vuelve a ser sólo un riesgo en la sangre) y el logro *El rey que recobró la razón* lo recuerda.
+- Seis logros (familia *Sucesión*): *La pragmática* (reformar la ley sin guerra civil), *Pretendiente vencido*, *Un convenio a tiempo*, *El abrazo de las dos ramas*, *El rey que recobró la razón* y *Sangre nueva* (llegar a 1950 reinando, con cuatro reyes a la espalda y la endogamia por debajo del 1,2 %).
+
 ## 2. Estructura técnica (mismo planteamiento que Curul)
 
 ```
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · nobleza · heraldica · logros · eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · nobleza · heraldica · sucesion · logros · eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa · plan · guerra · consejo · nobleza · heraldica · cronica · gaceta · guardado · logros · acciones · tiempo
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa · plan · guerra · consejo · nobleza · heraldica · sucesion · sangre · cronica · gaceta · guardado · logros · acciones · tiempo
 ├── js/ui/       ui · heraldica · graficos (incluye el hemiciclo)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · nobleza · armas · memoria
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · nobleza · armas · sucesion · memoria
 ├── js/app.js
 ├── tools/       headless · prueba · simular (bots) · diag · textos
 └── docs/DISENO.md

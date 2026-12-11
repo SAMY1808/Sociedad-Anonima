@@ -26,12 +26,12 @@ acc({ id:'gabinete', cat:'gob', ic:'sobre', rg:[0,2], aud:1, cd:3,
 
 acc({ id:'ley_sucesion', cat:'gob', ic:'ley', rg:[0,3], aud:1, cd:20, a:[1815,2026],
   nom:'Cambiar la ley de sucesión',
-  d:'La Casa decide quién puede heredar: sólo varones, varones primero o el mayor sin más.',
+  d:E=>{ const h=S.Familia.heredero(E); return 'La Casa decide quién puede heredar: sólo varones, varones primero o el mayor sin más.'+(h?' Hoy hereda '+h.n+'.':'')+' Una reforma puede apartar a quien ya contaba con el trono, y los apartados no suelen resignarse.'; },
   opciones:E=>[
     {k:'salica', t:'Ley sálica: sólo reinan los varones.', e:{A:+2,P:-2,L:-1}, dis:E.suc==='salica'?'Ya es la ley vigente.':null},
     {k:'cognaticia', t:'Cognaticia: los varones primero; las mujeres, si no hay varones.', e:{L:+1}, dis:E.suc==='cognaticia'?'Ya es la ley vigente.':null},
     {k:'absoluta', t:'Primogenitura absoluta: reina el mayor, sea hombre o mujer.', e:{L:+3,P:+3,A:-3}, dis:E.suc==='absoluta'?'Ya es la ley vigente.':(E.anio<1900?'Todavía impensable para la época.':null)}
-  ].map(o=>({...o, fx:(E,arg)=>{ E.suc=o.k; S.Familia.actualizaHeredero(E); }, cr:'Se cambia la ley de sucesión a «'+o.k+'».', x:'La ley de sucesión se modifica y los genealogistas se ponen a trabajar.'})) });
+  ].map(o=>({...o, chipsX:E2=>S.Sucesion.chipsLey(E2,o.k), fx:(E,arg)=>S.Sucesion.reformar(E,o.k), cr:'Se cambia la ley de sucesión a «'+o.k+'».', x:'La ley de sucesión se modifica y los genealogistas se ponen a trabajar.'})) });
 
 acc({ id:'amnistia', cat:'gob', ic:'carta', aud:1, cd:6, a:[1815,2026],
   nom:'Decretar una amnistía', d:'Perdonar a quienes se sublevaron o protestaron. Gana corazones y pierde cuarteles.',

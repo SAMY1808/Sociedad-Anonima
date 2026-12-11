@@ -69,7 +69,11 @@ ev({ id:'melancolia', tit:'El mal de {M.n}', tipo:'fam', ic:'tormenta', forzado:
     return [
       {t:'Nombrar una regencia temporal y retirar al soberano a un balneario.', v:'L', e:{L:-2,P:-1,mon:{sa:+4,ca:-2}},
        mod:{id:'regtemp',n:'Regencia temporal',a:2,t:{L:-1,P:-1},ic:'ley'},
-       x:'El soberano se retira a un balneario de montaña. Se anuncia una «indisposición». Durante seis meses reinan los ministros.'},
+       x:'El soberano se retira a un balneario de montaña. Se anuncia una «indisposición». Durante unos meses reinan los ministros.',
+       fx:E=>S.Sangre.regencia(E,U.ri(E,1,2))},
+      {t:'Pedir a las Cortes que declaren la incapacidad y nombren una regencia.', v:'L', e:{L:+3,P:+1,es:+4}, cond:E=>E.reg>=1,
+       x:'Las Cortes votan en sesión secreta. La ley se aplica con solemnidad y, de paso, se descubre que el reino la necesitaba.',
+       fx:E=>S.Sangre.regencia(E,U.ri(E,2,4))},
       {t:'Ocultarlo: que nadie sepa nada.', v:'S', e:{},
        az:[{p:.35+.3*med,e:{es:+22,P:-6,L:-4},x:'Un periodista lo descubre y lo publica. Los lectores ya no se preguntan por qué calla palacio, sino qué más calla.'},
            {p:.65-.3*med,e:{es:+2},x:'El secreto se mantiene… por ahora. En los cuarteles de invierno, los rumores corren igual.'}]},

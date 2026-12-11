@@ -109,6 +109,7 @@ A.mercado = function(E,p,n,auto){
     }
     const par = Fm.parentesco(p,q);
     const F_ = Math.min(.5,.25*par);
+    if(E.f && E.f.sangreNueva!=null && E.anio-E.f.sangreNueva<=15 && F_>=.06 && U.chance(E,.75)) continue;   // «sangre nueva»: se rehúyen los parientes
     const dote = local ? (U.chance(E,.4)? U.ri(E,0,12)/10 : 0) : (.4 + casa.pod*(.5+U.r(E)*.6)) * (casa.est==='rei'?1:.4);
     const ali = local ? Math.round(6 + (aut>.5?8:0)) : Math.round(U.clamp(18 + casa.pod*13 + casa.relacion*.22 + (casa.est==='dep'?-20:0),0,100));
     const clase = local ? (U.chance(E,aut>.5?.6:.15) ? (sx==='F'?'una plebeya':'un plebeyo') : (sx==='F'?'hija de un duque del reino':'hijo de un duque del reino')) : null;
@@ -125,16 +126,21 @@ A.boda = function(E,p,cand,via){
       if(antes){ deltas.A=-4; deltas.P=-3; deltas.L=-1; }
       else { deltas.P=+4; deltas.S=-1; }
     } else { deltas.P=+1; }
-  } else {
+  } else if(cand.casa){
     if(cand.casa.pod>=4) deltas.S=(deltas.S||0)+1;
     if(cand.ali>=55) deltas.B=(deltas.B||0)+1;
   }
   if(cand.conv && E.reg<3){ deltas.A=(deltas.A||0)-3; deltas.P=(deltas.P||0)-1; }
+  /* casarse entre parientes cercanos pide dispensa: Roma la concede a cambio de una limosna generosa */
+  const disp = S.Sangre ? S.Sangre.dispensa(E,cand) : null;
+  if(disp){ E.casa.caja -= disp.coste*D.EP.tam(E.anio); deltas.A=(deltas.A||0)+1; }
+  /* la boda que une las dos ramas de la Casa cierra la cuestión sucesoria */
+  if(cand.reconcilia && S.Sucesion) S.Sucesion.reconcilia(E,p,q);
   /* los hijos de la Casa se casan con quien traen a palacio: ¿bodas televisadas? */
   const lujo = U.interp(D.EP.MED,E.anio);
-  if(lujo>.5 && !cand.local){ deltas.P=(deltas.P||0)+2; }
+  if(lujo>.5 && !cand.local && cand.casa){ deltas.P=(deltas.P||0)+2; }
   if(lujo>.5 && cand.local){ deltas.P=(deltas.P||0)+1; }
   S.Socios.golpe(E,deltas);
-  return {q, deltas};
+  return {q, deltas, dispensa:disp};
 };
 })();

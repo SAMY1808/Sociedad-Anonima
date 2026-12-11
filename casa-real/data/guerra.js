@@ -5,7 +5,7 @@ const C=window.CASA, U=C.U, D=C.D, S=C.S, G=S.Guerra;
 const ev=D.ev, acc=D.acc;
 const casa=(E,id)=>(E.casas||[]).find(h=>h.id===id);
 const mil=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const MULT_BAJAS={frontera:1,colonial:2,nacional:4,coalicion:3,mundial:15};
+const MULT_BAJAS={frontera:1,colonial:2,nacional:4,coalicion:3,mundial:15,civil:3};
 
 /* ── el frente, en palabras ── */
 const FRENTE = {

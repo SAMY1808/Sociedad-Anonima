@@ -1,0 +1,163 @@
+/* CASA REAL, S. A. — la cuestión sucesoria y la sangre: audiencias y sucesos */
+(function(){
+'use strict';
+const C=window.CASA, U=C.U, D=C.D, S=C.S;
+const ev=D.ev, acc=D.acc;
+const F=()=>S.Familia, SU=()=>S.Sucesion, SG=()=>S.Sangre;
+
+/* ═════════ AUDIENCIAS ═════════ */
+
+/* tratar con el pretendiente: lo que cuesta, a cambio de enfriar su causa */
+acc({ id:'cuestion_negociar', cat:'casa', ic:'pluma', aud:1, cd:3, a:[1815,1990],
+  vis:E=>!!E.cues && SU().activo(E),
+  nom:E=>{ const p=SU().persona(E); return 'Tratar con '+(p?p.n:'el pretendiente'); },
+  d:E=>{ const pr=E.cues.pret, p=SU().persona(E); return (p?F().ctx(E,p).El:'El pretendiente')+' reclama la sucesión y sus '+pr.bando+' le dan un apoyo de '+Math.round(pr.apoyo)+' sobre 100. Un buen trato puede enfriar la causa; un mal gesto, encenderla.'; },
+  opciones:E=>{
+    const pr=E.cues.pret;
+    return [
+      {k:'renta', t:'Ofrecerle una renta y un ducado a cambio de su silencio.', costo:{cx:.5}, e:{},
+       x:'Los abogados redactan una escritura con más adjetivos que cifras.', fx:E=>SU().trato(E,'renta')},
+      {k:'cortes', t:'Pedir a las Cortes que ratifiquen la reforma.', e:{L:+2}, dis:E.reg<1?'Todavía no hay cámara que ratifique nada.':null,
+       az:[{p:.3,e:{L:-2,P:-1},x:'Las Cortes se dividen y el debate alimenta a los partidarios del pretendiente.',fx:E=>{ E.cues.cf=1; }}],
+       x:'La reforma se lleva a las Cortes.', fx:E=>{ const f=E.cues.cf; E.cues.cf=0; return SU().trato(E,'cortes',!f); }},
+      {k:'vigilar', t:'Ponerlo bajo vigilancia: policía, cartas abiertas y criados a sueldo.', e:{S:+1,P:-1},
+       x:'La policía abre una carpeta nueva y la rotula «Asuntos de familia».', fx:E=>SU().trato(E,'vigilar')},
+      {k:'destierro', t:'Desterrarlo con honores a una corte amiga.', e:{L:-1,S:+1}, dis:pr.est==='exiliado'?'Ya vive en el extranjero.':null,
+       x:'Parte con una escolta de honor, que por supuesto no es una escolta.', fx:E=>SU().trato(E,'destierro')}
+    ];
+  } });
+
+/* una junta de médicos y genealogistas: los informes antes de cada boda */
+acc({ id:'junta_medica', cat:'casa', ic:'hospital', aud:1, cd:30, a:[1815,1949],
+  vis:E=>(E.casa.dolK==='hemofilia' || E.casa.dolK==='melancolia') && !E.f.vigiladoDol,
+  nom:'Crear una junta médica de la Casa',
+  d:'Médicos y genealogistas estudian el árbol de la familia y emiten un informe sobre cada candidato antes de cada boda. Cuesta dinero, pero casarse deja de ser una lotería.',
+  costo:{cx:.4}, e:{L:+1}, fx:E=>{ SG().junta(E); },
+  x:'Se crea la junta. Desde hoy, cada candidato llegará con un informe reservado y una lista de apellidos «sospechosos».', cr:'Se crea una junta médica y genealógica de la Casa.' });
+
+/* ═════════ LA CUESTIÓN SUCESORIA ═════════ */
+
+ev({ id:'suc_hijas', tit:'Una hija y ningún varón', tipo:'fam', ic:'cuna', a:[1815,1960], rg:[0,2], w:1, cd:25,
+  suj:E=>{ const c=SU().casoHijas(E); return c?c.hija.id:null; },
+  cond:E=>!!SU().casoHijas(E),
+  txt:(E,ctx)=>{
+    const c=SU().casoHijas(E);
+    if(!c) return '{M.El} no tiene hijos varones y la ley sálica deja el trono en el aire. {vA} recuerda «la ley de nuestros padres». {vL} recuerda que las leyes se hicieron para los reyes y no al revés.';
+    const h=c.heredero;
+    const quien = h ? 'pasaría '+F().ctx(E,h).al+(h.pa!=null && h.pa===c.mon.pa?', hermano del soberano,':',')+' cuando {M.n} muera' : 'se extinguiría con {M.n}: no queda ningún varón con derecho';
+    return '{M.El} tiene una hija, {S.n}, y ningún hijo varón. Con la ley sálica, el trono '+quien+'. {vA} recuerda «la ley de nuestros padres». {vL} recuerda que las leyes se hicieron para los reyes y no al revés. {vS} recuerda, sin venir a cuento, a qué regimientos escucha '+(h?'el heredero':'la Corte')+'.';
+  },
+  ops:(E,ctx)=>{
+    const c=SU().casoHijas(E), h=c&&c.heredero;
+    return [
+      {t:'Promulgar una pragmática: reinará {S.n}.', v:'L', e:{L:+1,P:+1,A:-1,S:-1},
+       x:'El texto se redacta en secreto y se publica una mañana de domingo, cuando los embajadores se supone que están en misa.',
+       fx:E=>{ const c2=SU().casoHijas(E); return SU().reformar(E,c2?c2.ley:'cognaticia'); }},
+      {t:h?'Respetar la ley sálica: reinará '+h.n+'.':'Dejar la ley como está y confiar en el futuro.', v:'A', e:{A:+2,S:+1,L:-1,P:-1},
+       x:'La ley se queda como está. {S.n} será princesa toda su vida, que no es poco, aunque no sea lo que se esperaba.'},
+      {t:'Esperar: aún puede nacer un hijo varón.', v:'B', e:{}, x:'El tiempo lo arregla casi todo… cuando no lo estropea.'}
+    ];
+  }});
+
+ev({ id:'pret_agravio', tit:'{S.n} no se resigna', tipo:'fam', ic:'sobre', forzado:true, pri:6,
+  txt:(E,ctx)=>{
+    const ex=ctx.extra||{}, nino=(+ex.edadp||30)<14;
+    const voz = E.anio<1914 ? '{vS} cuenta, sin que se lo pidan, cuántos oficiales le deben favores.' : E.anio<1990 ? '{vP} cuenta, sin que se lo pidan, cuántos periódicos le abren sus páginas.' : '{vP} cuenta, sin que se lo pidan, cuántos seguidores tiene en las redes.';
+    return (nino ? '{S.El} es todavía un niño, pero su familia, sus tutores y media corte no lo son.' : '{S.El} ha recibido la reforma con una calma que no tranquiliza a nadie.')
+      +' Según la ley de siempre, el trono habría sido suyo; con la reforma, pasa a {benef}. Ya hay quien habla en los salones de «los {bando}» y alguien ha empezado a reunir firmas y favores. {vL} recuerda que las leyes se escriben en un día y se discuten durante un siglo. '+voz;
+  },
+  ops:[
+    {t:'Compensarlo con un ducado, una renta y un puesto en palacio.', v:'B', e:{cx:-.6},
+     x:'Se redacta una escritura generosa y una carta todavía más generosa en adjetivos.', fx:E=>SU().trato(E,'renta')},
+    {t:'Pedir a las Cortes que ratifiquen la reforma.', v:'L', e:{L:+2}, cond:E=>E.reg>=1,
+     az:[{p:.3,e:{L:-2,P:-1},x:'Las Cortes se dividen y el debate alimenta a los partidarios del agraviado.',fx:E=>{ E.cues.cf=1; }}],
+     x:'La reforma sube al pleno de las Cortes.', fx:E=>{ const f=E.cues.cf; E.cues.cf=0; return SU().trato(E,'cortes',!f); }},
+    {t:'Vigilarlo de cerca: policía, cartas abiertas y criados a sueldo.', v:'S', e:{S:+1,P:-1},
+     x:'La policía abre una carpeta nueva y la rotula «Asuntos de familia».', fx:E=>SU().trato(E,'vigilar')},
+    {t:'Hacer como si nada.', v:'P', e:{},
+     x:'El silencio es una forma de política. No siempre una buena.', fx:E=>SU().trato(E,'nada')}
+  ]});
+
+ev({ id:'pret_alza', tit:'{S.n} reclama la corona', tipo:'fam', ic:'bandera', forzado:true, pri:9,
+  txt:(E,ctx)=>{
+    const medios = E.anio<1914 ? 'Ya se levantan partidas en las montañas y se piden dineros en las embajadas.' : 'Ya hay oficiales dispuestos a seguirlo y embajadas dispuestas a mirar hacia otro lado.';
+    return 'Con el cambio de reinado, {S.el} ha roto el silencio: se proclama legítimo soberano ante sus partidarios, los {bando}, y llama a desconocer a {M.n}. '+medios+' {vL} recuerda que la reforma fue legal y que a los fusiles eso les importa poco. {vS} pide permiso para marchar. {vB} pregunta, con prudencia, cuánto cuesta una guerra entre parientes.';
+  },
+  ops:(E,ctx)=>{
+    const ops=[
+      {t:'Que marche el ejército: aplastar la rebelión antes de que crezca.', v:'S', e:{S:+2,P:-2,pr:+2},
+       x:'Los regimientos salen de los cuarteles con la orden de no dejar un solo campamento en pie. Empieza una guerra entre parientes.',
+       fx:E=>{ SU().guerra(E,{mov:1}); return ''; }},
+      {t:'Ofrecer un convenio: grados, rentas y una amnistía.', v:'B', e:{cx:-.5},
+       az:[{p:.5,e:{A:-1},x:'{S.El} acepta el convenio y un destierro dorado. La guerra no llega a empezar.',fx:E=>{ E.cues.cf=1; SU().pacifica(E); }},
+           {p:.5,e:{pt:-1,S:-1},x:'{S.El} rechaza la oferta como una prueba de debilidad. Habrá guerra.'}],
+       x:'Un enviado discreto cruza la frontera con las propuestas en la bota.',
+       fx:E=>{ if(E.cues.cf){ E.cues.cf=0; return ''; } SU().guerra(E,{bono:-1}); return ''; }}
+    ];
+    ops.push({t:'Pedir el auxilio de {patron} y marchar con su apoyo.', v:'A', e:{pt:-3,ac:+5}, cond:E=>!!E.rei.patron,
+      x:'{patron} envía oficiales, fusiles y una factura con intereses.',
+      fx:E=>{ SU().guerra(E,{ayuda:true}); if(E.rei.patron && E.pot[E.rei.patron]) E.pot[E.rei.patron].rel=U.clamp(E.pot[E.rei.patron].rel+4,0,100); return ''; }});
+    return ops;
+  }});
+
+/* ═════════ LA SANGRE ═════════ */
+
+ev({ id:'sangre_primos', tit:'Una boda entre primos', tipo:'fam', ic:'anillo', a:[1815,1985], w:.8, cd:14,
+  suj:E=>{ const x=SG().parejaPrimos(E); return x?x.p.id:null; },
+  cond:(E,ctx)=>!!SG().parejaPrimos(E,ctx.suj),
+  txt:(E,ctx)=>{
+    const x=SG().parejaPrimos(E,ctx.suj);
+    if(!x) return 'Dos primos de la Casa, criados juntos, han pedido permiso para casarse. {vA} recuerda que la Iglesia tiene dispensas «para casi todo». {vB} calcula lo que se ahorra en dotes. El médico de cámara, a quien nadie ha consultado, tose con significado.';
+    return '{S.El} y '+F().ctx(E,x.q).el+' se han criado juntos, comparten abuelos y, según el servicio, algo más. Han pedido permiso para casarse. {vA} recuerda que la Iglesia tiene dispensas «para casi todo». {vB} calcula lo que se ahorra en dotes. El médico de cámara, a quien nadie ha consultado, tose con significado: «Los hijos de primos, majestad, no siempre salen al padre».';
+  },
+  ops:[
+    {t:'Dar la dispensa y celebrar la boda.', v:'A', e:{A:+1,P:+1},
+     x:'La dispensa llega de Roma con un sobre aparte. La boda se celebra en la capilla de palacio, con los retratos de los abuelos mirando desde las paredes.',
+     fx:(E,c)=>{ const x=SG().parejaPrimos(E,c.suj); if(x) SG().casarPrimos(E,x.p,x.q); }},
+    {t:'Prohibirlo: la Casa necesita sangre nueva.', v:'L', e:{L:+1,suj:{ca:-3}},
+     x:'Los primos aprenden a mirarse sólo en las fiestas. En palacio se empieza a hablar de «sangre nueva».',
+     fx:E=>{ E.f.sangreNueva=E.anio; }},
+    {t:'Pedir antes un informe a los médicos y a los genealogistas.', v:'P', e:{cx:-.15},
+     az:[{p:.55,e:{},x:'El informe es favorable —«con las debidas cautelas»— y la boda se celebra.',fx:E=>{ E.cues.cf=1; }}],
+     x:'Los médicos tardan tres semanas y un árbol genealógico del tamaño de un mantel.',
+     fx:(E,c)=>{
+       SG().junta(E);
+       const f=E.cues.cf; E.cues.cf=0;
+       if(f){ const x=SG().parejaPrimos(E,c.suj); if(x) SG().casarPrimos(E,x.p,x.q); return ''; }
+       E.f.sangreNueva=E.anio;
+       return 'El informe desaconseja la boda y recomienda buscar sangre nueva.';
+     }}
+  ]});
+
+ev({ id:'sangre_heredero', tit:'El heredero sangra', tipo:'fam', ic:'cruz', a:[1815,1960], w:1.1, cd:15,
+  suj:E=>{ const h=F().her(E); return (h && F().vivo(h) && h.dol===2 && E.casa.dolK==='hemofilia' && F().edad(E,h)<20 && !h.cuidado) ? h.id : null; },
+  txt:'{S.El} se ha hecho un rasguño jugando y no deja de sangrar. Los médicos le cambian los vendajes, le prohíben el caballo y miran al soberano con la expresión de quien conoce la historia de la familia. {vA} propone novenas. {vL} propone, en voz baja, pensar en la línea de sucesión.',
+  ops:[
+    {t:'Rodearlo de médicos, algodones y vigilantes.', v:'L', e:{cx:-.3,P:-1},
+     x:'{S.El} crece entre algodones. Su carácter, también.',
+     fx:(E,c)=>{ const p=F().P(E,c.suj); if(p){ p.cuidado=true; p.ca=U.clamp(p.ca-4,3,100); } }},
+    {t:'Criarlo como a cualquier otro: la sangre se templa con el aire libre.', v:'S', e:{S:+1},
+     az:[{p:.1,e:{es:+6,P:-3},x:'Una caída del caballo y una hemorragia que ningún médico logra detener. La Casa viste de luto.',
+          fx:(E,c)=>{ const p=F().P(E,c.suj); if(p && F().vivo(p)){ F().morir(E,p,'de una hemorragia'); F().actualizaHeredero(E); } }}],
+     x:'Aprende a montar con tres médicos detrás.'},
+    {t:'Encargar novenas y exvotos: «Dios proveerá».', v:'A', e:{A:+2,cx:-.1},
+     x:'Las campanas suenan, los exvotos se acumulan y el príncipe, por ahora, sigue vivo.'}
+  ]});
+
+ev({ id:'sangre_cansada', tit:'La sangre cansada', tipo:'fam', ic:'cruz', a:[1815,2026], w:.9, cd:25,
+  cond:E=>{ const i=SG().indice(E); return i>=.045 || (E.casa.dolK==='degeneracion' && i>=.03); },
+  txt:E=>{
+    const r=SG().resumen(E);
+    return 'El médico de cámara pide hablar en privado. Dice que en la Casa «se repiten demasiado los mismos apellidos»: los niños nacen más débiles, se mueren más pronto y '
+      +(r.mandibulas?'ya se ve en los retratos, en esa mandíbula que se agranda de generación en generación. ':'los rostros de los retratos se parecen demasiado entre sí. ')
+      +'{vL} pide un informe por escrito. {vA} dice que la Iglesia tiene dispensas. {vP} pregunta si se puede decir en voz alta.';
+  },
+  ops:[
+    {t:'Casar a los jóvenes lejos de los linajes de siempre: sangre nueva.', v:'P', e:{cx:-.2},
+     x:'En los próximos años se mirarán cortes lejanas. «Más caras, pero más sanas», resume el médico.', fx:E=>{ E.f.sangreNueva=E.anio; }},
+    {t:'Crear una junta médica y genealógica de la Casa.', v:'L', e:{cx:-.4,L:+1},
+     x:'Una junta de médicos y genealogistas empieza a estudiar el árbol y a informar antes de cada boda.', fx:E=>{ SG().junta(E); E.f.sangreNueva=E.anio; }},
+    {t:'Mantener las tradiciones: la sangre no se discute.', v:'A', e:{A:+2,P:-1},
+     x:'El médico se retira con una reverencia. En los retratos del año siguiente, la mandíbula es un poco más grande.'}
+  ]});
+})();

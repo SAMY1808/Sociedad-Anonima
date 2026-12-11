@@ -18,6 +18,8 @@ const PREP={
   guerra_vecino:(c,ctx)=>{ const h=casaRei(c); if(!h) return false; ctx.casa=h.id; },
   pacto_llamada:(c,ctx)=>{ const h=casaRei(c); if(!h) return false; ctx.casa=h.id; }
 };
+/* sucesos de la sucesión que sólo existen con un pretendiente: los prueba revisarSucesion con contextos montados a mano */
+PREP.pret_agravio=()=>false; PREP.pret_alza=()=>false;
 /* sucesos del Consejo: contexto de prueba (la cartera gira con el año) */
 const CNIDS=['cons_escandalo','cons_dimision','cons_estrella','cons_complot','cons_pugna','cons_remodelacion'];
 CNIDS.forEach(id=>{
@@ -165,6 +167,52 @@ function revisarNobleza(E){
     probar(c,id,ctx,dd,'@rg'+rg+sx+'/reg'+E.reg);
   });
 }
+/* la sucesión y la sangre: cada suceso con un contexto montado a mano (aunque la situación no se dé en esa época) */
+const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia'];
+function revisarSucesion(E){
+  const SU=S.Sucesion, SG=S.Sangre, F=S.Familia; if(!SU||!SG||E.fase!=='reinando') return;
+  const adulto=c=>Object.values(c.casa.p).find(p=>F.vivo(p)&&p.id!==c.casa.mon&&F.edad(c,p)>=21&&(p.mix.propia||0)>0);
+  const conPret=(c,p,pat)=>{ SU.asegura(c); const b=SU.bando(p); c.cues.pret={id:p.id,benef:F.mon(c).id,ley:'salica',nueva:'cognaticia',desde:c.anio-2,apoyo:35,est:'latente',pat:pat||null,alzas:0,derrotas:0,bando:b.pl,adj:b.adj}; return b; };
+  /* el agravio (adulto y niño) y el alzamiento (con y sin patrón) */
+  ['9','40'].forEach(ed=>{
+    const c=clonar(E), p=adulto(c); if(!p) return;
+    const b=conPret(c,p);
+    probar(c,'pret_agravio',{suj:p.id,extra:{bando:b.pl,benef:F.nombreCompleto(c,F.mon(c)),edadp:ed}},D.EVID.pret_agravio,'@ed'+ed+'/'+c.anio);
+  });
+  [false,true].forEach(pat=>{
+    const c=clonar(E), p=adulto(c); if(!p) return;
+    const rv=(c.casas||[]).find(h=>h.est==='rei');
+    const b=conPret(c,p,pat&&rv?rv.id:null);
+    if(pat){ const ks=Object.keys(c.pot||{}); if(ks.length) c.rei.patron=c.rei.patron||ks[0]; }
+    probar(c,'pret_alza',{suj:p.id,extra:{bando:b.pl,adj:b.adj}},D.EVID.pret_alza,'@'+(pat?'patron':'solo')+'/'+c.anio);
+  });
+  /* la audiencia «Tratar con…» y la junta médica, con un pretendiente y con una dolencia de la sangre */
+  { const c=clonar(E), p=adulto(c); if(p){ conPret(c,p); c.casa.dolK=c.casa.dolK||'hemofilia'; c.f.vigiladoDol=null; revisarAcciones(c); } }
+  /* una hija y ningún varón: con hermano del rey que heredaría, y sin nadie */
+  [true,false].forEach(conHermano=>{
+    const c=clonar(E), m=F.mon(c), co=F.P(c,m.co); if(!m||!co) return;
+    c.suc='salica'; if(c.cues) c.cues.pret=null;
+    (m.hi||[]).forEach(i=>{ const h=F.P(c,i); if(h&&h.sx==='M'&&F.vivo(h)){ h.est='muerto'; h.mue=c.anio-1; } });
+    let hija=(m.hi||[]).map(i=>F.P(c,i)).find(h=>h&&h.sx==='F'&&F.vivo(h));
+    if(!hija){ hija=F.nuevo(c,{n:'Isabel',sx:'F',nac:c.anio-6,casa:'propia',mix:{propia:.5,local:.5},pa:m.id,ma:co.id}); m.hi.push(hija.id); co.hi.push(hija.id); }
+    if(!conHermano) Object.values(c.casa.p).forEach(q=>{ if(q.sx==='M'&&q.id!==m.id&&F.vivo(q)&&(q.mix.propia||0)>0){ q.est='muerto'; q.mue=c.anio-1; } });
+    F.actualizaHeredero(c);
+    probar(c,'suc_hijas',{suj:hija.id},D.EVID.suc_hijas,'@'+(conHermano?'hermano':'sin_heredero')+'/'+c.anio);
+  });
+  /* sangre: la boda entre primos, el heredero que sangra, la sangre cansada, la melancolía con regencia */
+  { const c=clonar(E), m=F.mon(c); if(m){
+      const a=F.nuevo(c,{n:'Alberto',sx:'M',nac:c.anio-25,casa:'propia',mix:{propia:.5,local:.5},pa:m.id});
+      F.nuevo(c,{n:'Beatriz',sx:'F',nac:c.anio-24,casa:'propia',mix:{propia:.5,otra:.5}});
+      probar(c,'sangre_primos',{suj:a.id},D.EVID.sangre_primos,'@'+c.anio); } }
+  { const c=clonar(E), m=F.mon(c), co=F.P(c,m.co); if(m&&co){
+      const h=F.nuevo(c,{n:'Rodolfo',sx:'M',nac:c.anio-8,casa:'propia',mix:{propia:.5,local:.5},pa:m.id,ma:co.id}); h.dol=2; h.F=.1; c.casa.dolK='hemofilia'; c.casa.her=h.id;
+      probar(c,'sangre_heredero',{suj:h.id},D.EVID.sangre_heredero,'@'+c.anio); } }
+  { const c=clonar(E); Object.values(c.casa.p).forEach(q=>{ if(F.vivo(q)) q.F=.1; });
+    probar(c,'sangre_cansada',{},D.EVID.sangre_cansada,'@'+c.anio); }
+  [0,1].forEach(reg=>{ const c=clonar(E), m=F.mon(c); if(!m) return;
+    c.casa.dolK='melancolia'; m.dol=2; c.reg=Math.max(c.reg,reg?1:0); if(reg) c.reg=Math.max(c.reg,1);
+    probar(c,'melancolia',{suj:m.id},D.EVID.melancolia,'@reg'+c.reg+'/'+c.anio); });
+}
 function jugar(i,esc,fu){
   const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif:'historica',seed:seed0+i});
   const rnd=U.mulberry(seed0+i);
@@ -177,6 +225,7 @@ function jugar(i,esc,fu){
     if(E.fase==='reinando' && (E.anio%29===0 || E.anio===1870)) revisarNobleza(E);
     if(E.anio%9===0 || E.anio===1815 || E.fase==='exilio'&&E.anio%13===0) revisarAcciones(E);
     if(E.fase==='reinando' && E.anio%11===0) revisarAudiencias(E);
+    if(E.fase==='reinando' && (E.anio%31===0 || E.anio===1860 || E.anio===1815)) revisarSucesion(E);
     const r=S.Tiempo.cerrar(E); if(r&&r.error) throw new Error(r.error);
   }
 }
@@ -186,5 +235,6 @@ console.log('presentados',vistos,'resueltos',resueltos,'problemas',malos.size);
 if(process.env.CUENTA) console.log('audiencias con el presidente probadas:',AUCUENTA);
 if(process.env.CUENTA) console.log('acciones revisadas:',Object.keys(ACUENTA).length,'ids ·',Object.values(ACUENTA).reduce((x,y)=>x+y,0),'listas');
 if(process.env.CUENTA) console.log('sucesos de la nobleza y las armas presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(nob|her)_/.test(k)))));
+if(process.env.CUENTA) console.log('sucesos de la sucesión y la sangre presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(suc_|pret_|sangre_|melancolia)/.test(k)))));
 if(process.env.CUENTA) console.log('sucesos del Consejo presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^cons_/.test(k)))));
 for(const [k,v] of malos) console.log(' -',k,'→',v.replace(/\n/g,' '));

@@ -103,8 +103,8 @@ ev({ id:'honores', tit:'Una lluvia de condecoraciones', tipo:'pol', ic:'medalla'
 ev({ id:'referendum_reforma', tit:'Un referéndum constitucional', tipo:'pol', ic:'urna', a:[1970,2026], rg:[3,4], w:.7, cd:20,
   txt:'El gobierno ha convocado un referéndum para reformar la Constitución. Entre las propuestas, una afecta a la sucesión (¿puede reinar una mujer antes que un hermano menor?), otra al papel de la Corona. {vL} te pide que te mantengas neutral. {vP} te pide que no.',
   ops:[
-    {t:'Mantener una estricta neutralidad institucional.', v:'L', e:{L:+2}, x:'La Casa no dice nada. La reforma pasa con mayoría y sin sobresaltos.', fx:E=>{ if(E.suc!=='absoluta' && U.chance(E,.6)) { E.suc='absoluta'; S.Familia.actualizaHeredero(E); S.Cronica.anota(E,'ley','Se reforma la ley de sucesión: primogenitura absoluta.',3); } }},
-    {t:'Apoyar discretamente la reforma de la sucesión.', v:'P', e:{P:+3,A:-1}, x:'Un gesto discreto y una frase: «La Casa respeta a quienes la forman».', fx:E=>{ E.suc='absoluta'; S.Familia.actualizaHeredero(E); S.Cronica.anota(E,'ley','Se reforma la ley de sucesión: primogenitura absoluta.',3); }},
+    {t:'Mantener una estricta neutralidad institucional.', v:'L', e:{L:+2}, x:'La Casa no dice nada. La reforma pasa con mayoría y sin sobresaltos.', fx:E=>{ if(E.suc!=='absoluta' && U.chance(E,.6)) { return S.Sucesion.reformar(E,'absoluta'); } }},
+    {t:'Apoyar discretamente la reforma de la sucesión.', v:'P', e:{P:+3,A:-1}, x:'Un gesto discreto y una frase: «La Casa respeta a quienes la forman».', fx:E=>{ if(E.suc!=='absoluta') return S.Sucesion.reformar(E,'absoluta'); }},
     {t:'Pedir que la reforma no afecte a la Casa.', v:'A', e:{A:+1,P:-3,es:+2}, x:'La reforma se aprueba… menos para la Casa. La polémica dura un mes.'}
   ]});
 })();

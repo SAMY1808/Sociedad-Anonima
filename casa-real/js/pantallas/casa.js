@@ -35,8 +35,9 @@ function ficha(E,p,rol,completa){
     h('div.sp',
       h('div.row.top',h('div.sp',h('h4',F.nombreCompleto(E,p)),h('div.sb',U.cap(F.titulo(E,p))+((S.Nobleza&&S.Nobleza.tituloPersona(E,p))?' · '+S.Nobleza.tituloPersona(E,p):'')+' · '+(vivo?edad+' años':p.nac+'–'+p.mue))),
         rol==='mon'?h('span.tag.oro','reina'):(rol==='her'?h('span.tag','heredero'):null)),
-      h('div.rasgos',(p.ras||[]).map(r=>{ const d=D.RASGOS[r]||{nom:r}; const mal=D.RASGOS_MALOS.indexOf(r)>=0; return h('span.rasgo.'+(mal?'m':'b'),{title:d.d||''},d.nom); }),
+      h('div.rasgos',(p.ras||[]).map(r=>{ const d=D.RASGOS[r]||{nom:r}; const mal=D.RASGOS_MALOS.indexOf(r)>=0 || !!d.mal; return h('span.rasgo.'+(mal?'m':'b'),{title:d.d||''},d.nom); }),
         dk?h('span.rasgo.m',UI.ic('cruz',12),' '+dk):null,
+        (p.F>=.03 && vivo)?h('span.rasgo.m',{title:'Hij'+(p.sx==='F'?'a':'o')+' de parientes: sangre repetida'},'Consanguinidad '+Math.round(p.F*100)+' %'):null,
         p.ed?h('span.rasgo',UI.ic('libro',12),' '+(D.EDUCACION[p.ed]||{nom:p.ed}).nom+' (en estudios)'):null,
         p.renuncia?h('span.rasgo','Renunció a sus derechos'):null),
       completa&&vivo?h('div.stats',STATS.map(s=>h('div',s[1],UI.meter(p[s[0]],{color:s[0]==='vi'?(p.vi>60?'var(--mal)':'var(--tenue)'):'var(--oro)'})))):null,
@@ -96,6 +97,8 @@ P.casa = function(E){
       (()=>{ const dk=D.DOLENCIAS.find(d=>d.k===E.casa.dolK); return dk?h('div.info',{style:{marginTop:'8px'}},'En la sangre de la Casa corre '+dk.nom+'. '+dk.d):null; })()));
     const mon=F.mon(E), cons=F.cons(E), her=F.her(E);
     if(E.fase==='reinando') el.appendChild(sucesion(E));
+    if(P.cuestion){ const c=P.cuestion(E); if(c) el.appendChild(c); }
+    if(P.sangre){ const c=P.sangre(E); if(c) el.appendChild(c); }
     if(mon) el.appendChild(ficha(E,mon,'mon',true));
     if(cons) el.appendChild(ficha(E,cons,'cons',true));
     if(her && (!mon||her.id!==mon.id)) el.appendChild(ficha(E,her,'her',true));

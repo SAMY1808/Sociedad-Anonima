@@ -25,10 +25,11 @@ G.TIPOS = {
   colonial: { nom:'Guerra de ultramar',     dur:[2,3], mag:.9,  letal:false },
   nacional: { nom:'Guerra con un vecino',   dur:[2,3], mag:1,   letal:true  },
   coalicion:{ nom:'Guerra de coalición',    dur:[1,2], mag:.8,  letal:false },
-  mundial:  { nom:'Guerra mundial',         dur:[4,6], mag:1.4, letal:true  }
+  mundial:  { nom:'Guerra mundial',         dur:[4,6], mag:1.4, letal:true  },
+  civil:    { nom:'Guerra civil dinástica', dur:[3,4], mag:1.05,letal:true  }
 };
 
-const NOMF = { frontera:r=>'Conflicto fronterizo con '+r, nacional:r=>'Guerra contra '+r, coalicion:r=>'Guerra de coalición contra '+r, colonial:()=>'Guerra de ultramar', mundial:()=>'Guerra mundial' };
+const NOMF = { frontera:r=>'Conflicto fronterizo con '+r, nacional:r=>'Guerra contra '+r, coalicion:r=>'Guerra de coalición contra '+r, colonial:()=>'Guerra de ultramar', mundial:()=>'Guerra mundial', civil:r=>'Guerra civil contra '+r };
 G.migrar = function(E){
   if(E.guerra===undefined) E.guerra=null;
   if(!E.guerras) E.guerras=[];
@@ -170,6 +171,12 @@ G.efectos = function(E,w,res,neg){
   const b = op && (res==='victoria'?op.ok:res==='derrota'?op.ko:null);
   const esc=(e,f)=>{ const o={}; for(const k in e){ const v=e[k]; o[k]=(typeof v==='number'&&k!=='col'&&k!=='m') ? Math.round(v*f*(k==='te'||k==='de'||k==='cx'?10:1))/(k==='te'||k==='de'||k==='cx'?10:1) : v; } return o; };
   let e;
+  if(w.tipo==='civil' && !(b && b.e)){
+    e = res==='victoria' ? esc({S:+4*M, A:+2*M, pt:+2*M, pr:-6*M, P:-1, te:-.6*M}, sc)
+      : res==='tablas'   ? esc({S:-1, P:-1, pr:+2, te:-.4*M}, 1)
+      :                    esc({pt:-7*M, S:-7*M, P:-4*M, te:-1.2*M, de:+1.5*M, pr:+6*M}, sc);
+    return e;
+  }
   if(res==='victoria'){
     e = b && b.e ? esc(b.e,sc) : esc({pt:+8*M, S:+5*M, gl:+8*M, P:+3*M, te:+1.2*M}, sc);
     if(w.tipo==='colonial' && !(b && b.e)) e.col=(e.col||0)+8;
@@ -191,21 +198,24 @@ G.textoFin = function(E,w,res,neg){
       colonial:['La rebelión se aplasta con rapidez. El precio, en vidas, nunca se publica.','Las colonias vuelven a la obediencia con tres ahorcados y una amnistía. Los comerciantes pueden respirar.'],
       nacional:['El ejército de {riv} se rinde en la llanura. La paz se firma en un salón de espejos, con el nombre del soberano en el primer artículo.','La campaña termina con una victoria clara. {riv} cede territorio y paga una indemnización.'],
       coalicion:['La coalición gana. Tu contribución se menciona con elogio en el tratado.','Una campaña breve y afortunada: la coalición vence y tu reino se sienta entre los vencedores.'],
-      mundial:['La guerra se gana y el reino asiste a la paz con silla propia y una lista de muertos.']
+      mundial:['La guerra se gana y el reino asiste a la paz con silla propia y una lista de muertos.'],
+      civil:['{riv} pierden su última partida en un valle de montaña. El pretendiente cruza la frontera con lo puesto y el trono respira, aunque nadie festeja una guerra entre parientes.','{riv} dejan las armas tras años de partidas y de plazas sitiadas. En las ciudades se cantan Te Deums; en los pueblos, se entierra.']
     },
     tablas:{
       frontera:['Después de unas semanas de escaramuzas, las dos partes se retiran a las posiciones anteriores. Cada uno dice haber ganado.'],
       colonial:['La rebelión no se vence ni se rinde: se negocia una autonomía a regañadientes.'],
       nacional:['Después de dos años de campaña, ninguno puede rematar. Se firma una paz «blanca»: las fronteras, igual; los muertos, no.'],
       coalicion:['La coalición se disuelve sin vencedores claros. Tu reino vuelve a casa sin más gloria que deudas.'],
-      mundial:['La guerra termina sin que tu reino haya decidido nada. Los vencedores no te olvidan; los vencidos tampoco.']
+      mundial:['La guerra termina sin que tu reino haya decidido nada. Los vencedores no te olvidan; los vencidos tampoco.'],
+      civil:['{riv} y la Corona se desangran sin poder rematar. Un convenio firmado entre generales reconoce los grados de los rebeldes, les abre el ejército y manda al pretendiente al destierro. La guerra termina; el rencor, no.']
     },
     derrota:{
       frontera:['Las guarniciones se repliegan y {riv} se queda con la franja en disputa. «Un error de cálculo», concluye la prensa.'],
       colonial:['Dos años de lucha, miles de muertos y una paz que parece una derrota.'],
       nacional:['El ejército es batido y {riv} ocupa las provincias fronterizas. La paz se firma con la letra pequeña de quien ha perdido.'],
       coalicion:['La coalición se hunde y tu reino paga la cuenta de una guerra que no era del todo suya.'],
-      mundial:['El frente se hunde y la paz llega con humillaciones. Quien mandaba el ejército no será perdonado.']
+      mundial:['El frente se hunde y la paz llega con humillaciones. Quien mandaba el ejército no será perdonado.'],
+      civil:['{riv} entran en la capital. El trono, que parecía eterno, descubre que también se puede perder en casa y entre parientes.']
     }
   };
   const l=(T[res]&&T[res][w.tipo])||T[res].nacional;
@@ -224,7 +234,8 @@ G.cerrar = function(E,res,neg){
   const riv=w.rival.casa && casaPor(E,w.rival.casa);
   if(riv){ if(res==='victoria' && U.chance(E,.3) && riv.pod>1) riv.pod--; if(res==='derrota') { riv.relacion=U.clamp((riv.relacion||0)-6,-100,100); if(U.chance(E,.25) && riv.pod<5) riv.pod++; } }
   if(res==='victoria' && E.casa.mon!=null){ E.rei.gl=(E.rei.gl||0)+4; }
-  if(res==='victoria' && S.Heraldica) S.Heraldica.victoria(E,w);
+  if(res==='victoria' && w.tipo!=='civil' && S.Heraldica) S.Heraldica.victoria(E,w);
+  if(w.tipo==='civil' && S.Sucesion) S.Sucesion.finGuerra(E,w,res,neg);
   S.Cronica.anota(E,'guerra',(res==='victoria'?'Victoria en la ':res==='derrota'?'Derrota en la ':'Paz en la ')+w.nom+' ('+w.ini+'–'+E.anio+').',res==='tablas'?3:4);
   S.Gaceta.add(E,res==='victoria'?'Victoria':res==='derrota'?'Derrota':'Termina la guerra','«'+w.nom+'»: '+(res==='victoria'?'la paz se firma en tus términos.':res==='derrota'?'la paz se firma en los del enemigo.':'la paz se firma sin vencedores.'),'politica',4);
   E.guerra=null;

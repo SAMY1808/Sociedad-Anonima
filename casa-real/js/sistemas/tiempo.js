@@ -157,9 +157,16 @@ T.cerrar = function(E){
   const ext=digerirFamilia(E,fam,inf,monAntes,herAntes,rotuloMon);
   if(ext==='extinta'){ T.final(E,'extinta'); return {ok:true, informe:inf, fin:E.fin}; }
   if(E.casa.reg && E.anio>=E.casa.reg.hasta){
+    const inc=!!E.casa.reg.inc;
     E.casa.reg=null;
-    GA.add(E,'Fin de la regencia','El soberano cumple la mayoría de edad y toma las riendas del reino.','casa',3);
-    CO.anota(E,'regencia','Termina la regencia.',2);
+    if(inc){
+      GA.add(E,'El soberano recobra la razón','Los médicos lo declaran restablecido y vuelve a firmar los despachos. En palacio se habla de «un feliz restablecimiento»; en los cafés, de lo que durará.','casa',3);
+      CO.anota(E,'regencia','Termina la regencia: el soberano recobra la razón.',2);
+      if(S.Sangre) S.Sangre.recobro(E);
+    } else {
+      GA.add(E,'Fin de la regencia','El soberano cumple la mayoría de edad y toma las riendas del reino.','casa',3);
+      CO.anota(E,'regencia','Termina la regencia.',2);
+    }
   }
   if(E.fase==='reinando' && E.casa.reg) E.f.regencia=true;
   /* las demás casas del Almanaque */
@@ -180,6 +187,7 @@ T.cerrar = function(E){
   if(S.Consejo) T.seguro('Consejo',()=>S.Consejo.anio(E));
   if(S.Nobleza) T.seguro('Nobleza',()=>S.Nobleza.anio(E));
   if(S.Heraldica) T.seguro('Heráldica',()=>S.Heraldica.anio(E));
+  if(S.Sucesion) T.seguro('Sucesión',()=>S.Sucesion.anio(E));
   if(S.Logros) T.seguro('Logros',()=>S.Logros.anio(E));
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);

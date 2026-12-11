@@ -97,7 +97,8 @@ D.RASGOS = {
   intrigante: {nom:'intrigante',  st:{cp:+10,vi:+10}, t:{L:-1}, d:'Siempre sabe más de lo que dice.'},
   campechano: {nom:'campechano',  st:{ca:+16}, t:{P:+2},        d:'Se toma una cerveza con quien sea.'},
   melancolico:{nom:'melancólico', st:{ca:-12}, t:{P:-1},        d:'Mira por la ventana más de lo conveniente.'},
-  firme:      {nom:'firme',       st:{cp:+10}, t:{S:+1,L:+1},   d:'Dice que sí o que no, y casi siempre acierta.'}
+  firme:      {nom:'firme',       st:{cp:+10}, t:{S:+1,L:+1},   d:'Dice que sí o que no, y casi siempre acierta.'},
+  mandibula:  {nom:'mandíbula de la Casa', st:{ca:-8,sa:-4}, t:{P:-1}, mal:1, d:'Un rasgo de familia que se afila con cada boda entre parientes. Los retratistas lo disimulan; los caricaturistas, no.'}
 };
 D.RASGOS_BUENOS = ['devoto','soldado','ilustrado','encantador','mecenas','austero','reformista','campechano','firme'];
 D.RASGOS_MALOS  = ['libertino','timido','avaro','derrochador','testarudo','enfermizo','jugador','intrigante','melancolico','cazador'];

@@ -53,6 +53,7 @@ ES.nueva = function(o){
   if(S.Consejo) S.Consejo.migrar(E,true);
   if(S.Nobleza) S.Nobleza.migrar(E,true);
   if(S.Heraldica) S.Heraldica.migrar(E);
+  if(S.Sucesion) S.Sucesion.migrar(E);
   S.Tiempo.inicioPartida(E);
   return E;
 };
