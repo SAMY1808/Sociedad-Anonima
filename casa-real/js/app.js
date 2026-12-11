@@ -83,7 +83,7 @@ App.minimizar = function(){
 };
 App.alFin = function(){
   const E=App.E; if(!E || E.fase!=='fin') return;
-  if(!E.finReg){ E.finReg=true; try{ G.registrar(E); }catch(x){} G.guardar(E,'auto'); }
+  if(!E.finReg){ E.finReg=true; G.guardar(E,'auto'); }
   UI.cerrarHoja();
   App.tab='fin'; App.reset=true; App.refrescar(false);
 };
@@ -114,6 +114,13 @@ App.continuar = function(){
   App.refrescar(true);
 };
 
+/* ── avisos de logros ── */
+App.avisosLogros = function(){
+  const E=App.E; if(!E || !S.Logros) return;
+  const l=S.Logros.avisos(E); if(!l.length) return;
+  l.slice(0,4).forEach((d,i)=>setTimeout(()=>UI.toast('Logro: '+d.nom),i*2600));
+};
+
 /* ── el año ── */
 App.cerrarAnio = function(){
   const E=App.E; if(!E) return;
@@ -123,6 +130,7 @@ App.cerrarAnio = function(){
   App.minim=false; App.reset=true; UI.anioRadar=null;
   App.guardar();
   App.refrescar(false);
+  App.avisosLogros();
   const alCerrar=()=>{ if(E.fase==='fin') App.alFin(); else App.mostrar(); };
   if(r.informe) UI.hoja(P.informe(E,r.informe,alCerrar),{fija:true});
   else alCerrar();
@@ -196,7 +204,7 @@ App.importar = function(){
 
 /* ── entrada y salida de partidas ── */
 App.abrir = function(E){
-  if(S.Plan && S.Plan.migrar) S.Plan.migrar(E); if(S.Guerra) S.Guerra.migrar(E);
+  if(S.Plan && S.Plan.migrar) S.Plan.migrar(E); if(S.Guerra) S.Guerra.migrar(E); if(S.Corte) S.Corte.migrar(E);
   if(S.Parl && S.Parl.migrar) S.Parl.migrar(E);   // partidas anteriores al Parlamento: escaños y presidente, sin gastar azar al dibujar
   $('#app').classList.remove('solo-pant');
   App.E=E; App.vista='juego'; App.tab=E.fase==='fin'?'fin':'despacho'; App.minim=false; App.reset=true;

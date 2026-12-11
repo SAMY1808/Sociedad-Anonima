@@ -31,6 +31,21 @@ CT.dato = (E,k)=> (E.corte && E.corte[k] && E.corte[k].cap!=null) ? E.corte[k] :
 CT.nombre = (E,k)=>{ const v=CT.dato(E,k); return v ? v.pila+' '+v.n : 'el cargo vacante'; };
 CT.completo = (E,k)=>{ const r=CT.cargo(E,k), v=CT.dato(E,k); return r.art+' '+r.rol+(v?' '+v.n:''); };
 CT.edad = (E,v)=>E.anio-v.nac;
+CT.del = (E,k)=>{ const r=CT.cargo(E,k), v=CT.dato(E,k); return (r.art==='la'?'de la':'del')+' '+r.rol+(v?' '+v.n:''); };
+CT.a = (E,k)=>{ const r=CT.cargo(E,k), v=CT.dato(E,k); return (r.art==='la'?'a la':'al')+' '+r.rol+(v?' '+v.n:''); };
+CT.quitaEx = (E,n)=>{ if(E.cte) E.cte.ex=E.cte.ex.filter(x=>x.n!==n); };
+CT.rencor = (E,n)=>{ const x=(E.cte&&E.cte.ex||[]).find(z=>z.n===n); return x?x.rencor:0; };
+/* el jugador va a relevar a una voz: se fijan los tres candidatos del año */
+CT.preparar = function(E,k){
+  E.cte=E.cte||{ex:[],sel:null,cand:{},hist:0};
+  E.cte.sel=k; CT.candidatos(E,k); return k;
+};
+/* ¿hay alguien peligroso en palacio? (lo que avisa el Despacho) */
+CT.peligrosa = function(E){
+  let m=null;
+  K.forEach(k=>{ const v=CT.dato(E,k); if(!v) return; const r=(v.amb-50)+(50-v.lea); if(v.amb>=62 && v.lea<=40 && (!m || r>m.r)) m={k,r}; });
+  return m?m.k:null;
+};
 
 /* palabras para las cifras (el jugador ve «Eficaz», no un 63) */
 CT.palTalento = c=> c>=78?'Brillante': c>=62?'Eficaz': c>=45?'Correcto': c>=30?'Flojo':'Un desastre';
@@ -149,8 +164,7 @@ CT.relevar = function(E,k,cand){  // el jugador cesa a la voz y nombra a uno de 
   const res=CT.cambiar(E,k,{},cand.v);
   /* el socio nota quién entra y quién sale */
   const soc={};
-  if(cand.tag==='par') soc[k]=+3;
-  if(viejo && viejo.cap>=62 && viejo.lea>=55) soc[k]=(soc[k]||0)-2;
+  if(viejo && viejo.cap>=62 && viejo.lea>=55) soc[k]=-2;
   S.Socios.golpe(E,soc,'Cambio en la Corte');
   S.Gaceta && S.Gaceta.add(E,'Cambio en la Corte: '+CT.cargo(E,k).art+' '+CT.cargo(E,k).rol,(viejo?'Cesa '+viejo.pila+' '+viejo.n+'. ':'')+'Le sucede '+res.nuevo.pila+' '+res.nuevo.n+'.','casa',2);
   S.Cronica && S.Cronica.anota(E,'corte','Cambio en la Corte: '+(viejo?viejo.n+' cesa;':'')+' entra '+res.nuevo.n+' como '+CT.cargo(E,k).rol+'.',2);
@@ -204,10 +218,10 @@ CT.sucesos = function(E){
     it.push({id:'corte_rivalidad',k:a,k2:b,w:.8+(E.corte[a].amb-50)/40});
   }
   /* un cesado con rencor publica sus memorias */
-  E.cte.ex.forEach((x,i)=>{ if(x.rencor>=25) it.push({id:'corte_memorias',k:x.k,ex:i,w:x.rencor/35}); });
+  E.cte.ex.forEach((x,i)=>{ if(x.rencor>=25) it.push({id:'corte_memorias',k:x.k,ex:i,exn:x.n,w:x.rencor/35}); });
   if(!it.length) return;
   const e=U.pesada(E,it,x=>x.w);
-  S.Eventos.encolar(E,e.id,{k:e.k,k2:e.k2||null,ex:e.ex==null?null:e.ex,extra:CT.tokens(E,e.k,e.k2,e.ex)},5);
+  S.Eventos.encolar(E,e.id,{k:e.k,k2:e.k2||null,exn:e.exn||null,extra:CT.tokens(E,e.k,e.k2,e.ex)},5);
 };
 
 /* tokens de texto para los sucesos de la Corte */

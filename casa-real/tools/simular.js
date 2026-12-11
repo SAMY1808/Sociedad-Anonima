@@ -142,6 +142,27 @@ function planSabio(E){
   }
 }
 
+/* ── la Corte: relevar al torpe o al conspirador, honrar al que flaquea ── */
+function corteSabio(E){
+  const CT=S.Corte; if(process.env.NOCORTEBOT || !CT || E.fase!=='reinando') return;
+  let n=0;
+  while(E.aud>=2 && n++<2 && !E.ev.pend && !E.ev.res){
+    let w=null, ws=0;
+    CT.K.forEach(k=>{ const v=CT.dato(E,k); if(!v) return; const s=(v.cap<=30?30-v.cap:0)+((v.amb>=62&&v.lea<=36)?(v.amb-50)/2+(40-v.lea)/2:0); if(s>ws){ ws=s; w=k; } });
+    if(w && ws>=6){
+      CT.preparar(E,w);
+      const c=CT.candidatos(E,w); let bi=0, bs=-1e9;
+      c.forEach((x,i)=>{ const s=x.v.cap*.5+x.v.lea*.45-x.v.amb*.2; if(s>bs){ bs=s; bi=i; } });
+      const r=S.Acciones.hacer(E,'corte_nombrar',c[bi].tag); if(r.error){ E.cte.sel=null; break; }
+      continue;
+    }
+    let h=null, hs=0;
+    CT.K.forEach(k=>{ const v=CT.dato(E,k); if(!v||v.cap<40) return; const s=(v.lea<48?48-v.lea:0)+(v.amb>=60?(v.amb-55)/2:0); if(s>hs){ hs=s; h=k; } });
+    if(h && hs>=8){ const r=S.Acciones.hacer(E,'corte_honrar',h); if(r.error) break; continue; }
+    break;
+  }
+}
+
 /* ── el trato con el presidente del gobierno: la audiencia semanal ── */
 const POSTURAS=['aconsejar','animar','advertir'];
 function audienciaPM(E,rnd){
@@ -202,6 +223,7 @@ function turno(E,rnd){
   audienciaPM(E,rnd);
   empresaSabia(E);
   planSabio(E);
+  corteSabio(E);
   /* un pacto de defensa con la casa más poderosa que nos mire bien */
   if(E.fase==='reinando' && !process.env.NOPACTO && S.Guerra && !E.guerra && (E.pactos||[]).length<1 && E.aud>1){ const c=S.Guerra.candidatos(E)[0]; if(c) S.Acciones.hacer(E,'dip_pacto',c.id); }
   /* educación de los niños */
@@ -303,7 +325,7 @@ function jugar(i){
     if(process.env.TRAZA && +process.env.TRAZA===seed && E.fase!=='fin'){ const T=D.EP.tam(E.anio-1),R=E.rei; console.log(E.anio-1, E.fase.slice(0,3), 'reg',E.reg,'pil',['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),'cot',Math.round(E.cot),'pr',Math.round(R.pr),'ec',Math.round(R.ec),'te',(R.te/T).toFixed(1),'de',(R.de/T).toFixed(1),'ac',Math.round(R.ac),'bal',(R.bal/T).toFixed(1),'ing',(R.ing/T).toFixed(1),'gu',R.gu,'caja',(E.casa.caja/T).toFixed(1),'pat',(S.Patri.total(E)/T).toFixed(1),'prog',JSON.stringify(E.prog).replace(/"/g,'').slice(0,60)); }
     if(E.fase!==ultFase){ if(E.fase==='exilio') info.caidas.push(E.anio); ultFase=E.fase; }
   }
-  info.evc=process.env.EVC?EVCNT:undefined; info.plst=process.env.PLANES?PLST:undefined; info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
+  info.lg=process.env.LOGROS&&E.lg?Object.keys(E.lg.ok):undefined; info.evc=process.env.EVC?EVCNT:undefined; info.plst=process.env.PLANES?PLST:undefined; info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
   info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
   info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
   info.neto=S.Patri.neto(E); info.libro=E.libro.length;
@@ -351,6 +373,12 @@ function resumen(res,t0){
   if(process.env.WARCAL){
     const a={}; res.forEach(r=>(r.wc||[]).forEach(x=>{ const q=(a[x.id]=a[x.id]||{n:0,p:0,v:0,t:0,d:0}); q.n++; q.p+=x.pOld; q.v+=x.v; q.t+=x.t; q.d+=x.d; }));
     Object.keys(a).forEach(k=>{ const q=a[k]; console.log('WARCAL',k.padEnd(7),'n',String(q.n).padEnd(3),'p viejo',(q.p/q.n).toFixed(2),'→ ahora vic',(q.v/q.n).toFixed(2),'tablas',(q.t/q.n).toFixed(2),'derrota',(q.d/q.n).toFixed(2),'(derrota vieja',(1-q.p/q.n).toFixed(2)+')'); });
+  }
+  if(process.env.LOGROS && D.LOGROS){
+    const c={}; res.forEach(r=>(r.lg||[]).forEach(k=>{ c[k]=(c[k]||0)+1; }));
+    console.log('LOGROS  desbloqueados por partida (de '+D.LOGROS.length+'):',(res.reduce((a,r)=>a+(r.lg||[]).length,0)/res.length).toFixed(1));
+    const cat={}; D.LOGROS.forEach(d=>{ (cat[d.cat]=cat[d.cat]||[]).push(d); });
+    Object.keys(cat).forEach(k=>console.log('  '+k.padEnd(10),cat[k].map(d=>d.id+' '+Math.round(100*(c[d.id]||0)/res.length)+'%').join(' · ')));
   }
   if(process.env.PLANES){
     const tot={}; res.forEach(r=>{ for(const k in (r.plst||{})){ const t=(tot[k]=tot[k]||{of:0,ad:0,ok:0,ko:0}); for(const q in r.plst[k]) t[q]+=r.plst[k][q]; } });

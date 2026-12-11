@@ -167,7 +167,7 @@ EM.golpe = function(E,pen){
     const medio=MEDIO[era(y)];
     const t='A las seis de la mañana los regimientos se pronuncian. A mediodía '+medio+' anuncia que la república ha dejado de existir; por la tarde, la Casa recibe el mensaje que esperaba desde hace '+(y-x.desde)+' años: «Majestad, el país le espera».';
     EM.nota(E,'Triunfa '+EM.nomGolpe(y)+' militar: la Casa vuelve al trono por la fuerza.',5);
-    S.Exilio.restaurar(E,'incondicional');
+    S.Exilio.restaurar(E,'incondicional','golpe');
     S.Socios.mod(E,{id:'golpe_rest',n:'Una corona nacida de un cuartelazo',a:8,t:{S:+3,L:-3,P:-2},e:{pr:+5},ic:'espada'});
     return {x:t, delta};
   }
@@ -207,7 +207,7 @@ EM.votar = function(E,bono){
   if(ok){
     EM.nota(E,'Referéndum: '+U.fmt(pct,1)+' % a favor de la Corona. La Casa vuelve por las urnas.',5);
     const t='La república, acorralada, convoca las urnas. El '+U.fmt(pct,1)+' % vota a favor de la Corona. Las campanas suenan donde hace años sólo sonaban los toques de queda, y la delegación que viaja a buscar a la Casa lleva consigo una constitución en papel de seda.';
-    S.Exilio.restaurar(E,'garantias');
+    S.Exilio.restaurar(E,'garantias','urnas');
     S.Socios.mod(E,{id:'refrendo_rest',n:'Una corona refrendada en las urnas',a:8,t:{P:+3,L:+2},ic:'urna'});
     return {x:t, ref};
   }
@@ -253,7 +253,7 @@ EM.armisticio = function(E){
   const x=E.ex, m=EM.asegurar(E), c=m.camp, T=T_(E);
   if(c.prog>=EM.ARMISTICIO){
     EM.nota(E,'Se firma un armisticio que devuelve la corona a la Casa, con garantías constitucionales.',5);
-    S.Exilio.restaurar(E,'garantias');
+    S.Exilio.restaurar(E,'garantias','armisticio');
     return {x:'Los dos ejércitos se detienen frente a frente y los plenipotenciarios trabajan toda la noche. A la mañana siguiente hay un texto firmado: la Casa vuelve al trono y el país recibe una constitución. Los más duros de ambos bandos hablan de traición.'};
   }
   m.camp=null; m.ej=m.ej*.5;
@@ -285,7 +285,7 @@ EM.derrota = function(E){
 };
 EM.victoria = function(E){
   EM.nota(E,'La Legión entra en la capital: la Casa recobra la corona por las armas.',5);
-  S.Exilio.restaurar(E,'incondicional');
+  S.Exilio.restaurar(E,'incondicional','armas');
   S.Socios.mod(E,{id:'corona_guerra',n:'Una corona ganada en la guerra',a:10,t:{S:+4,L:-3,P:-2},e:{pr:+8},ic:'espada'});
   return {x:'Después de tantos años de combate, la bandera de la Casa vuelve a ondear sobre el palacio de gobierno. Los que lloran de alegría son muchos; los que callan, también.'};
 };

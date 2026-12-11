@@ -5,7 +5,7 @@ const C=window.CASA, U=C.U, D=C.D, S=C.S, UI=C.UI, h=UI.h;
 const P = (UI.P = UI.P || {});
 const F=S.Familia, AC=S.Acciones;
 
-const TIPOS={dom:'Asunto de la Corona',fam:'La familia',pat:'El patrimonio',pol:'La política',est:'El Estado',ext:'El exterior',exi:'El exilio',rev:'Prueba del siglo',guerra:'Prueba del siglo',golpe:'Prueba del siglo',quiebra:'Prueba del siglo',plebiscito:'Prueba del siglo',sanitaria:'Prueba del siglo',crisis:'Crisis de régimen'};
+const TIPOS={dom:'Asunto de la Corona',cor:'La Corte',fam:'La familia',pat:'El patrimonio',pol:'La política',est:'El Estado',ext:'El exterior',exi:'El exilio',rev:'Prueba del siglo',guerra:'Prueba del siglo',golpe:'Prueba del siglo',quiebra:'Prueba del siglo',plebiscito:'Prueba del siglo',sanitaria:'Prueba del siglo',crisis:'Crisis de régimen'};
 
 /* ── un asunto pendiente (evento, prueba del siglo o crisis de régimen) ── */
 P.evento = function(E,pend){

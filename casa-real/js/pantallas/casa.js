@@ -87,8 +87,9 @@ function sucesion(E){
 
 P.casa = function(E){
   const el=h('div');
-  const sub=UI.subCasa||'familia';
-  el.appendChild(h('div.sub',[['familia','Familia'],['arbol','Árbol'],['patrimonio','Patrimonio']].map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subCasa=s[0]; C.App.refrescar(); }},s[1]))));
+  const subs=[['familia','Familia'],['arbol','Árbol']].concat(E.fase==='reinando'&&P.corte?[['corte','Corte']]:[]).concat([['patrimonio','Patrimonio']]);
+  let sub=UI.subCasa||'familia'; if(!subs.some(s=>s[0]===sub)) sub='familia';
+  el.appendChild(h('div.sub',subs.map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subCasa=s[0]; C.App.refrescar(); }},s[1]))));
   if(sub==='familia'){
     /* cabecera de la Casa */
     el.appendChild(h('div.card',h('div.row',UI.escudo(E.meta.escudo,46),h('div.sp',h('div',{style:{fontFamily:'var(--disp)',fontSize:'1.25rem',fontWeight:700}},'Casa de '+E.meta.casa),h('div.muted.ui',{style:{fontSize:'.84rem',fontStyle:'italic'}},'«'+E.casa.lema+'»'))),
@@ -112,6 +113,8 @@ P.casa = function(E){
     el.appendChild(h('div.card',h('h3',UI.ic('cuna',15),'Árbol de la Casa'),h('div.muted.ui',{style:{fontSize:'.84rem',marginBottom:'8px'}},'Tocas a una persona para ver su ficha. Corona dorada: reyes y reinas. Punto rojo: la enfermedad de la sangre.')));
     el.appendChild(cont);
     setTimeout(()=>{ const fx=+arb.getAttribute('data-fx'), fy=+arb.getAttribute('data-fy'); cont.scrollLeft=Math.max(0,fx-cont.clientWidth/2); cont.scrollTop=Math.max(0,fy-cont.clientHeight/2); },0);
+  } else if(sub==='corte'){
+    el.appendChild(P.corte(E));
   } else {
     el.appendChild(patrimonio(E));
   }

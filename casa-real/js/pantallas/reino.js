@@ -66,7 +66,7 @@ P.reino = function(E){
 P.libro = function(E){
   const el=h('div');
   const sub=UI.subLibro||'reinados';
-  el.appendChild(h('div.sub',[['reinados','Reinados'],['cronica','Crónica'],['partida','Partida']].map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subLibro=s[0]; C.App.refrescar(); }},s[1]))));
+  el.appendChild(h('div.sub',[['reinados','Reinados'],['cronica','Crónica'],['memoria','Memoria'],['partida','Partida']].map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subLibro=s[0]; C.App.refrescar(); }},s[1]))));
   if(sub==='reinados'){
     const rs=CO.reinados(E).slice().reverse();
     el.appendChild(h('div.card',h('h3',UI.ic('corona',15),'Los reinados de la Casa de '+E.meta.casa),
@@ -78,6 +78,8 @@ P.libro = function(E){
     const l=(E.libro||[]).filter(x=>todo||x.i>=2).slice().reverse().slice(0,140);
     el.appendChild(h('div.card',h('h3',UI.ic('libro',15),'Crónica de la Casa',h('span.sp'),h('button.btn.ghost.sm',{onclick:()=>{ UI.cronicaTodo=!todo; C.App.refrescar(); }},todo?'Sólo lo importante':'Verlo todo')),
       l.length?l.map(x=>h('div.lib.i'+x.i,h('span.a',x.a),h('span',x.x))):h('div.muted','Aún no hay nada escrito.')));
+  } else if(sub==='memoria' && P.memoria){
+    el.appendChild(P.memoria(E));
   } else {
     const idx=G.lista();
     const rec=G.records();
@@ -118,6 +120,7 @@ P.fin = function(E){
     [['base','Final'],['poder','Poder conservado'],['patrimonio','Patrimonio'],['popularidad','Popularidad'],['cot','Cotización'],['hermanas','Casas caídas en el Almanaque'],['moral','Conciencia'],['familia','Familia viva'],['reformas','Reformas hechas a tiempo'],['planes','Planes de la Junta cumplidos']].filter(a=>f.puntos[a[0]]).map(a=>h('div.kv',h('span',a[1]),h('b',UI.sgn(f.puntos[a[0]],0))))));
   el.appendChild(h('div.card',h('h3',UI.ic('reloj',15),'La historia de la Casa'),UI.lineas(E.ser,{claves:[{k:'c',col:'#F3ECDA',w:2.4,area:true}],max:110}),
     h('div.txt',{style:{marginTop:'8px'}},(f.lineas||[]).map(l=>h('p',l)))));
+  const lf=P.logrosFin?P.logrosFin(E):null; if(lf) el.appendChild(lf);
   const rs=CO.reinados(E);
   el.appendChild(h('div.card',h('h3',UI.ic('corona',15),'Reinados ('+rs.length+')'),rs.map(r=>h('div.kv',h('span',r.n+' «'+r.apodo+'»'),h('b',r.desde+'–'+r.hasta)))));
   el.appendChild(h('div.row',{style:{gap:'8px',margin:'6px 0 16px'}},

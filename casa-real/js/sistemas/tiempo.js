@@ -168,6 +168,8 @@ T.cerrar = function(E){
   if(E.fase==='reinando' && E.reg>=1 && S.Parl) S.Parl.apertura(E);
   if(S.Plan) S.Plan.anio(E);
   if(S.Guerra) S.Guerra.anio(E);
+  if(S.Corte) S.Corte.anio(E);
+  if(S.Logros) S.Logros.anio(E);
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);
   /* pruebas del siglo programadas */

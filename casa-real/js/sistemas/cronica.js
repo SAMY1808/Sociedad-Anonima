@@ -87,6 +87,7 @@ CO.final = function(E,tipo){
   CO.anota(E,'fin',ti.n+' ('+tipo+') en '+E.anio+'.',5);
   /* récords locales */
   try{ S.Guardado.registrar(E); }catch(x){}
+  try{ if(S.Logros) S.Logros.fin(E); }catch(x){}
   return E.fin;
 };
 

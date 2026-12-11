@@ -55,7 +55,7 @@ EX.anio = function(E){
 };
 
 /* regreso al trono: modo = 'incondicional' | 'garantias' */
-EX.restaurar = function(E,modo){
+EX.restaurar = function(E,modo,via){
   if(!E.ex) return E.reg;
   const x=E.ex, F=S.Familia, y=E.anio, emp=x.emp;
   const mon=F.mon(E);
@@ -65,7 +65,7 @@ EX.restaurar = function(E,modo){
   reg = Math.max(reg, Math.min(3, x.regCaida));
   if(era===2) reg = Math.max(3, reg);
   E.reg=reg; E.regDesde=y; E.fase='reinando';
-  E.exilios=(E.exilios||[]); E.exilios.push({desde:x.desde, hasta:y, pais:x.pais, causa:x.causa});
+  E.exilios=(E.exilios||[]); E.exilios.push({desde:x.desde, hasta:y, pais:x.pais, causa:x.causa, via:via||modo});
   E.ex=null;
   E.f.restaurada=(E.f.restaurada||0)+1;
   /* socios: arranque frágil pero abierto */

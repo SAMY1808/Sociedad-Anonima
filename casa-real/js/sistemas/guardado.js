@@ -48,5 +48,8 @@ G.registrar = function(E){
   r.partidas=(r.partidas||0)+1;
   set('rec',JSON.stringify(r));
 };
+/* lectura y escritura genéricas de datos propios (logros, panteón…) */
+G.leer = function(k){ try{ const s=get(k); return s?JSON.parse(s):null; }catch(x){ return null; } };
+G.escribir = function(k,v){ try{ return set(k,JSON.stringify(v)); }catch(x){ return false; } };
 G.records = function(){ try{ return JSON.parse(get('rec')||'{}'); }catch(x){ return {}; } };
 })();

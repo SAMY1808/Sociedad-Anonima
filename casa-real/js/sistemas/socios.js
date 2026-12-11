@@ -95,6 +95,8 @@ SO.objetivos = function(E){
   (M.ras||[]).forEach(r=>{ const x=(D.RASGOS[r]||{}).t||{}; for(const k in x) add(k,'Rasgo: '+D.RASGOS[r].nom,x[k]); });
   /* orientación del gobierno (cuando el Estado no es sólo el rey) */
   if(gob && rg>=2){ for(const k in gob.e) add(k,'Gobierno: '+EP.nomGob(E.gob,y),gob.e[k]); }
+  /* la voz de cada socio en la Corte */
+  if(S.Corte) S.Corte.objetivos(E,add);
   /* modificadores temporales */
   E.mods.forEach(m=>{ for(const k in m.t) add(k,m.n,m.t[k]); });
   return {t,tr};

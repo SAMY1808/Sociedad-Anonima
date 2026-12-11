@@ -18,6 +18,17 @@ const PREP={
   guerra_vecino:(c,ctx)=>{ const h=casaRei(c); if(!h) return false; ctx.casa=h.id; },
   pacto_llamada:(c,ctx)=>{ const h=casaRei(c); if(!h) return false; ctx.casa=h.id; }
 };
+/* sucesos de la Corte: se les da el mismo contexto que les da S.Corte.sucesos */
+const CKS=['A','S','B','L','P'];
+['corte_conjura','corte_escandalo','corte_pretension','corte_consejo','corte_metedura','corte_rivalidad','corte_memorias'].forEach(id=>{
+  PREP[id]=(c,ctx)=>{
+    if(c.fase!=='reinando'||!c.cte) return false;
+    const k=CKS[c.anio%5], k2=CKS[(c.anio+2)%5]; let ex=null;
+    ctx.k=k; ctx.k2=id==='corte_rivalidad'?k2:null; ctx.exn=null;
+    if(id==='corte_memorias'){ c.cte.ex.push({k,n:'Anselmo Barrada',rol:'general',art:'el',anio:c.anio-6,rencor:40}); ex=c.cte.ex.length-1; ctx.exn='Anselmo Barrada'; }
+    ctx.extra=S.Corte.tokens(c,k,ctx.k2,ex);
+  };
+});
 function revisar(E){
   const ids=Object.keys(D.EVID);
   for(const id of ids){

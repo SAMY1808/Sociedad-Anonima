@@ -97,6 +97,9 @@ P.despacho = function(E){
   /* el plan que aprobó la Junta general */
   if(E.fase==='reinando' && P.plan){ const pn=P.plan(E); if(pn) el.appendChild(pn); }
 
+  /* un cortesano a punto de dar un disgusto */
+  if(E.fase==='reinando' && P.corteAviso){ const ca=P.corteAviso(E); if(ca) el.appendChild(ca); }
+
   /* la Empresa de la Restauración (sólo en el exilio) */
   if(E.fase==='exilio' && P.empresa){ const em=P.empresa(E); if(em) el.appendChild(em); }
 
