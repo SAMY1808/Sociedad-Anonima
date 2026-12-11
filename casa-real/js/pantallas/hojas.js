@@ -48,7 +48,7 @@ P.evento = function(E,pend){
 P.resultado = function(E,res){
   const esCrisis=!!res.crisis, cae=!!res.cae;
   let titulo=null, cls='';
-  if(res.prueba){ titulo = res.ok ? 'Prueba superada' : 'Prueba no superada'; cls=res.ok?'bien':'mal'; }
+  if(res.prueba){ titulo = res.ok==null ? 'La suerte está echada' : (res.ok ? 'Prueba superada' : 'Prueba no superada'); cls=res.ok==null?'':(res.ok?'bien':'mal'); }
   if(esCrisis){ titulo = cae ? 'Cae la Corona' : 'La Corona resiste'; cls=cae?'mal':'bien'; }
   const el=h('div.fade-in',
     h('div.cab'+(esCrisis||res.prueba?'.crisis':''),h('div.ico',UI.ic(res.ic||'corona',24)),h('div.sp',h('small','Resultado'),h('h2',res.tit))),

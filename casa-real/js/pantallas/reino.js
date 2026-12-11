@@ -57,6 +57,7 @@ P.reino = function(E){
     el.appendChild(h('div.card',h('h3',UI.ic('bandera',15),'Las grandes potencias'),
       h('div.muted.ui',{style:{fontSize:'.84rem',marginBottom:'6px'}},E.rei.patron?'Tu protectora: '+(D.EP.POTENCIAS.find(p=>p.k===E.rei.patron)||{}).n+'.':'Hoy no tienes una potencia protectora.'),
       pot.map(p=>{ const rel=(E.pot[p.k]||{rel:30}).rel; return h('div',{style:{padding:'8px 0',borderBottom:'1px solid var(--linea)'}},h('div.row',h('b',{style:{fontFamily:'var(--disp)'}},p.n),E.rei.patron===p.k?h('span.tag.oro','protectora'):null,h('span.sp'),h('b.tn',Math.round(rel))),UI.meter(rel,{color:rel>60?'var(--bien)':rel>35?'var(--oro)':'var(--mal)'}),h('div.muted',{style:{fontSize:'.82rem',marginTop:'3px'}},p.d)); })));
+    { const gr=UI.P.guerraReino?UI.P.guerraReino(E):null; if(gr) el.appendChild(gr); }
   }
   return el;
 };
@@ -114,7 +115,7 @@ P.fin = function(E){
     h('div.fin-t',f.titulo),
     h('div.txt',{style:{maxWidth:'30em',margin:'0 auto'}},h('p',{style:{fontStyle:'italic'}},f.texto))));
   el.appendChild(h('div.card',h('h3',UI.ic('medalla',15),'Puntuación',h('span.sp'),h('span.big.oro',{style:{fontSize:'1.6rem'}},f.puntos.total)),
-    [['base','Final'],['poder','Poder conservado'],['patrimonio','Patrimonio'],['popularidad','Popularidad'],['cot','Cotización'],['hermanas','Casas caídas en el Almanaque'],['moral','Conciencia'],['familia','Familia viva'],['reformas','Reformas hechas a tiempo']].filter(a=>f.puntos[a[0]]).map(a=>h('div.kv',h('span',a[1]),h('b',UI.sgn(f.puntos[a[0]],0))))));
+    [['base','Final'],['poder','Poder conservado'],['patrimonio','Patrimonio'],['popularidad','Popularidad'],['cot','Cotización'],['hermanas','Casas caídas en el Almanaque'],['moral','Conciencia'],['familia','Familia viva'],['reformas','Reformas hechas a tiempo'],['planes','Planes de la Junta cumplidos']].filter(a=>f.puntos[a[0]]).map(a=>h('div.kv',h('span',a[1]),h('b',UI.sgn(f.puntos[a[0]],0))))));
   el.appendChild(h('div.card',h('h3',UI.ic('reloj',15),'La historia de la Casa'),UI.lineas(E.ser,{claves:[{k:'c',col:'#F3ECDA',w:2.4,area:true}],max:110}),
     h('div.txt',{style:{marginTop:'8px'}},(f.lineas||[]).map(l=>h('p',l)))));
   const rs=CO.reinados(E);

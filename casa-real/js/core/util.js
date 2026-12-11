@@ -83,7 +83,7 @@ U.tpl = function(s,ctx){
     v=String(v);
     if(v && /^[a-záéíóúñü]/.test(v)){
       const ant=all.slice(Math.max(0,off-3),off);
-      if(off===0 || /(^|[.!?»…] ?|[¿¡«"“(] ?)$/.test(ant) && !/[,;] ?$/.test(ant)) v=v.charAt(0).toUpperCase()+v.slice(1);
+      if(off===0 || /(^|[.!?»…] ?|\n|[¿¡«"“(] ?)$/.test(ant) && !/[,;] ?$/.test(ant)) v=v.charAt(0).toUpperCase()+v.slice(1);
     }
     return v;
   });

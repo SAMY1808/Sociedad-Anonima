@@ -196,6 +196,7 @@ App.importar = function(){
 
 /* ── entrada y salida de partidas ── */
 App.abrir = function(E){
+  if(S.Plan && S.Plan.migrar) S.Plan.migrar(E); if(S.Guerra) S.Guerra.migrar(E);
   if(S.Parl && S.Parl.migrar) S.Parl.migrar(E);   // partidas anteriores al Parlamento: escaños y presidente, sin gastar azar al dibujar
   $('#app').classList.remove('solo-pant');
   App.E=E; App.vista='juego'; App.tab=E.fase==='fin'?'fin':'despacho'; App.minim=false; App.reset=true;

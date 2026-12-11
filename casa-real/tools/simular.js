@@ -48,6 +48,7 @@ function valor(E){
   v+=valorPruebas(E);
   v-=34*S.Crisis.adelanto(E);
   if(E.parl && E.parl.pm) v+=.06*(E.parl.pm.conf-50);
+  if(E.guerra && S.Guerra){ const w=E.guerra; v += .45*(w.prog-50) + .1*S.Guerra.edge(E,w)*Math.max(0,w.dur-w.anios); }
   return v;
 }
 function valorSS(E){
@@ -63,7 +64,15 @@ if(process.env.REFLOG){ const orig=S.Regimen.reformar; S.Regimen.reformar=functi
 if(process.env.RESTLOG){ const orig=S.Exilio.restaurar; S.Exilio.restaurar=function(E,m){ const x=E.ex; const r=orig.call(this,E,m); if(x) console.log('@@REST '+(E.ev.pend&&E.ev.pend.id)+' '+(E.anio-x.desde)); return r; }; }
 function pick(arr,rnd){ return arr[Math.floor(rnd()*arr.length)]; }
 /* VIAS=1: anota cómo vuelve la Casa del exilio (sólo en la partida real, no en las simulaciones de previsión del bot) */
-let REAL=null, VIASLOG=[];
+let REAL=null, VIASLOG=[], EVCNT={};
+/* PLANES=1: tabla de planes ofrecidos, adoptados y cumplidos (sólo en la partida real) */
+let PLST={};
+if(process.env.PLANES && S.Plan){
+  const r0=S.Plan.registrar, a0=S.Plan.adoptar, o0=S.Plan.oferta;
+  S.Plan.registrar=function(E,c){ if(E===REAL){ const t=(PLST[c.id]=PLST[c.id]||{of:0,ad:0,ok:0,ko:0}); c.ok?t.ok++:t.ko++; } return r0.apply(this,arguments); };
+  S.Plan.adoptar=function(E,id){ if(E===REAL){ const t=(PLST[id]=PLST[id]||{of:0,ad:0,ok:0,ko:0}); t.ad++; } return a0.apply(this,arguments); };
+  S.Plan.oferta=function(E,n){ const r=o0.apply(this,arguments); if(E===REAL){ r.forEach(i=>{ const t=(PLST[i]=PLST[i]||{of:0,ad:0,ok:0,ko:0}); t.of++; }); } return r; };
+}
 if(process.env.VIAS){
   let via='natural';
   const r0=S.Exilio.restaurar, g0=S.Empresa.golpe, v0=S.Empresa.votar, e0=S.Empresa.victoria, a0=S.Empresa.armisticio;
@@ -78,8 +87,10 @@ if(process.env.VIAS){
 /* ── decidir un evento pendiente ── */
 function decidir(E,rnd){
   const p=E.ev.pend;
+  if(process.env.EVC && E===REAL) EVCNT[p.id]=(EVCNT[p.id]||0)+1;
   if(process.env.VIAS && E===REAL && p.id==='exilio_consulta') { VIASLOG.push('@consulta'); if(process.env.LOGC){ const x=E.ex, m=x.emp; console.log('@@REST CONSULTA y'+E.anio+' ap'+Math.round(x.apoyo)+' mem'+Math.round(x.memoria)+' rep'+Math.round(x.rep)+' pa'+Math.round(m.pa)+' pFondo'+(S.Empresa.pVoto(E,.055)*100).toFixed(0)+' pMod'+(S.Empresa.pVoto(E,.02)*100).toFixed(0)+' pNo'+(S.Empresa.pVoto(E,0)*100).toFixed(0)); } }
   const ok=p.ops.map((o,i)=>o.dis?-1:i).filter(i=>i>=0);
+  if(bot==='sabio' && p.id==='junta_plan' && !process.env.NOPLAN){ const j=elegirPlan(E,p,ok); if(j!=null) return j; }
   if(bot==='aleatorio' || bot==='pasivo'){ const ok2=ok.filter(i=>!p.ops[i].fin); return pick(ok2.length?ok2:ok,rnd); }
   const muestras = (p.prueba||p.k==='crisis') ? 5 : 2;
   let mejor=ok[0], bv=-1e9;
@@ -100,6 +111,34 @@ function resolverPendiente(E,rnd){
   while((E.ev.pend||E.ev.res) && n++<40){
     if(E.ev.res){ S.Eventos.continuar(E); continue; }
     S.Eventos.resolver(E,decidir(E,rnd));
+  }
+}
+
+/* ── el Plan de la Corona: el sabio elige el plan con más posibilidades (y más falta hace) y le dedica audiencias ── */
+const VALE={A:1,S:1,B:1,L:1,P:1,pt:.5,af:.2,es:-.3,pr:-.3,co:-.25,ac:-.25,col:.1,ej:.2,ec:.3,pg:.2,te:4,cx:6,de:-4,rel:.1};
+const valE=e=>{ let v=0; for(const k in (e||{})){ if(typeof e[k]==='number' && VALE[k]) v+=e[k]*VALE[k]; } return v; };
+function elegirPlan(E,p,ok){
+  const of=(p.ctx&&p.ctx.ofertas)||[]; let best=null, bs=-1e9;
+  const g=S.Socios.brechas(E).g;
+  for(const i of ok){
+    const id=of[p.ops[i].ix]; const d=id && D.PLANID[id]; if(!d) continue;
+    const p0=d.p0==null?.5:d.p0;
+    const s=p0*valE(S.Plan.premioE(d)) + (1-p0)*valE(d.castigo.e) + (d.soc ? g[['A','S','B','L','P'].indexOf(d.soc)]/8 : 0);
+    if(s>bs){ bs=s; best=i; }
+  }
+  if(best==null || bs<(process.env.PLAN_MIN!=null?+process.env.PLAN_MIN:1)) { const al=ok.find(i=>!(of[p.ops[i].ix])); return al!=null?al:null; }
+  return best;
+}
+function planSabio(E){
+  if(process.env.NOPLAN || !S.Plan || E.fase!=='reinando' || !S.Plan.activo(E)) return;
+  const P=S.Plan.activo(E);
+  if(P.id==='heredero'){ const h=S.Familia.her(E); if(h && !h.ed && h.edGraduado==null) S.Acciones.educar(E,h.id,E.anio>=1900?'moderna':'letrado'); }
+  let k=0;
+  while(E.aud>0 && k++<3 && S.Plan.activo(E) && S.Plan.impulsos(E)>0 && !E.ev.pend && !E.ev.res){
+    const r=S.Plan.prog(E,S.Plan.activo(E)); if(r.ok) break;
+    const quedan=P.hasta-E.anio;
+    if(!(E.aud>=2 || quedan<=1)) break;
+    if(S.Acciones.hacer(E,'plan_impulso').error) break;
   }
 }
 
@@ -162,6 +201,9 @@ function turno(E,rnd){
   const F=S.Familia;
   audienciaPM(E,rnd);
   empresaSabia(E);
+  planSabio(E);
+  /* un pacto de defensa con la casa más poderosa que nos mire bien */
+  if(E.fase==='reinando' && !process.env.NOPACTO && S.Guerra && !E.guerra && (E.pactos||[]).length<1 && E.aud>1){ const c=S.Guerra.candidatos(E)[0]; if(c) S.Acciones.hacer(E,'dip_pacto',c.id); }
   /* educación de los niños */
   Object.values(E.casa.p).forEach(p=>{
     if(F.vivo(p) && !p.ed && F.edad(E,p)>=5 && F.edad(E,p)<=13 && (p.mix.propia||0)>0 && !p.nat){
@@ -199,7 +241,7 @@ function turno(E,rnd){
   /* acciones con lookahead */
   let intentos=0;
   while(E.aud>0 && intentos++<4 && E.ev.cola.length===0 && !E.ev.pend){
-    const lista=S.Acciones.lista(E).filter(a=>!a.dis && a.id!=='ex_renuncia' && a.id!=='abdicar_ahora' && a.id!=='ley_sucesion' && a.id!=='cambiar_patron' && a.id!=='gabinete' && a.cat!=='emp');
+    const lista=S.Acciones.lista(E).filter(a=>!a.dis && a.id!=='ex_renuncia' && a.id!=='abdicar_ahora' && a.id!=='ley_sucesion' && a.id!=='cambiar_patron' && a.id!=='gabinete' && a.id!=='plan_impulso' && a.cat!=='emp');
     const v0=valor(E); let best=null, bg=.6;
     for(const a of lista){
       const args = a.conOpciones ? S.Acciones.opciones(E,a.id).filter(o=>!o.dis).map(o=>o.k) : [undefined];
@@ -218,6 +260,25 @@ function turno(E,rnd){
   /* gabinete: sólo si la reforma ya está hecha, se deja al sistema */
 }
 
+/* WARCAL=1: al llegar a una guerra histórica, simula la campaña con copias de la partida (sin tomar decisiones) y compara con la tirada antigua */
+function warcal(E,def,info){
+  const op=def.ops[0]; if(!op || !op.guerra) return;
+  const M=+process.env.WARCAL_M||50; let v=0,t=0,d=0;
+  const pOld=S.Crisis.pPrueba(E,def,{...op,reg:0});
+  for(let m=0;m<M;m++){
+    const c=clonar(E); c.ev.cola=[]; c.ev.pend=null; c.ev.res=null; c.guerra=null;
+    S.Crisis.resolverPrueba(c,def,op,{});
+    let res=null;
+    for(let k=0;k<10 && c.guerra && !res;k++){
+      c.anio++; S.Guerra.anio(c);
+      const q=c.ev.cola.find(x=>x.id==='guerra_fin'); if(q){ res=q.ctx.res; break; }
+      c.ev.cola=[];
+    }
+    if(res==='victoria') v++; else if(res==='tablas') t++; else if(res==='derrota') d++;
+  }
+  (info.wc=info.wc||[]).push({id:def.id,pOld,v:v/M,t:t/M,d:d/M});
+}
+
 /* ── una partida ── */
 function jugar(i){
   const seed=seed0+i;
@@ -225,7 +286,7 @@ function jugar(i){
   const fu = fuArg==='rot' ? FUS[(i>>2)%4] : fuArg;
   const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif,seed});
   const rnd=U.mulberry(seed*9301+49297);
-  REAL=E; VIASLOG=[];
+  REAL=E; VIASLOG=[]; EVCNT={}; PLST={};
   let guard=0; const info={seed,esc,fu,caidas:[],regs:{},ev:0,fallas:[]};
   let ultFase=E.fase;
   while(E.fase!=='fin' && guard++<400){
@@ -238,10 +299,11 @@ function jugar(i){
     for(let r=1;r<=4;r++) if(E.reg>=r && info.regs[r]==null) info.regs[r]=E.anio;
     if(process.env.LOGP && E.fase==='exilio' && E.ex && E.ex.emp){ const m=E.ex.emp, EM=S.Empresa; (info.logp=info.logp||[]).push({y:E.anio, ap:E.ex.apoyo, mem:E.ex.memoria, rep:E.ex.rep, ej:m.ej, co:m.co, pa:m.pa, ref:EM.razonRef(E)?null:EM.pReferendum(E,.055), conv:EM.pConvoca(E), voto:EM.pVoto(E,.055), golpe:EM.razonGolpe(E)?null:EM.pGolpe(E), ritmo:EM.ritmo(E), caja:E.casa.caja/D.EP.tam(E.anio)}); }
     const r=S.Tiempo.cerrar(E); if(r.error) throw new Error(r.error);
+    if(process.env.WARCAL && E.fase==='reinando'){ const pr=(D.PRU||[]).find(p=>p.anio===E.anio && p.tipo==='guerra' && (!p.esc||p.esc.indexOf(E.meta.esc)>=0) && (!p.cond||p.cond(E))); if(pr) warcal(E,pr,info); }
     if(process.env.TRAZA && +process.env.TRAZA===seed && E.fase!=='fin'){ const T=D.EP.tam(E.anio-1),R=E.rei; console.log(E.anio-1, E.fase.slice(0,3), 'reg',E.reg,'pil',['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),'cot',Math.round(E.cot),'pr',Math.round(R.pr),'ec',Math.round(R.ec),'te',(R.te/T).toFixed(1),'de',(R.de/T).toFixed(1),'ac',Math.round(R.ac),'bal',(R.bal/T).toFixed(1),'ing',(R.ing/T).toFixed(1),'gu',R.gu,'caja',(E.casa.caja/T).toFixed(1),'pat',(S.Patri.total(E)/T).toFixed(1),'prog',JSON.stringify(E.prog).replace(/"/g,'').slice(0,60)); }
     if(E.fase!==ultFase){ if(E.fase==='exilio') info.caidas.push(E.anio); ultFase=E.fase; }
   }
-  info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
+  info.evc=process.env.EVC?EVCNT:undefined; info.plst=process.env.PLANES?PLST:undefined; info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
   info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
   info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
   info.neto=S.Patri.neto(E); info.libro=E.libro.length;
@@ -276,6 +338,25 @@ function resumen(res,t0){
     const L=[].concat(...res.map(r=>r.logp||[])); const q=(a,f)=>{ a=a.filter(v=>v!=null).sort((x,y)=>x-y); return a.length? a[Math.min(a.length-1,Math.floor(f*a.length))] : NaN; };
     const f=(k,sc)=>{ const a=L.map(l=>l[k]); const n=a.filter(v=>v!=null).length; return k.padEnd(6)+'n='+String(n).padEnd(5)+[.1,.5,.9,.99].map(z=>(q(a,z)*(sc||1)).toFixed(sc?0:2)).join(' / ')+'  máx '+(Math.max(...a.filter(v=>v!=null))*(sc||1)).toFixed(sc?0:2); };
     console.log('EXILIO (años-exilio '+L.length+'): percentiles 10/50/90/99'); ['ap','mem','rep','ej','co','pa','caja','ritmo'].forEach(k=>console.log('  '+f(k))); ['conv','voto','ref','golpe'].forEach(k=>console.log('  '+f(k,100)+' %'));
+  }
+  if(process.env.EVC){
+    const tot={}, jug={}; res.forEach(r=>{ const e=r.evc||{}; Object.keys(e).forEach(k=>{ tot[k]=(tot[k]||0)+e[k]; jug[k]=(jug[k]||0)+1; }); });
+    const lista=D.EV.filter(d=>d.k==='def').map(d=>d.id);
+    const f=k=>k+' '+((tot[k]||0)/res.length).toFixed(2)+'('+(jug[k]||0)+'p)';
+    const orden=lista.slice().sort((a,b)=>(tot[b]||0)-(tot[a]||0));
+    console.log('EVENTOS por partida (y partidas donde salió) · eventos totales/partida:',(Object.values(tot).reduce((a,b)=>a+b,0)/res.length).toFixed(0),'· distintos/partida:',(Object.values(jug).reduce((a,b)=>a+b,0)/res.length).toFixed(0)+'/'+lista.length);
+    console.log('  más vistos:',orden.slice(0,12).map(f).join(' · '));
+    console.log('  menos vistos:',orden.slice(-26).map(f).join(' · '));
+  }
+  if(process.env.WARCAL){
+    const a={}; res.forEach(r=>(r.wc||[]).forEach(x=>{ const q=(a[x.id]=a[x.id]||{n:0,p:0,v:0,t:0,d:0}); q.n++; q.p+=x.pOld; q.v+=x.v; q.t+=x.t; q.d+=x.d; }));
+    Object.keys(a).forEach(k=>{ const q=a[k]; console.log('WARCAL',k.padEnd(7),'n',String(q.n).padEnd(3),'p viejo',(q.p/q.n).toFixed(2),'→ ahora vic',(q.v/q.n).toFixed(2),'tablas',(q.t/q.n).toFixed(2),'derrota',(q.d/q.n).toFixed(2),'(derrota vieja',(1-q.p/q.n).toFixed(2)+')'); });
+  }
+  if(process.env.PLANES){
+    const tot={}; res.forEach(r=>{ for(const k in (r.plst||{})){ const t=(tot[k]=tot[k]||{of:0,ad:0,ok:0,ko:0}); for(const q in r.plst[k]) t[q]+=r.plst[k][q]; } });
+    console.log('PLANES','plan'.padEnd(18),'ofrec adopt  ok  ko  éxito');
+    let to=0,tk=0; D.PLANES.forEach(d=>{ const t=tot[d.id]||{of:0,ad:0,ok:0,ko:0}; to+=t.ok; tk+=t.ko; console.log('       ',d.id.padEnd(18),String(t.of).padEnd(5),String(t.ad).padEnd(5),String(t.ok).padEnd(3),String(t.ko).padEnd(3),(t.ok+t.ko)?Math.round(100*t.ok/(t.ok+t.ko))+'%':'-'); });
+    console.log('        total planes resueltos',to+tk,'· éxito',Math.round(100*to/Math.max(1,to+tk))+'%');
   }
   console.log('caídas por cuarto de siglo →',Object.keys(bins).sort().map(b=>b+':'+bins[b]).join('  '));
   console.log('puntos medios',Math.round(mean(res.map(r=>r.pts))),'| cot media final',Math.round(mean(res.map(r=>r.cot))));

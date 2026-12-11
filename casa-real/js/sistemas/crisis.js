@@ -45,6 +45,14 @@ CR.catProb = function(E,p){
 CR.resolverPrueba = function(E,def,op,ctx){
   if(op.reg) for(let k=0;k<op.reg;k++) S.Regimen.reformar(E,def.tit);
   EV().aplicar(E,op.e,ctx,def.tit);
+  /* entrar en una guerra: no se juega a una sola tirada, se abre una campaña */
+  if(op.guerra && S.Guerra){
+    const ix=Array.isArray(def.ops)?def.ops.indexOf(op):-1;
+    const w=S.Guerra.declarar(E,Object.assign({},op.guerra,{defId:def.id,opIx:ix,bono0:op.bono||0}));
+    E.ev.ultPrueba={id:def.id, ok:null, p:null};
+    S.Cronica.anota(E,'prueba','Entras en la «'+(w?w.nom:EV().tpl(E,def.tit,ctx))+'».',3);
+    return {ok:null, x:op.guerra.txt||'', p:null};
+  }
   const p=CR.pPrueba(E,def,{...op,reg:0});
   const ok=U.r(E)<p;
   const b = ok ? op.ok : op.ko;

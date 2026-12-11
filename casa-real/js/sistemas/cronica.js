@@ -44,6 +44,7 @@ CO.puntuar = function(E,tipo){
   res.moral = Math.round(E.moral*8);
   res.familia = Math.min(60, Object.values(E.casa.p).filter(p=>F.vivo(p) && p.mix.propia>0).length*5);
   res.reformas = (E.f.reg1?15:0)+(E.f.reg2?15:0)+(E.f.reg3?15:0);
+  res.planes = Math.min(45, 15*((E.plan&&E.plan.exitos)||0));
   res.total = Object.values(res).reduce((a,b)=>a+b,0);
   return res;
 };

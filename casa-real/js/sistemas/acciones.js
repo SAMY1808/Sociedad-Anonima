@@ -38,6 +38,7 @@ AC.enCatalogo = function(E,def){
   if(def.a && (E.anio<def.a[0] || E.anio>def.a[1])) return false;
   if(def.rg && (E.reg<def.rg[0] || E.reg>def.rg[1])) return false;
   if(def.esc && def.esc.indexOf(E.meta.esc)<0) return false;
+  if(def.vis && !def.vis(E)) return false;
   return true;
 };
 /* ¿se puede hacer ahora? → null si sí, o el motivo */

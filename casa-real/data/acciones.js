@@ -134,7 +134,7 @@ acc({ id:'cambiar_patron', cat:'ext', ic:'bandera', aud:1, cd:15,
 
 acc({ id:'ultimatum', cat:'ext', ic:'canon', aud:1, cd:12, a:[1815,1960], esc:['continental','atlantico'],
   nom:'Presionar a un vecino', d:'Una nota dura, una concentración de tropas y una exigencia. A veces funciona.', costo:{te:.5},
-  e:{S:+2,P:+2}, az:[{p:.4,e:{pt:+5,gl:+6,te:+.8,S:+3},x:'El vecino cede territorio simbólico y dos aduanas. La Plaza lo celebra.'},{p:.35,e:{pt:-4,S:-2,gu:2,te:-1},x:'El vecino responde con otra concentración de tropas. Se negocia, por fin, a regañadientes.'}], x:'Una nota de cuatro páginas y una frase: «Esperamos una respuesta en tres semanas».' });
+  e:{S:+2,P:+2}, az:[{p:.4,e:{pt:+5,gl:+6,te:+.8,S:+3},x:'El vecino cede territorio simbólico y dos aduanas. La Plaza lo celebra.'},{p:.35,e:{pt:-4,S:-2,te:-1},x:'El vecino responde con otra concentración de tropas y las escaramuzas empiezan.',fx:E=>{ S.Guerra.declarar(E,{tipo:'frontera', txt:'El ultimátum acabó en escaramuzas.'}); }}], x:'Una nota de cuatro páginas y una frase: «Esperamos una respuesta en tres semanas».' });
 
 acc({ id:'refuerzo_colonias', cat:'ext', ic:'barco', aud:1, cd:6, a:[1815,1960], esc:['atlantico'],
   cond:E=>E.rei.col>0 || 'Ya no te quedan colonias.',

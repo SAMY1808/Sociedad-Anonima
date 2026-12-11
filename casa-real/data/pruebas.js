@@ -76,7 +76,8 @@ pru({ id:'p1866', anio:1866, tit:'El tablero se mueve', ic:'canon', tipo:'guerra
     ? 'Dos grandes vecinos van a la guerra y tu principado queda en medio, con las fronteras abiertas, un cuerpo de guardia de sesenta hombres y una fama de prudente. {vS} resume: «No podemos ganar. Podemos decidir a quién perdemos».'
     : 'Dos grandes vecinos van a la guerra. El telégrafo trae noticias cada hora y ninguna es buena para un reino mediano. {vS} despliega el mapa: «O nos mueven, o nos mueven los demás».',
   ops:[
-    {t:'Movilizar el ejército y entrar con el bando que parezca más fuerte.', v:'S', bono:3, e:{S:+2,te:-1.5,gu:3},
+    {t:'Movilizar el ejército y entrar con el bando que parezca más fuerte.', v:'S', bono:3, e:{S:+2,te:-1.5},
+     guerra:{tipo:'nacional', nom:'La guerra de las siete semanas', dur:1, mag:1, rival:{nom:'el bando contrario',fuerza:60}, txt:'Los ferrocarriles movilizan a doscientos mil hombres en una semana.'},
      ok:{x:'Eliges ganador. La guerra dura siete semanas y la paz se firma con tu nombre en el anexo.', e:{pt:+8,S:+5,gl:+8,P:+3}},
      ko:{x:'Eliges perdedor. Siete semanas bastan para que un reino mediano descubra lo que cuesta un error de cálculo.', e:{pt:-8,S:-6,P:-3,te:-1,de:+1.5}}},
     {t:'Proclamar la neutralidad armada y reforzar las fronteras.', v:'S', bono:2, e:{te:-.6,S:+1},
@@ -133,7 +134,8 @@ pru({ id:'p1898', anio:1898, tit:'El Desastre', ic:'barco', tipo:'guerra', dif:6
   presagio:'Las colonias vuelven a levantarse y una potencia joven y bien armada mira el Atlántico con apetito. La flota lleva diez años sin renovación.',
   txt:'Las últimas colonias piden ya la independencia. Una potencia lejana ha enviado un telegrama de «buenos oficios» que huele a ultimátum. {vS} es franco: «Tenemos barcos viejos y generales con medallas. No son lo mismo que tener marina».',
   ops:[
-    {t:'Combatir: salir a mar abierto con lo que hay.', v:'S', bono:-2, e:{te:-2.5,gu:2},
+    {t:'Combatir: salir a mar abierto con lo que hay.', v:'S', bono:-2, e:{te:-2.5},
+     guerra:{tipo:'colonial', nom:'La guerra del Atlántico', dur:1, mag:1.1, letal:true, rival:{nom:'la potencia del otro lado del océano',fuerza:70}, txt:'La flota sale del puerto entre ovaciones y dudas.'},
      ok:{x:'Un milagro de tres batallas deja las colonias en tus manos, de momento. Hay quien lo llama victoria y quien lo llama empate.', e:{pt:+8,S:+6,gl:+10,P:+4,col:+5}},
      ko:{x:'La flota arde en dos tardes. La paz se firma con letra pequeña: las colonias, para otros; la humillación, para ti.', e:{pt:-12,S:-8,P:-6,col:-100,te:-1,de:+2}}},
     {t:'Negociar la salida: vender las colonias antes de perderlas.', v:'B', bono:5, e:{col:-100,te:+3,pt:-6,S:-3,A:-2},
@@ -167,7 +169,8 @@ pru({ id:'p1914', anio:1914, tit:'La Gran Guerra', ic:'canon', tipo:'guerra', di
   presagio:'Una carrera de armamentos sin precedentes, alianzas encadenadas como fichas de dominó y un archiduque que viaja en un coche descubierto. Todo está listo; sólo falta un pretexto.',
   txt:'Sarajevo, 28 de junio. Seis semanas después, Europa está en guerra. «Estará en casa por Navidad», prometen los generales, que no saben cuántas Navidades faltan. En el palacio llegan los telegramas por docenas. {vS} dice que hay que elegir bando ya; {vL}, que lo importante es elegir bien.',
   ops:[
-    {t:'Entrar en la guerra del lado del bloque más fuerte.', v:'S', bono:3, e:{S:+2,te:-3.0,gu:4,P:-2},
+    {t:'Entrar en la guerra del lado del bloque más fuerte.', v:'S', bono:3, e:{S:+2,te:-3.0,P:-2},
+     guerra:{tipo:'mundial', nom:'La Gran Guerra', fin:1918, mag:1.4, rival:{nom:'los imperios enemigos',fuerza:70}, txt:'El reino entra en la guerra del lado del bloque más fuerte.'},
      ok:{x:'Tu ejército cumple y el bando que has escogido gana. Tu reino asiste a la paz con silla propia y una lista de cuatrocientos mil muertos.', e:{pt:+10,gl:+10,S:+3,P:-3,te:-1,de:+4}},
      ko:{x:'El frente se hunde, los obuses llegan a la capital y el pueblo exige saber por qué.', e:{pt:-8,S:-7,P:-7,te:-2,de:+4,pr:+10}}},
     {t:'Declarar la neutralidad, armada hasta los dientes.', v:'B', bono:4, e:{te:-1.2,S:+1,pt:-2},
@@ -247,7 +250,8 @@ pru({ id:'p1939', anio:1939, tit:'Otra vez la guerra', ic:'canon', tipo:'guerra'
   presagio:'Un rearme descomunal, anexiones «pacíficas» y tratados que valen lo que el papel en que se firman. Los hombres que recuerdan 1914 miran el calendario con horror.',
   txt:'Las tropas cruzan las fronteras de madrugada, los aviones llenan el cielo y los noticieros del cine hablan de «guerra relámpago». {vS} te trae el mapa con las líneas del frente. {vL} te trae los resultados de los últimos plebiscitos. Ninguno es bueno.',
   ops:[
-    {t:'Entrar en la guerra con los Aliados.', v:'S', bono:3, e:{S:+2,te:-3,gu:6,P:-1},
+    {t:'Entrar en la guerra con los Aliados.', v:'S', bono:3, e:{S:+2,te:-3,P:-1},
+     guerra:{tipo:'mundial', nom:'La Segunda Guerra Mundial', fin:1945, mag:1.5, rival:{nom:'el Eje',fuerza:75}, txt:'El reino entra en la guerra del lado de los Aliados.'},
      ok:{x:'Tu reino sufre, resiste y, al final, se sienta entre los vencedores. Las ruinas son reales; el prestigio también.', e:{pt:+10,gl:+10,S:+3,de:+4,P:+3}},
      ko:{x:'El frente se hunde en tres semanas. Los vencedores ocupan tu capital y nadie sabe cuánto tiempo se quedarán.', e:{pt:-8,S:-8,P:-7,te:-2,de:+4,pr:+12}}},
     {t:'Declarar la neutralidad armada.', v:'B', bono:2, e:{te:-1.5,pt:-2},

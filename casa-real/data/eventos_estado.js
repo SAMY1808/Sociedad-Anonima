@@ -155,7 +155,7 @@ ev({ id:'visita_estado', tit:'Visita de Estado', tipo:'ext', ic:'sobre', a:[1815
 ev({ id:'incidente_frontera', tit:'Incidente en la frontera', tipo:'ext', ic:'bandera', a:[1815,1960], w:.9, cd:8,
   txt:'Una patrulla vecina ha cruzado la frontera, ha disparado a un pastor y ha plantado una bandera donde no debía. Los periódicos hablan de «afrenta»; el ministro de Exteriores, de «malentendido»; el comandante de la guarnición, de «oportunidad». {vS} aguarda tus órdenes.',
   ops:[
-    {t:'Exigir una disculpa formal y movilizar la guarnición.', v:'S', e:{S:+3,P:+2,te:-.4,pt:+1}, az:[{p:.25,e:{gu:2,te:-1,P:-3},x:'La movilización se vuelve contra ti: el vecino responde con otra.'}], x:'La disculpa llega en tres idiomas. El pastor sigue muerto.'},
+    {t:'Exigir una disculpa formal y movilizar la guarnición.', v:'S', e:{S:+3,P:+2,te:-.4,pt:+1}, az:[{p:.25,e:{te:-1,P:-3},x:'La movilización se vuelve contra ti: el vecino responde con otra, y el incidente se convierte en guerra.',fx:E=>{ S.Guerra.declarar(E,{tipo:'frontera', txt:'El incidente de la frontera se les fue de las manos.'}); }}], x:'La disculpa llega en tres idiomas. El pastor sigue muerto.'},
     {t:'Resolverlo por vía diplomática.', v:'L', e:{L:+2,pt:+1,S:-1}, x:'Una nota, una comisión y un mapa. Sale un acuerdo que no satisface a nadie.'},
     {t:'Ignorarlo y esperar a que el asunto se enfríe.', v:'B', e:{S:-3,P:-2,pt:-2}, x:'Nadie te lo agradece. En las tabernas se habla de debilidad.'}
   ]});
@@ -213,7 +213,7 @@ ev({ id:'rearme', tit:'La carrera de armamentos', tipo:'est', ic:'canon', a:[189
 ev({ id:'colonias_rebelion', tit:'La colonia se rebela', tipo:'est', ic:'barco', a:[1815,1914], esc:['atlantico'], w:1.1, cd:9, cond:E=>E.rei.col>5,
   txt:'Una colonia de ultramar ha proclamado la independencia. El gobernador pide refuerzos; los comerciantes piden que no se corte el azúcar; los criollos piden que se corten los impuestos. {vS} tiene tres regimientos disponibles y ninguna flota. {vB} tiene una calculadora.',
   ops:[
-    {t:'Enviar tropas y flota: reconquistar por la fuerza.', v:'S', e:{te:-2.2,gu:3,S:+2,pt:+1}, az:[{p:.4,e:{col:+4,pt:+4,S:+3,gl:+6},x:'La rebelión se aplasta con rapidez. El precio, en vidas, nunca se publica.'},{p:.6,e:{col:-14,pt:-5,S:-3,P:-2,de:+1.5},x:'Dos años de lucha, miles de muertos y una paz que parece una derrota.'}], x:'Una expedición cruza el Atlántico.'},
+    {t:'Enviar tropas y flota: reconquistar por la fuerza.', v:'S', e:{te:-1.4,S:+2,pt:+1}, x:'Una expedición cruza el Atlántico: comienza una campaña de ultramar.', fx:E=>{ S.Guerra.declarar(E,{tipo:'colonial', nom:'La guerra de ultramar', rival:{nom:'los rebeldes de ultramar',fuerza:42}, txt:'Una expedición cruza el Atlántico.'}); }},
     {t:'Negociar una autonomía amplia.', v:'L', e:{col:-6,L:+3,P:+1,S:-2,pt:-1}, x:'La autonomía calma a las élites locales… hasta que pidan más.'},
     {t:'Dejarla ir y firmar un tratado comercial ventajoso.', v:'B', e:{col:-20,B:+3,te:+1,pt:-3,S:-3,P:-2}, x:'La colonia es independiente de nombre y dependiente de hecho. El comercio mejora más de lo previsto.'}
   ]});

@@ -91,6 +91,12 @@ P.despacho = function(E){
   /* la audiencia semanal con quien preside el gobierno */
   if(E.fase==='reinando' && P.semanal){ const sm=P.semanal(E); if(sm) el.appendChild(sm); }
 
+  /* la guerra, si la hay */
+  if(E.fase==='reinando' && P.guerra){ const gb=P.guerra(E); if(gb) el.appendChild(gb); }
+
+  /* el plan que aprobó la Junta general */
+  if(E.fase==='reinando' && P.plan){ const pn=P.plan(E); if(pn) el.appendChild(pn); }
+
   /* la Empresa de la Restauración (sólo en el exilio) */
   if(E.fase==='exilio' && P.empresa){ const em=P.empresa(E); if(em) el.appendChild(em); }
 
@@ -192,6 +198,7 @@ P.corona = function(E){
     }
     el.appendChild(rg);
     const pc=P.parlamento?P.parlamento(E):null; if(pc) el.appendChild(pc);
+    const pj=P.planCorona?P.planCorona(E):null; if(pj) el.appendChild(pj);
   }
 
   /* socios (en el exilio quedan congelados al caer y no mueven nada) */

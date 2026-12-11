@@ -13,6 +13,7 @@ T.audiencias = function(E){
   if(M && M.cp>=70) n++;
   if(M && M.sa<28) n--;
   if(E.casa.reg) n--;
+  if(S.Plan && S.Plan.bonoAud(E)) n++;
   return U.clamp(n,1,4);
 };
 
@@ -115,6 +116,7 @@ T.cerrar = function(E){
     if(S.Parl) S.Parl.cierre(E);
     S.Socios.presion(E);
     S.Socios.anio(E);
+    if(S.Plan) S.Plan.cierre(E);
     if(E.reg>=0 && U.chance(E,S.Patri.pEscandalo(E))) EV.encolar(E,'cuenta_exterior',{},7);
     const ult=E.casa.reyes[E.casa.reyes.length-1];
     if(ult && ult.hasta==null){
@@ -164,6 +166,8 @@ T.cerrar = function(E){
   al.nacen.forEach(n=>{ GA.add(E,'Nace la Casa de '+n.h.n,n.txt+' ('+n.h.reino+').','mundo',2); });
   /* gobierno y urnas */
   if(E.fase==='reinando' && E.reg>=1 && S.Parl) S.Parl.apertura(E);
+  if(S.Plan) S.Plan.anio(E);
+  if(S.Guerra) S.Guerra.anio(E);
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);
   /* pruebas del siglo programadas */
