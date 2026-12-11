@@ -190,7 +190,8 @@ CR.caida = function(E,tipo,causa,huida){
   E.fase='exilio';
   E.ex={ desde:E.anio, tipo, causa, pais:CR.refugio(E), memoria:62, apoyo:38, rep:58, anios:0, regCaida:reg0, huida:!!huida, perdido:conf.perdido, queda:conf.queda, intentos:0, hist:[] };
   E.casa.lista=0;
-  E.gob=null;
+  E.gob=null; E.parl=null;
+  if(S.Empresa) S.Empresa.asegurar(E);
   E.mods=[]; S.Socios.mod(E,{id:'exilio',n:'Exilio reciente',a:6,t:{},ic:'corona'});
   E.rei.pr=0; E.rei.es=0;
   E.f.cayo=(E.f.cayo||0)+1;

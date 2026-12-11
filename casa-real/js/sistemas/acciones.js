@@ -12,7 +12,8 @@ AC.CATS = [
   {k:'gob',  n:'Gobierno',    ic:'ley'},
   {k:'fin',  n:'Finanzas',    ic:'bolsa'},
   {k:'ext',  n:'Exterior',    ic:'espada'},
-  {k:'img',  n:'Imagen',      ic:'plaza'}
+  {k:'img',  n:'Imagen',      ic:'plaza'},
+  {k:'emp',  n:'La Empresa',  ic:'bolsa'}
 ];
 
 const EE = (E,e)=> typeof e==='function' ? e(E) : e;
@@ -59,7 +60,15 @@ AC.lista = function(E){
 };
 AC.opciones = function(E,id){
   const def=D.ACCID[id]; if(!def || !def.opciones) return [];
-  return def.opciones(E).map(o=>({...o, t:EV().tpl(E,o.t,{}), chips:EV().chips(E,EE(E,o.e),o.az)}));
+  const T=D.EP.tam(E.anio);
+  return def.opciones(E).map(o=>{
+    const ch=EV().chips(E,EE(E,o.e),o.az);
+    if(o.costo){
+      if(o.costo.te) ch.unshift({k:'costo',t:'Cuesta',a:U.M(o.costo.te*T)+' del Tesoro',bien:null});
+      if(o.costo.cx) ch.unshift({k:'costo',t:'Cuesta',a:U.M(o.costo.cx*T)+' de la Casa',bien:null});
+    }
+    return {...o, t:EV().tpl(E,o.t,{}), chips:ch};
+  });
 };
 AC.hacer = function(E,id,arg){
   const def=D.ACCID[id]; if(!def) return {error:'Acción desconocida.'};
@@ -83,9 +92,13 @@ AC.hacer = function(E,id,arg){
     const roll=U.r(E); let acum=0;
     for(const b of az){ acum+=b.p; if(roll<acum){ EV().aplicar(E,b.e,ctx,AC.nom(E,def)); if(b.fx) b.fx(E,ctx); if(b.x) extra=EV().tpl(E,b.x,ctx); break; } }
   }
-  let fxt='';
-  if(def.fx){ const fr=def.fx(E,arg,opt); if(typeof fr==='string') fxt+=' '+fr; }
-  if(opt && opt.fx){ const fr=opt.fx(E,arg); if(typeof fr==='string') fxt+=' '+fr; }
+  let fxt='', xd=[], xref=null;
+  const lee=fr=>{
+    if(typeof fr==='string') fxt+=' '+fr;
+    else if(fr && typeof fr==='object'){ if(fr.x) fxt+=' '+fr.x; if(fr.delta) xd=xd.concat(fr.delta); if(fr.ref) xref=fr.ref; }
+  };
+  if(def.fx) lee(def.fx(E,arg,opt));
+  if(opt && opt.fx) lee(opt.fx(E,arg));
   if(def.mod) S.Socios.mod(E,def.mod);
   if(opt && opt.mod) S.Socios.mod(E,opt.mod);
   let x='';
@@ -97,7 +110,8 @@ AC.hacer = function(E,id,arg){
   E.cdAcc = E.cdAcc||{}; E.cdAcc[def.id]=E.anio;
   S.Familia.actualizaHeredero(E);
   if(def.cr || (opt&&opt.cr)) S.Cronica.anota(E,'accion',EV().tpl(E,(opt&&opt.cr)||def.cr,ctx),2);
-  const res={ tit:AC.nom(E,def), ic:def.ic||'corona', x:x, delta:EV().delta(snap,E), accion:true, elegida:opt?opt.t:null };
+  const res={ tit:AC.nom(E,def), ic:def.ic||'corona', x:x, delta:EV().delta(snap,E).concat(xd), accion:true, elegida:opt?opt.t:null };
+  if(xref) res.ref=xref;
   E.ev.resAcc=res;
   return res;
 };

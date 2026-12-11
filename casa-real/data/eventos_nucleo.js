@@ -98,7 +98,7 @@ ev({ id:'cambio_dinastia', tit:'Una nueva dinastía', tipo:'fam', ic:'corona', f
   info:'La partida continúa con la Casa de {casaNueva}. La vieja dinastía queda en el Almanaque como «fusionada».',
   ops:[
     {t:'Dar la bienvenida con ceremonia: «un hijo más de {reino}».', v:'P', e:{P:+3,L:+2,cx:-.4,A:+1}, x:'El nuevo soberano jura sobre los textos del reino. La multitud, que esperaba un extranjero, ve a un señor cortés.'},
-    {t:'Pedir al nuevo soberano que jure la constitución (o la carta) ante el parlamento.', v:'L', e:{L:+5,P:+1,S:-1}, x:'El juramento ante el parlamento gusta a los legalistas y cansa a los cortesanos.'},
+    {t:'Pedir al nuevo soberano que jure la constitución (o la carta) ante {camara}.', v:'L', e:{L:+5,P:+1,S:-1}, x:'El juramento ante {camara} gusta a los legalistas y cansa a los cortesanos.'},
     {t:'Naturalizar a la dinastía con bodas locales y títulos para la nobleza del reino.', v:'A', e:{A:+3,S:+1,cx:-.3}, x:'En dos años habrá cuatro bodas con familias del país. En tres, los extranjeros ya son «de aquí».'}
   ]});
 
@@ -117,24 +117,38 @@ ev({ id:'cuenta_exterior', tit:'La cuenta de Zúrich', tipo:'pat', ic:'llave', f
   ]});
 
 /* ═════════ el rey encarga gobierno tras las urnas ═════════ */
-ev({ id:'encargo_gobierno', tit:'Tras las urnas: ¿quién gobierna?', tipo:'pol', ic:'urna', forzado:true, pri:7,
-  txt:(E,ctx)=>'Las elecciones han dado la mayoría a los {gobNuevo}. El gobierno saliente ({gobViejo}) pide quedarse; la nueva mayoría pide ser llamada. '+(E.reg>=3?'{vL} recuerda que, en una monarquía parlamentaria, la Corona sólo registra lo que decide el país.':'{vL} recuerda que, en un sistema como el vuestro, el soberano aún puede inclinar la balanza.'),
+ev({ id:'encargo_gobierno', tit:'Tras las urnas: ¿quién gobierna?', tipo:'pol', ic:'urna', forzado:true, pri:7, vista:'hemiciclo',
+  txt:(E,ctx)=>{
+    const x=(ctx&&ctx.extra)||{};
+    const urnas = x.escTxt ? 'Escrutinio de {camara}: '+x.escTxt+' (participación del '+x.part+' %). ' : '';
+    const mayoria = x.coalOk
+      ? (x.solo ? 'Los {gobNuevo} tienen mayoría absoluta por sí solos: '+x.coalN+' escaños de 100. '
+                : 'Los {gobNuevo} reúnen una mayoría con sus aliados ({coalTxt}: '+x.coalN+' escaños de 100). ')
+      : 'Los {gobNuevo} son los más votados con '+(x.escPlural||0)+' escaños, pero les faltan '+(x.falta||0)+' para la mayoría. ';
+    return urnas+mayoria+'El gobierno saliente ({gobViejo}) pide quedarse; la nueva mayoría pide ser llamada. '+(E.reg>=3?'{vL} recuerda que, en una monarquía parlamentaria, la Corona sólo registra lo que decide el país.':'{vL} recuerda que, en un sistema como el vuestro, el soberano aún puede inclinar la balanza.');
+  },
   ops:(E,ctx)=>{
-    const k=ctx.extra&&ctx.extra.mayoria;
+    const x=(ctx&&ctx.extra)||{};
     const ops=[
-      {t:'Encargar el gobierno a la mayoría: {gobNuevo}.', v:'L', e:{L:+2,P:+1}, x:'Un ministerio nuevo jura ante el soberano. Los ministros salientes entregan carpetas con elegancia desigual.',
-       fx:(E,c)=>{ S.Regimen.setGob(E,c.extra.mayoria); }}
+      {t:'Encargar el gobierno a la primera fuerza: {gobNuevo}'+(x.coalOk?(x.solo?', que tiene mayoría absoluta.':' (con el apoyo de {aliTxt}).'):' (sin mayoría propia: tendrán que buscar apoyos).'), v:'L', e:{L:+2,P:+1}, x:'Un ministerio nuevo jura ante el soberano. Los ministros salientes entregan carpetas con elegancia desigual.',
+       fx:(E,c)=>{ S.Regimen.setGob(E,c.extra.mayoria,{modo:'urnas'}); }}
     ];
+    if(x.altK){
+      ops.push({t:'Encargar la formación de gobierno a {altNom}, que sí suma mayoría ({altTxt}: '+x.altN+' escaños).', v:'B', e:{L:+1,P:-1,pr:+1},
+        x:'El más votado no gobierna; gobierna quien suma. La primera fuerza tarda un día entero en dejar de hablar de «golpe de despacho».',
+        fx:(E,c)=>{ S.Regimen.setGob(E,c.extra.altK,{modo:'urnas'}); if(E.rei) E.rei.pr=U.clamp(E.rei.pr+2,0,100); }});
+    }
     if(E.reg<=2){
       ops.push({t:'Mantener al gobierno saliente contra el resultado de las urnas.', v:'S', e:{L:-6,P:-4,S:+2,pr:+7}, oro:false,
         az:[{p:.4,e:{A:+2,S:+2},x:'El gobierno saliente consigue capear el año con apoyos prestados. Los vencedores no olvidan.'},
-            {p:.6,e:{P:-4,L:-3,pr:+5},x:'La calle lo toma por un golpe de palacio. Los diputados abandonan el hemiciclo en procesión.'}]});
+            {p:.6,e:{P:-4,L:-3,pr:+5},x:'La calle lo toma por un golpe de palacio. Los diputados abandonan el hemiciclo en procesión.'}],
+        fx:E=>{ if(E.parl && E.parl.pm){ E.parl.pm.conf=U.clamp(E.parl.pm.conf+8,0,100); E.parl.estab=U.clamp((E.parl.estab||40)-12,0,100); } }});
       ops.push({t:'Pedir a la minoría un gabinete de coalición «de concentración».', v:'P', e:{L:+1}, x:'Un gabinete de todos los colores que no satisface a ninguno.',
-        fx:E=>{ S.Regimen.setGob(E,'orden'); }, cond:E=>E.anio>=1880});
+        fx:E=>{ S.Regimen.setGob(E,'orden',{modo:'corona'}); }, cond:E=>E.anio>=1880});
     } else {
       ops.push({t:'Acción de oro: negarte a nombrar al jefe de la mayoría y exigir un acuerdo previo.', v:'S', oro:true, e:{L:-8,P:-6,pr:+8,es:+8},
         x:'Es una prerrogativa que existe y no debe usarse. Los diputados se ponen de pie para leer el artículo pertinente.',
-        fx:(E,c)=>{ S.Regimen.setGob(E,c.extra.mayoria); }});
+        fx:(E,c)=>{ S.Regimen.setGob(E,c.extra.mayoria,{modo:'urnas'}); }});
     }
     return ops;
   }});

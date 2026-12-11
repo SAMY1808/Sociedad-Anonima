@@ -18,7 +18,9 @@ EX.pRestauracion = function(E){
   const mem=x.memoria>18?1:.35;
   const dinero = S.Patri.neto(E) > 2*D.EP.tam(E.anio) ? 1 : .6;
   const heredero = S.Familia.mon(E) ? 1 : 0;
-  return U.clamp(EX.BASE + EX.K_REST*ventana*apoyo*mem*dinero*heredero, 0, .35);
+  /* un partido monárquico y una red de oficiales hacen que, cuando se abra la ventana, haya quien la aproveche */
+  const emp=x.emp, empresa = emp ? 1 + .5*emp.pa/100 + .5*emp.co/100 : 1;
+  return U.clamp(EX.BASE + EX.K_REST*ventana*apoyo*mem*dinero*heredero*empresa, 0, .35);
 };
 
 /* en el destierro la lista civil la sustituye la generosidad de los leales: crece con el apoyo y se apaga con el olvido */
@@ -31,13 +33,15 @@ EX.anio = function(E){
   const y=E.anio;
   x.anios++;
   /* la memoria se apaga sola; la gente olvida */
-  const cuidado = x.cuidado||0;
-  x.memoria = U.clamp(x.memoria - 1.15 + cuidado*.35, 0, 100);
+  const cuidado = x.cuidado||0, pa = (x.emp&&x.emp.pa)||0;
+  x.memoria = U.clamp(x.memoria - 1.15 + cuidado*.35 + pa*.006, 0, 100);
   x.cuidado = Math.max(0,cuidado-1.2);
-  x.apoyo = U.clamp(x.apoyo + ((.42*x.memoria + 10 + E.moral*1.2) - x.apoyo)*.2 + U.norm(E)*1.2, 0, 100);
+  x.apoyo = U.clamp(x.apoyo + ((.42*x.memoria + 10 + E.moral*1.2 + .12*pa) - x.apoyo)*.2 + U.norm(E)*1.2, 0, 100);
   /* la república va y viene */
   const obj=EX.estabilidadObj(y);
   x.rep = U.clamp(x.rep + (obj-x.rep)*.25 + U.norm(E)*2.2, 4, 100);
+  /* la Empresa de la Restauración: lo que no se paga se pierde, y las campañas avanzan */
+  if(S.Empresa) S.Empresa.anio(E);
   /* finanzas de la familia (sin lista civil) ya las calcula Patri.anio */
   E.rei.pr=0; E.rei.es=0;
   if(E.casa.ruina>=6){ S.Cronica.final(E,'ruina'); return; }
@@ -53,7 +57,7 @@ EX.anio = function(E){
 /* regreso al trono: modo = 'incondicional' | 'garantias' */
 EX.restaurar = function(E,modo){
   if(!E.ex) return E.reg;
-  const x=E.ex, F=S.Familia, y=E.anio;
+  const x=E.ex, F=S.Familia, y=E.anio, emp=x.emp;
   const mon=F.mon(E);
   const era = y<1900?0 : y<1945?1 : 2;
   /* el régimen con el que se vuelve */
@@ -75,8 +79,11 @@ EX.restaurar = function(E,modo){
   E.casa.pat.tierras=(E.casa.pat.tierras||0)+dev*.6; E.casa.pat.arte=(E.casa.pat.arte||0)+dev*.1; E.casa.caja+=dev*.3;
   E.rei.te=Math.max(E.rei.te, 1.0*S.Reino.base(E));
   E.crisisInm=y;
-  E.gob = reg>=2 ? 'orden' : null;
-  if(reg>=2) E.parl={mayoria:'orden',prox:y+U.ri(E,3,5)};
+  /* los accionistas de la Empresa de la Restauración cobran */
+  if(S.Empresa) S.Empresa.liquidar(E,emp);
+  E.gob = null; E.parl = null;
+  if(reg>=1 && S.Parl) S.Parl.crear(E,'orden');
+  else if(reg>=2){ E.gob='orden'; E.parl={mayoria:'orden',prox:y+U.ri(E,3,5)}; }
   F.reinado(E,mon,'restauración');
   E.casa.reyes[E.casa.reyes.length-1].rest=true;
   S.Cronica.anota(E,'restauracion','La Casa regresa al trono tras '+(y-x.desde)+' años de exilio ('+D.EP.REG[reg].n.toLowerCase()+').',5);

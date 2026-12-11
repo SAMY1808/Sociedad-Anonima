@@ -138,6 +138,8 @@ function resultadoAccion(r){
   UI.hoja(P.resultadoAccion(E,r),{fija:true});
 }
 App.hacerAccion = function(id,arg){ resultadoAccion(S.Acciones.hacer(App.E,id,arg)); };
+/* la audiencia semanal con el presidente del gobierno (no gasta audiencias) */
+App.audienciaPM = function(tema,postura){ resultadoAccion(S.Parl.audiencia(App.E,tema,postura)); };
 App.casar = function(pid,ix){ resultadoAccion(S.Acciones.casar(App.E,pid,ix)); };
 App.educar = function(pid,k){ resultadoAccion(S.Acciones.educar(App.E,pid,k)); };
 App.apartar = function(pid){ resultadoAccion(S.Acciones.apartar(App.E,pid)); };
@@ -194,6 +196,7 @@ App.importar = function(){
 
 /* ── entrada y salida de partidas ── */
 App.abrir = function(E){
+  if(S.Parl && S.Parl.migrar) S.Parl.migrar(E);   // partidas anteriores al Parlamento: escaños y presidente, sin gastar azar al dibujar
   $('#app').classList.remove('solo-pant');
   App.E=E; App.vista='juego'; App.tab=E.fase==='fin'?'fin':'despacho'; App.minim=false; App.reset=true;
   UI.anioRadar=null; UI.objPat=null; UI.socioAbierto=null; UI.subCasa=null; UI.subReino=null; UI.subLibro=null;

@@ -11,11 +11,11 @@ function listaScripts(){
   return out;
 }
 const ORDEN_BASE=[
-  'js/core/util.js','data/epocas.js','data/nombres.js','data/escenarios.js','data/mundo.js',
-  'js/sistemas/familia.js','js/sistemas/casas.js','js/sistemas/socios.js','js/sistemas/reino.js','js/sistemas/patrimonio.js','js/sistemas/regimen.js',
-  'js/sistemas/eventos.js','js/sistemas/crisis.js','js/sistemas/exilio.js','js/sistemas/cronica.js','js/sistemas/gaceta.js','js/sistemas/guardado.js',
+  'js/core/util.js','data/epocas.js','data/nombres.js','data/escenarios.js','data/mundo.js','data/parlamento.js',
+  'js/sistemas/familia.js','js/sistemas/casas.js','js/sistemas/socios.js','js/sistemas/reino.js','js/sistemas/patrimonio.js','js/sistemas/regimen.js','js/sistemas/parlamento.js',
+  'js/sistemas/eventos.js','js/sistemas/crisis.js','js/sistemas/exilio.js','js/sistemas/empresa.js','js/sistemas/cronica.js','js/sistemas/gaceta.js','js/sistemas/guardado.js',
   'js/sistemas/acciones.js','js/sistemas/tiempo.js','js/sistemas/estado.js',
-  'data/eventos_nucleo.js','data/eventos_estado.js','data/eventos_casa.js','data/eventos_politica.js','data/eventos_exilio.js','data/pruebas.js','data/acciones.js'
+  'data/eventos_nucleo.js','data/eventos_estado.js','data/eventos_casa.js','data/eventos_politica.js','data/eventos_parlamento.js','data/eventos_exilio.js','data/eventos_empresa.js','data/pruebas.js','data/acciones.js','data/acciones_parlamento.js','data/acciones_empresa.js'
 ];
 function cargar(){
   const ctx={ console, Math, JSON, Date, Object, Array, String, Number, Boolean, isFinite, isNaN, parseInt, parseFloat, Set, Map, Symbol, Error };

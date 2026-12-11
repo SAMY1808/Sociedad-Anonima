@@ -153,4 +153,33 @@ UI.arbol = function(E,opt){
   if(foco){ svg.setAttribute('data-fx',String(foco.x+NW/2)); svg.setAttribute('data-fy',String(foco.y+NH/2)); }
   return svg;
 };
+
+/* ── hemiciclo: un escaño por punto, de izquierda a derecha; con anillo los del gobierno ── */
+UI.hemiciclo = function(esc,o){
+  o=o||{};
+  const PA=D.PARL, N=PA.N;
+  const W=o.w||340, H=Math.round(W*.58), cx=W/2, cy=H-12;
+  const filas=5, R0=W*.2, R1=W*.455;
+  const radios=[]; for(let i=0;i<filas;i++) radios.push(R0+(R1-R0)*i/(filas-1));
+  const tr=radios.reduce((a,b)=>a+b,0);
+  const nf=radios.map(r=>Math.round(N*r/tr));
+  let dif=N-nf.reduce((a,b)=>a+b,0); for(let i=filas-1; dif!==0; i=(i+filas-1)%filas){ nf[i]+=dif>0?1:-1; dif+=dif>0?-1:1; }
+  const pts=[];
+  radios.forEach((r,ri)=>{ const n=nf[ri]; for(let j=0;j<n;j++){ const a=Math.PI*(1-(n===1?.5:j/(n-1))); pts.push({a, r, x:cx+r*Math.cos(a), y:cy-r*Math.sin(a)}); } });
+  pts.sort((p,q)=> (q.a-p.a) || (p.r-q.r));
+  const seq=[]; PA.ORDEN.forEach(k=>{ for(let i=0;i<(esc[k]||0);i++) seq.push(k); });
+  while(seq.length<pts.length) seq.push(null);
+  const dr=Math.min(7.5,(R1-R0)/(filas-1)*.36);
+  const svg=h('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',style:'max-width:'+W+'px;display:block;margin:0 auto',role:'img','aria-label':o.aria||'Reparto de escaños'});
+  const gob=o.gob||[];
+  pts.forEach((p,i)=>{
+    const k=seq[i];
+    svg.appendChild(h('circle',{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:dr,fill:k?PA.COL[k]:'#1A2440',stroke:(k&&gob.indexOf(k)>=0)?'#F3ECDA':'none','stroke-width':1.6,opacity:k?1:.4}));
+  });
+  /* línea de mayoría */
+  svg.appendChild(h('line',{x1:cx,y1:cy-R0+dr*1.8,x2:cx,y2:cy-R1-dr*1.6,stroke:'rgba(243,236,218,.35)','stroke-width':1,'stroke-dasharray':'2 3'}));
+  svg.appendChild(h('text',{x:cx,y:cy-12,'text-anchor':'middle',fill:'#F3ECDA',style:"font:700 26px 'Old Standard TT',serif"},o.centro!=null?o.centro:N));
+  svg.appendChild(h('text',{x:cx,y:cy+3,'text-anchor':'middle',fill:'#97A1BE',style:"font:600 9.5px 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase"},o.sub||'escaños'));
+  return svg;
+};
 })();

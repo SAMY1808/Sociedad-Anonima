@@ -36,6 +36,7 @@ EV.tokens = function(E,ctx){
   if(ctx && ctx.casaVieja) t.casaVieja=ctx.casaVieja;
   if(ctx && ctx.casaNueva) t.casaNueva=ctx.casaNueva;
   t.casaOrigen=E.meta.casaOrigen||E.meta.casa;
+  if(S.Parl && S.Parl.tokens) Object.assign(t,S.Parl.tokens(E));
   if(ctx && ctx.extra) Object.assign(t,ctx.extra);
   return t;
 };
@@ -77,6 +78,7 @@ EV.aplicar = function(E,e,ctx,et){
       case 'suj': EV.persona(E,ctx&&ctx.suj,v); break;
       case 'her': EV.persona(E,E.casa.her,v); break;
       case 'ex': if(E.ex){ for(const c in v) E.ex[c]=U.clamp((E.ex[c]||0)+v[c],0,100); } break;
+      case 'emp': if(E.ex && S.Empresa) S.Empresa.aplicar(E,v); break;
       case 'log': S.Cronica.anota(E,'suceso',EV.tpl(E,v,ctx),1); break;
     }
   }
@@ -165,7 +167,7 @@ EV.presentar = function(E,ent){
   const ctx=ent.ctx||{};
   const ops=EV.opsDe(E,def,ctx);
   const vista={ k:ent.k, id:def.id, tit:EV.tpl(E,def.tit,ctx), ic:def.ic||'corona', tipo:def.tipo||'dom', anio:E.anio, ctx,
-    txt:EV.tpl(E,def.txt,ctx), info:def.info?EV.tpl(E,def.info,ctx):null, ops:[] };
+    txt:EV.tpl(E,def.txt,ctx), info:def.info?EV.tpl(E,def.info,ctx):null, vista:def.vista||null, ops:[] };
   ops.forEach((op,ix)=>{
     let dis=null;
     if(op.cond){ const c=op.cond(E,ctx); if(c===false) return; if(typeof c==='string') dis=c; }
@@ -214,13 +216,19 @@ EV.resolver = function(E,i){
   if(op.reg && pend.k!=='prueba') for(let k=0;k<op.reg;k++) S.Regimen.reformar(E,def.tit);
   if(op.abd) { const r=S.Familia.abdicar(E); if(r){ S.Cronica.anota(E,'abdica','Abdica '+S.Familia.nombreCompleto(E,r.viejo)+' en '+S.Familia.nombreCompleto(E,r.nuevo)+'.',3); } }
   if(op.sig) EV.encolar(E,op.sig,ctx);
-  if(op.fx){ const fr=op.fx(E,ctx); if(typeof fr==='string') x=(x?x+' ':'')+fr; }
+  let xd=[], xref=null;
+  if(op.fx){
+    const fr=op.fx(E,ctx);
+    if(typeof fr==='string') x=(x?x+' ':'')+fr;
+    else if(fr && typeof fr==='object'){ if(fr.x) x=(x?x+' ':'')+fr.x; if(fr.delta) xd=xd.concat(fr.delta); if(fr.ref) xref=fr.ref; }
+  }
   if(def.cr || op.cr) S.Cronica.anota(E,'decision',EV.tpl(E,op.cr||def.cr,ctx),2);
   E.ev.hechos[def.id]=E.anio;
   E.moral += (op.m||0);
   E.ev.pend=null;
   S.Familia.actualizaHeredero(E);
-  E.ev.res = { tit:pend.tit, ic:pend.ic, elegida:vo.t, v:vo.v, x, delta:EV.delta(snap,E), ok, prueba:pend.k==='prueba' };
+  E.ev.res = { tit:pend.tit, ic:pend.ic, elegida:vo.t, v:vo.v, x, delta:EV.delta(snap,E).concat(xd), ok, prueba:pend.k==='prueba' };
+  if(xref) E.ev.res.ref=xref;
   return E.ev.res;
 };
 EV.continuar = function(E){

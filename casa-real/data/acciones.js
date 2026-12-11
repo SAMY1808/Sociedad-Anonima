@@ -21,7 +21,7 @@ acc({ id:'gabinete', cat:'gob', ic:'sobre', rg:[0,2], aud:1, cd:3,
     const sch=E.reg>=2 && E.gob===k;
     return { k, t:D.EP.nomGob(k,E.anio)+': '+g.d, e, dis: sch?'Ya gobiernan ellos.':null,
       mod:{id:'gabinete',n:'Gabinete de '+D.EP.nomGob(k,E.anio).toLowerCase(),a:5,t:Object.fromEntries(Object.entries(g.e).map(([a,b])=>[a,b*.6])),e:{pr:g.pr},ic:'sobre'},
-      fx:E=>{ if(E.reg>=2) S.Regimen.setGob(E,k); }, x:'Se forma un ministerio de '+D.EP.nomGob(k,E.anio).toLowerCase()+'.' };
+      fx:E=>{ if(E.reg>=1) S.Regimen.setGob(E,k,{modo:'corona'}); }, x:'Se forma un ministerio de '+D.EP.nomGob(k,E.anio).toLowerCase()+'.' };
   }) });
 
 acc({ id:'ley_sucesion', cat:'gob', ic:'ley', rg:[0,3], aud:1, cd:20, a:[1815,2026],
@@ -162,13 +162,10 @@ acc({ id:'asesor_imagen', cat:'img', ic:'camara', aud:1, cd:8, a:[1950,2026],
   e:{P:+2,es:-4}, mod:{id:'imagen',n:'Imagen cuidada',a:4,t:{P:+1},ic:'camara'}, x:'Un asesor con gafas redondas y mucha lista de reglas. Las fotos mejoran.' });
 
 /* ═════════ LA CORONA CEREMONIAL (régimen parlamentario) ═════════ */
-acc({ id:'despacho', cat:'gob', ic:'sobre', aud:1, cd:2, rg:[2,4],
-  nom:'Despachar con el primer ministro', d:'Una hora semanal a solas con quien gobierna: advertir, aconsejar y animar.',
-  e:{L:+2,B:+1}, mod:{id:'despacho',n:'Despacho al día',a:3,t:{L:+1},ic:'sobre'}, x:'La reunión dura cuarenta minutos y nadie la recordará. Pero sirve.' });
-
-acc({ id:'mediar', cat:'gob', ic:'ley', aud:1, cd:4, rg:[3,4],
-  nom:'Mediar entre los partidos', d:'La Corona como árbitro discreto: una cena, dos llamadas y una idea.',
-  e:{L:+3,P:+1,pr:-4}, az:[{p:.25,e:{L:+3,pr:-3},x:'Los partidos aceptan un pacto que parecía imposible.'}], x:'Los líderes llegan a la cena con cara de funeral y se marchan con cara de tablas.' });
+acc({ id:'mediar', cat:'gob', ic:'ley', aud:1, cd:4, rg:[2,4],
+  nom:'Mediar entre los partidos', d:'La Corona como árbitro discreto: una cena, dos llamadas y una idea. Calma {alCamara} y refuerza la mayoría del gobierno.',
+  e:{L:+3,P:+1,pr:-4}, az:[{p:.25,e:{L:+3,pr:-3},x:'Los partidos aceptan un pacto que parecía imposible.'}], x:'Los líderes llegan a la cena con cara de funeral y se marchan con cara de tablas.',
+  fx:E=>{ if(E.parl) E.parl.estab=U.clamp((E.parl.estab||50)+8,0,100); } });
 
 acc({ id:'inaugurar', cat:'img', ic:'tren', aud:1, cd:2, rg:[2,4], a:[1850,2026],
   nom:'Inaugurar una obra pública', d:'Cortar cintas es una tarea menor y valiosa.',

@@ -14,52 +14,32 @@ ev({ id:'peticion_carta', tit:'Una petición de Carta', tipo:'pol', ic:'carta', 
   ]});
 
 ev({ id:'peticion_sufragio', tit:'Sufragio y presupuesto', tipo:'pol', ic:'urna', a:[1840,1935], rg:[1,1], w:1.5, cd:6,
-  txt:'El Parlamento de propietarios ya no es suficiente. La nueva burguesía y las clases medias piden votar. Los conservadores temen el «gobierno de la multitud». {vL} propone ampliar el sufragio y que la Corona nombre ministros que cuenten con mayoría. {vS} propone que no se toque nada.',
+  txt:'En {camara} sólo se sientan propietarios, y ya no basta. La nueva burguesía y las clases medias piden votar. Los conservadores temen el «gobierno de la multitud». {vL} propone ampliar el sufragio y que la Corona nombre ministros que cuenten con mayoría. {vS} propone que no se toque nada.',
   ops:[
-    {t:'Ampliar el sufragio y hacer responsable al gobierno ante el Parlamento.', v:'L', reg:1, e:{P:+2,L:+2}, x:'Se promulga una nueva ley electoral. En las urnas aparecen por primera vez los zapateros y los tipógrafos.'},
+    {t:'Ampliar el sufragio y hacer responsable al gobierno ante {camara}.', v:'L', reg:1, e:{P:+2,L:+2}, x:'Se promulga una nueva ley electoral. En las urnas aparecen por primera vez los zapateros y los tipógrafos.'},
     {t:'Una reforma limitada: censo reducido y presupuesto en común.', v:'B', e:{L:+2,P:+1,B:+2}, x:'Una concesión suficiente para calmar, insuficiente para satisfacer.'},
     {t:'Resistir: reforzar el voto censitario.', v:'S', e:{S:+2,A:+1,L:-3,P:-4,pr:+5}, x:'El censo se endurece. Los clubes políticos pasan a la clandestinidad.'}
   ]});
 
 ev({ id:'parlamentarismo', tit:'La responsabilidad ministerial', tipo:'pol', ic:'ley', a:[1870,1950], rg:[2,2], w:1.4, cd:6,
-  txt:'Los partidos reclaman que los ministros respondan ante el Parlamento y no ante la Corona. Los viejos cortesanos recuerdan que un rey que renuncia a nombrar a sus ministros es un rey que renuncia a casi todo. {vL} asegura que «una Corona que sabe retirarse a tiempo puede quedarse para siempre».',
+  txt:'Los partidos reclaman que los ministros respondan ante {camara} y no ante la Corona. Los viejos cortesanos recuerdan que un rey que renuncia a nombrar a sus ministros es un rey que renuncia a casi todo. {vL} asegura que «una Corona que sabe retirarse a tiempo puede quedarse para siempre».',
   ops:[
-    {t:'Aceptar la responsabilidad ministerial.', v:'L', reg:1, e:{L:+3,P:+2}, x:'En el discurso del trono se lee una frase nueva: «Mis ministros responden ante el Parlamento». Es una revolución, en letra pequeña.'},
+    {t:'Aceptar la responsabilidad ministerial.', v:'L', reg:1, e:{L:+3,P:+2}, x:'En el discurso del trono se lee una frase nueva: «Mis ministros responden ante {camara}». Es una revolución, en letra pequeña.'},
     {t:'Aplazar: hacer reformas parciales sin reconocer el principio.', v:'B', e:{L:-1,P:-1}, az:[{p:.3,e:{pr:+5,L:-2},x:'La oposición presenta una moción de censura que no puedes ignorar.'}], x:'Se reforma sin reformar. La oposición se impacienta.'},
-    {t:'Rechazar: la Corona nombra a sus ministros.', v:'S', e:{S:+2,A:+2,L:-4,P:-4,pr:+6}, x:'El conflicto con el Parlamento se enquista.'}
+    {t:'Rechazar: la Corona nombra a sus ministros.', v:'S', e:{S:+2,A:+2,L:-4,P:-4,pr:+6}, x:'El conflicto con {camara} se enquista.'}
   ]});
-
-ev({ id:'crisis_ministerial', tit:'Cae el gobierno', tipo:'pol', ic:'sobre', a:[1850,2026], rg:[2,3], w:1.3, cd:6,
-  txt:'El gobierno ha perdido una votación decisiva y ha presentado la dimisión. El jefe de la oposición pide ser llamado. Los notables piden un gobierno de concentración. El jefe del gobierno saliente pide la disolución de las cámaras. {vL} te trae un listado de nombres, y todos, a su manera, tienen razón.',
-  ops:(E,ctx)=>{
-    const ops=[
-      {t:'Llamar al líder de la oposición y encargarle el gobierno.', v:'L', e:{L:+2,P:+1}, x:'El nuevo presidente del Consejo jura. El saliente se retira con sonrisas y rencores.', fx:E=>{ const alt=Object.keys(D.EP.GOB).filter(k=>k!==E.gob && E.anio>=D.EP.GOB[k].desde && E.anio<=D.EP.GOB[k].hasta); if(alt.length) S.Regimen.setGob(E,U.pick(E,alt)); }},
-      {t:'Mantener al gobierno saliente con una reorganización.', v:'S', e:{S:+1,L:-2,pr:+2}, x:'Los mismos ministros con otras carteras. La oposición se indigna.'}
-    ];
-    ops.push({t:'Formar un gabinete de técnicos y personalidades.', v:'B', e:{B:+3,L:-1,P:-1}, x:'Un gobierno gris, con buen currículo y poco carisma.', fx:E=>{ S.Regimen.setGob(E,'orden'); }, cond:E=>E.anio>=1900});
-    if(E.reg===2) ops.push({t:'Disolver las cámaras y convocar elecciones.', v:'P', e:{L:-1,P:+1,pr:+2}, x:'Nuevas urnas, nuevas esperanzas.', fx:E=>{ if(E.parl) E.parl.prox=E.anio+1; }});
-    return ops;
-  }});
 
 ev({ id:'veto_ley', tit:'Una ley que repugna a la conciencia', tipo:'pol', ic:'ley', a:[1860,2026], rg:[2,4], w:.9, cd:20,
   txt:(E)=>{
     const y=E.anio;
     const ley = y<1920 ? 'el matrimonio civil obligatorio' : y<1990 ? 'el divorcio' : 'la eutanasia y el aborto';
-    return 'El Parlamento ha aprobado una ley sobre '+ley+'. A la Corona le toca sancionarla. {vA} asegura que firmarla es un pecado. {vL} asegura que no firmarla es otro, de un tipo distinto. {vP} calcula los titulares de ambas opciones.';
+    return 'Sale {delCamara} una ley sobre '+ley+'. A la Corona le toca sancionarla. {vA} asegura que firmarla es un pecado. {vL} asegura que no firmarla es otro, de un tipo distinto. {vP} calcula los titulares de ambas opciones.';
   },
   ops:(E,ctx)=>[
-    {t:'Sancionar la ley: la Corona no se opone a la voluntad del Parlamento.', v:'L', e:{L:+3,P:+2,A:-4,m:+1}, x:'La firma se estampa con una mano que no tiembla. Un obispo cierra su sede en señal de duelo.'},
-    {t:E.reg>=3?'Acción de oro: negarse a firmar «por razones de conciencia».':'Vetar la ley y devolverla al Parlamento.', v:'A', oro:E.reg>=3, e:{A:+5,L:E.reg>=3?-8:-4,P:E.reg>=3?-5:-3,S:+1,es:E.reg>=3?+6:+2,m:E.reg>=3?-1:0},
-     x:E.reg>=3?'Es una prerrogativa que existe y no debe usarse. El Parlamento resuelve el problema: declara que el rey «no puede reinar» durante veinticuatro horas, firma la ley sin él y lo restituye.':'El veto se interpreta como lo que es: un aviso de que la Corona aún cuenta.'},
+    {t:'Sancionar la ley: la Corona no se opone a la voluntad {delCamara}.', v:'L', e:{L:+3,P:+2,A:-4,m:+1}, x:'La firma se estampa con una mano que no tiembla. Un obispo cierra su sede en señal de duelo.'},
+    {t:E.reg>=3?'Acción de oro: negarse a firmar «por razones de conciencia».':'Vetar la ley y devolverla {alCamara}.', v:'A', oro:E.reg>=3, e:{A:+5,L:E.reg>=3?-8:-4,P:E.reg>=3?-5:-3,S:+1,es:E.reg>=3?+6:+2,m:E.reg>=3?-1:0},
+     x:E.reg>=3?'Es una prerrogativa que existe y no debe usarse. La solución sale {delCamara}: se declara que el rey «no puede reinar» durante veinticuatro horas, se firma la ley sin él y se le restituye.':'El veto se interpreta como lo que es: un aviso de que la Corona aún cuenta.'},
     {t:'Pedir una segunda lectura con enmiendas.', v:'B', e:{L:+1,A:-1}, x:'El texto se suaviza lo justo para que todos puedan decir que han ganado.'}
-  ]});
-
-ev({ id:'crisis_institucional', tit:'Un parlamento sin mayoría', tipo:'pol', ic:'urna', a:[1920,2026], rg:[3,4], w:.9, cd:12,
-  txt:'Las urnas no han dado mayoría a nadie. Tres meses de negociaciones han fracasado y los líderes de los partidos se echan la culpa unos a otros. Una nueva elección parece inevitable. Los ciudadanos dudan de que el sistema funcione. {vL} te recuerda que la Constitución sólo te asigna un papel: proponer un candidato.',
-  ops:[
-    {t:'Proponer al líder de la lista más votada.', v:'L', e:{L:+2}, az:[{p:.5,e:{L:+3,pr:-4},x:'El candidato logra la investidura tras dos votaciones.'},{p:.3,e:{L:-2,pr:+4},x:'El candidato fracasa en la investidura. Se vuelve a empezar.'}], x:'Una ronda de consultas, una propuesta y una votación.'},
-    {t:'Pedir a los partidos que busquen un candidato de consenso.', v:'P', e:{L:+2,P:+1}, az:[{p:.45,e:{L:+3},x:'Surge un candidato de consenso, discreto y capaz.'}], x:'Los partidos aceptan, a regañadientes, buscar una salida.'},
-    {t:'Convocar nuevas elecciones sin proponer a nadie.', v:'S', e:{L:-1,P:-2,pr:+2}, x:'Las urnas se vuelven a abrir. La participación baja.', fx:E=>{ if(E.parl) E.parl.prox=E.anio+1; }}
   ]});
 
 /* ═════════ DISCURSOS Y VIDA PÚBLICA ═════════ */

@@ -112,6 +112,7 @@ T.cerrar = function(E){
   const pa=S.Patri.anio(E);
   if(rein){
     S.Regimen.deriva(E);
+    if(S.Parl) S.Parl.cierre(E);
     S.Socios.presion(E);
     S.Socios.anio(E);
     if(E.reg>=0 && U.chance(E,S.Patri.pEscandalo(E))) EV.encolar(E,'cuenta_exterior',{},7);
@@ -162,17 +163,7 @@ T.cerrar = function(E){
   });
   al.nacen.forEach(n=>{ GA.add(E,'Nace la Casa de '+n.h.n,n.txt+' ('+n.h.reino+').','mundo',2); });
   /* gobierno y urnas */
-  if(E.fase==='reinando' && E.reg>=2 && E.parl && E.anio>=E.parl.prox){
-    const prev=E.gob, k=S.Regimen.eleccion(E);
-    if(k===prev){
-      GA.add(E,'Las urnas confirman al gobierno','La mayoría de '+S.Regimen.nombreGob(E,k).toLowerCase()+' revalida su mandato.','politica',2);
-      S.Cronica.anota(E,'eleccion','Elecciones: se confirma el gobierno de '+S.Regimen.nombreGob(E,k).toLowerCase()+'.',1);
-      E.rei.pr=Math.max(0,E.rei.pr-2);
-    } else {
-      GA.add(E,'Elecciones: gana '+S.Regimen.nombreGob(E,k).toLowerCase(),'Las urnas cambian la mayoría. Corresponde a la Corona encargar el gobierno.','politica',3);
-      EV.encolar(E,'encargo_gobierno',{extra:{mayoria:k, gobNuevo:S.Regimen.nombreGob(E,k), gobViejo:S.Regimen.nombreGob(E,prev)}},7);
-    }
-  }
+  if(E.fase==='reinando' && E.reg>=1 && S.Parl) S.Parl.apertura(E);
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);
   /* pruebas del siglo programadas */

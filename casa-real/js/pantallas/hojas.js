@@ -19,6 +19,8 @@ P.evento = function(E,pend){
   const cuerpo=h('div.card.papel',h('div.txt',UI.parrafos(pend.txt)));
   if(pend.info) cuerpo.appendChild(h('div.info',pend.info));
   nodos.push(cuerpo);
+  if(pend.vista==='hemiciclo' && P.vistaHemiciclo){ const vh=P.vistaHemiciclo(E); if(vh) nodos.push(vh); }
+  if(pend.vista==='campana' && P.vistaCampana){ const vc=P.vistaCampana(E); if(vc) nodos.push(vc); }
   if(esPrueba){
     const def=D.EVID[pend.id], f=S.Crisis.fuerza(E,def,null), a=S.Crisis.amenaza(E,def,null);
     nodos.push(h('div.card',
@@ -65,6 +67,7 @@ P.resultadoAccion = function(E,res){
     h('div.cab',h('div.ico',UI.ic(res.ic||'corona',24)),h('div.sp',h('small','Audiencia'),h('h2',res.tit))),
     res.elegida?h('div.info',res.elegida):null,
     res.x?h('div.card.papel',h('div.txt',UI.parrafos(res.x))):null,
+    res.ref?h('div.card',h('div.big.oro',{style:{textAlign:'center'}},U.fmt(res.ref.pct,1)+' %'),h('div.muted.ui',{style:{textAlign:'center'}},res.ref.ok?'a favor de la Corona':'a favor de la Corona: no basta')):null,
     UI.delta(res.delta),
     h('button.btn.blk',{style:{marginTop:'14px'},onclick:()=>C.App.continuar()},'Aceptar'));
 };
@@ -165,7 +168,8 @@ P.ayuda = function(){
     sec('Las pruebas del siglo','Hay fechas fijas (1820, 1830, 1848, 1914…) en que el mundo examina a las coronas. Se superan según la confianza de los socios y la amenaza del momento. Perder una prueba mortal puede acabar con tu reinado.'),
     sec('El trinquete del régimen','Puedes ceder poder: carta otorgada, monarquía constitucional, parlamentaria, ceremonial. Cada paso te protege de las revoluciones y te quita palancas, y no tiene vuelta atrás. Ir muy por delante de tu siglo enfurece a la reacción; ir por detrás alimenta a la calle.'),
     sec('La familia','La sangre importa. Cada persona tiene rasgos, salud y una educación. Las bodas traen aliados y a veces una enfermedad hereditaria que se agrava con la consanguinidad. Sin heredero se abre una disputa; sin sangre, la Casa se extingue.'),
-    sec('El exilio','Si cae la Corona, la partida no termina: la Casa pasa a ser una pretendiente. Con memoria, apoyo y dinero puede aprovechar las crisis de la república y volver. O ser olvidada.'),
+    sec('El Parlamento y el gobierno','Con la primera Carta nace una cámara; con el sufragio ampliado, un gobierno que responde ante ella. Cada cierto tiempo hay elecciones y, según cómo caigan los escaños, la Corona encarga el gobierno a la primera fuerza o a quien sume mayoría. Al frente del gobierno está una persona (presidente del Consejo, primer ministro, canciller…) con su carácter, su partido y su confianza en ti. Cada año tienes la audiencia semanal con él, y no gasta audiencias: ahí ejerces los tres derechos de la Corona según Bagehot, aconsejar, animar y advertir. Si pides demasiado a quien no te tiene confianza, te rechaza. El soberano que no escucha, se queda sin gobierno que le escuche.'),
+    sec('El exilio y la Empresa de la Restauración','Si cae la Corona, la partida no termina: la Casa pasa a ser una pretendiente. Con memoria, apoyo y dinero puede aprovechar las crisis de la república y volver. O ser olvidada. Y puede financiar su regreso como si fuese una sociedad anónima: capitalizar una Legión, una conjura de oficiales y un partido monárquico; emitir títulos entre los leales (hoy cobras, el día de la vuelta pagas); y por fin elegir cómo volver: un golpe, un referéndum o una expedición armada. Cada operación se juega con probabilidades que ves antes de decidir, y la república tiene más puntos débiles cuando está en crisis.'),
     h('button.btn.blk',{onclick:()=>UI.cerrarHoja()},'Entendido'));
 };
 })();

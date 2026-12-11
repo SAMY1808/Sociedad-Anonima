@@ -88,15 +88,22 @@ P.despacho = function(E){
   const pc=pendientesCasa(E);
   if(pc.length && E.aud>0) el.appendChild(h('div.card',h('h3',UI.ic('cuna',15),'En la familia'),pc.map(x=>h('div.row',{style:{padding:'4px 0'}},UI.ic(x.ic,16),h('span.sp',F.nombreCompleto(E,x.p)+' '+x.t),h('button.btn.ghost.sm',{onclick:()=>C.App.verPersona(x.p.id)},'Ver')))));
 
+  /* la audiencia semanal con quien preside el gobierno */
+  if(E.fase==='reinando' && P.semanal){ const sm=P.semanal(E); if(sm) el.appendChild(sm); }
+
+  /* la Empresa de la Restauración (sólo en el exilio) */
+  if(E.fase==='exilio' && P.empresa){ const em=P.empresa(E); if(em) el.appendChild(em); }
+
   /* audiencias */
   const max=S.Tiempo.audiencias(E);
   const cats=AC.CATS;
   const lista=AC.lista(E);
-  const cat=UI.catActiva&&cats.some(c=>c.k===UI.catActiva)?UI.catActiva:(lista.some(a=>a.cat==='gob')?'gob':cats[0].k);
+  const catsDisp=cats.filter(c=>lista.some(a=>a.cat===c.k));
+  const cat=UI.catActiva&&catsDisp.some(c=>c.k===UI.catActiva)?UI.catActiva:(E.fase==='exilio'&&catsDisp.some(c=>c.k==='emp')?'emp':(catsDisp.some(c=>c.k==='gob')?'gob':(catsDisp[0]||cats[0]).k));
   const aud=h('div.aud',{'aria-label':E.aud+' audiencias'});
   for(let i=0;i<Math.max(max,E.aud);i++) aud.appendChild(h('i'+(i<E.aud?'.f':'')));
   const card=h('div.card',h('h3',UI.ic('sobre',15),'Audiencias',h('span.sp'),aud,h('span.muted.ui',{style:{textTransform:'none',letterSpacing:0,fontSize:'.82rem'}},E.aud+' de '+max)));
-  card.appendChild(h('div.cats',cats.map(c=>{ const n=lista.filter(a=>a.cat===c.k&&!a.dis).length; return h('button'+(c.k===cat?'.on':''),{onclick:()=>{ UI.catActiva=c.k; C.App.refrescar(); }},UI.ic(c.ic,15),c.n,n?h('span',{style:{opacity:.7}},n):null); })));
+  card.appendChild(h('div.cats',catsDisp.map(c=>{ const n=lista.filter(a=>a.cat===c.k&&!a.dis).length; return h('button'+(c.k===cat?'.on':''),{onclick:()=>{ UI.catActiva=c.k; C.App.refrescar(); }},UI.ic(c.ic,15),c.n,n?h('span',{style:{opacity:.7}},n):null); })));
   const vis=lista.filter(a=>a.cat===cat).sort((a,b)=>(a.dis?1:0)-(b.dis?1:0));
   if(!vis.length) card.appendChild(h('div.muted',{style:{padding:'8px 0'}},'No hay audiencias de este tipo en esta época.'));
   vis.forEach(a=>{
@@ -163,7 +170,8 @@ P.corona = function(E){
     el.appendChild(h('div.card.claret',h('h3',UI.ic('maleta',15),'La Casa en el exilio'),
       h('div.muted',{style:{marginBottom:'8px'}},'Desde '+x.desde+', en '+x.pais+'. Cayó por '+x.causa+'.'),
       [['Memoria','memoria','Cuánto se acuerda el país de la Corona'],['Apoyo','apoyo','Monárquicos dispuestos a actuar'],['Estabilidad de la república','rep','Cuando baja, se abre una ventana de restauración']].map(a=>h('div.barr',h('span',{style:{width:'110px',fontSize:'.8rem'}},a[0]),UI.meter(x[a[1]],{color:a[1]==='rep'?'var(--L)':'var(--oro)'}),h('b',Math.round(x[a[1]])))),
-      h('div.muted.ui',{style:{fontSize:'.84rem',marginTop:'6px'}},'Mantén viva la memoria con audiencias de exilio y espera a que la república tropiece.')));
+      h('div.muted.ui',{style:{fontSize:'.84rem',marginTop:'6px'}},'Mantén viva la memoria con audiencias de exilio y espera a que la república tropiece, o financia tú mismo el regreso con la Empresa de la Restauración.')));
+    const em=P.empresa?P.empresa(E,{mini:true}):null; if(em) el.appendChild(em);
   } else {
     /* régimen */
     const R=D.EP.REG[E.reg], ideal=D.EP.regIdeal(E.anio), ad=S.Crisis.adelanto(E);
@@ -179,11 +187,11 @@ P.corona = function(E){
       h('div.chips',{style:{marginTop:'8px'}},h('span.chip.'+aviso[0],aviso[1])));
     if(E.reg>=2 && E.gob){
       rg.appendChild(h('hr.f'));
-      rg.appendChild(h('div.kv',h('span','Gobierno'),h('b',D.EP.nomGob(E.gob,E.anio))));
+      rg.appendChild(h('div.kv',h('span','Orientación del gobierno'),h('b',D.EP.nomGob(E.gob,E.anio))));
       rg.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem'}},D.EP.GOB[E.gob].d));
-      if(E.parl) rg.appendChild(h('div.kv',h('span','Próximas elecciones'),h('b',E.parl.prox)));
     }
     el.appendChild(rg);
+    const pc=P.parlamento?P.parlamento(E):null; if(pc) el.appendChild(pc);
   }
 
   /* socios (en el exilio quedan congelados al caer y no mueven nada) */

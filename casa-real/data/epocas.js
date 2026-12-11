@@ -95,7 +95,7 @@ EP.VOCES = {
   A:[[1815,{rol:'confesor',art:'el',sx:'M'}],[1860,{rol:'obispo',art:'el',sx:'M'}],[1960,{rol:'cardenal',art:'el',sx:'M'}],[1995,{rol:'capellán de la Casa',art:'el',sx:'M'}]],
   S:[[1815,{rol:'general',art:'el',sx:'M'}],[1945,{rol:'ministro de Defensa',art:'el',sx:'M'}],[2000,{rol:'jefa del Estado Mayor',art:'la',sx:'F'}]],
   B:[[1815,{rol:'banquero',art:'el',sx:'M'}],[1920,{rol:'gobernador del Banco',art:'el',sx:'M'}],[1990,{rol:'asesora financiera',art:'la',sx:'F'}]],
-  L:[[1815,{rol:'canciller',art:'el',sx:'M'}],[1870,{rol:'presidente del Consejo',art:'el',sx:'M'}],[1950,{rol:'primer ministro',art:'el',sx:'M'}],[2000,{rol:'jefa de gabinete',art:'la',sx:'F'}]],
+  L:[[1815,{rol:'jurista de cámara',art:'el',sx:'M'}],[1870,{rol:'ministro de Justicia',art:'el',sx:'M'}],[1950,{rol:'presidente del Consejo de Estado',art:'el',sx:'M'}],[2000,{rol:'jefa del gabinete jurídico',art:'la',sx:'F'}]],
   P:[[1815,{rol:'cronista',art:'el',sx:'M'}],[1880,{rol:'periodista',art:'el',sx:'M'}],[1960,{rol:'jefe de prensa',art:'el',sx:'M'}],[1995,{rol:'directora de comunicación',art:'la',sx:'F'}]]
 };
 EP.voz = function(k,y){ return U.paso(EP.VOCES[k], y); };

@@ -33,7 +33,12 @@ RG.reformar = function(E,motivo){
   E.reg++; E.regDesde=E.anio;
   const ur=E.casa.reyes[E.casa.reyes.length-1]; if(ur && ur.hasta==null) ur.refs=(ur.refs||0)+1;
   E.f['reg'+E.reg] = E.anio;
-  if(E.reg>=2 && !E.gob){ E.gob='orden'; E.parl={mayoria:'orden', prox:E.anio+U.ri(E,4,6)}; }
+  /* la Carta crea una cámara; con el régimen constitucional nace un gobierno responsable de verdad */
+  if(E.reg>=1 && S.Parl){
+    if(!E.parl) S.Parl.crear(E);
+    else S.Parl.asegurar(E);
+  }
+  if(E.reg>=2 && !E.gob){ E.gob=(E.parl&&E.parl.pm&&E.parl.pm.k)||'orden'; E.gobDesde=E.anio; if(!E.parl) E.parl={mayoria:E.gob, prox:E.anio+U.ri(E,4,6)}; }
   if(E.reg===3) E.f.respMin=E.anio;
   S.Socios.golpe(E,{P:+5,L:+3,A:-4,S:-4},'Reforma del régimen');
   E.rei.pr = Math.max(0, E.rei.pr-10);
@@ -71,29 +76,13 @@ RG.deriva = function(E){
   if(disp.indexOf(E.prog.fomento)<0) E.prog.fomento = disp.indexOf('educacion')>=0?'educacion':disp[0];
 };
 
-/* elecciones: qué mayoría sale */
-RG.eleccion = function(E){
-  const y=E.anio, ep=D.EP, dem=ep.dem(y), r=E.rei;
-  const w={
-    orden:   1.0 + (r.ec>55?.5:0) + (E.pil.A>55?.3:0),
-    reforma: .9 + (E.pil.L>50?.4:0) + (r.pg>50?.3:0),
-    progreso:(y>=1880? .5 + (E.pil.P<45?.9:0) + dem*.6 + (r.ec<45?.5:0) : 0),
-    nacion:  (y>=1860? .3 + (E.pil.S<45?.3:0) + (r.pr>50?.7:0) + (r.gu>0?.6:0) : 0),
-    reaccion:(y<=1960? .45 + (r.pr>55?.6:0) - dem*.5 : 0)
-  };
-  const ks=Object.keys(w).filter(k=>w[k]>0);
-  const k=U.pesada(E,ks,x=>w[x]);
-  E.parl = E.parl||{};
-  E.parl.mayoria=k;
-  E.parl.prox = y + U.ri(E,4,5);
-  E.parl.ultima = y;
-  return k;
-};
 RG.nombreGob = (E,k)=> D.EP.nomGob(k||E.gob, E.anio);
-RG.setGob = function(E,k){
+RG.setGob = function(E,k,o){
   if(!D.EP.GOB[k]) return;
-  E.gob=k; E.gobDesde=E.anio;
-  S.Cronica.anota(E,'gobierno','Gobierno de '+RG.nombreGob(E,k).toLowerCase()+'.',1);
+  if(E.reg>=2){ E.gob=k; E.gobDesde=E.anio; }
+  /* con Parlamento, el gobierno tiene presidente, coalición y estabilidad */
+  if(S.Parl && E.reg>=1) S.Parl.formar(E,k,o);
+  if(E.reg>=2) S.Cronica.anota(E,'gobierno','Gobierno de '+RG.nombreGob(E,k).toLowerCase()+'.',1);
 };
 
 /* ¿cómo se llama el año de gobierno? para la ficha del Reino */

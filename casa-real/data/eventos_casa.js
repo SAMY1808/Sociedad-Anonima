@@ -175,7 +175,7 @@ ev({ id:'fondo_inversion', tit:'El fondo de inversión', tipo:'pat', ic:'moneda'
   txt:'Un fondo de inversión de renombre propone gestionar el patrimonio de la Casa con un estilo moderno: diversificado, global y confidencial. {vB} se frota las manos. {vL} advierte de que lo confidencial, en una casa reinante, es sinónimo de «cuenta exterior».',
   ops:[
     {t:'Aceptar el fondo: diversificar con prudencia.', v:'B', e:{cx:-.1,pat:{empresas:+.6,exterior:+.3}}, x:'El patrimonio se gestiona desde un edificio de cristal. Los rendimientos mejoran.'},
-    {t:'Aceptar con transparencia total y supervisión del Parlamento.', v:'L', e:{L:+2,P:+1,pat:{empresas:+.4}}, x:'Las cuentas se publican cada trimestre. Los asesores se aburren.'},
+    {t:'Aceptar con transparencia total y supervisión {delCamara}.', v:'L', e:{L:+2,P:+1,pat:{empresas:+.4}}, x:'Las cuentas se publican cada trimestre. Los asesores se aburren.'},
     {t:'Rechazar: el patrimonio se queda donde está.', v:'A', e:{}, x:'La Casa mantiene su gestión clásica. Un poco menos rentable, un poco más tranquila.'}
   ]});
 
