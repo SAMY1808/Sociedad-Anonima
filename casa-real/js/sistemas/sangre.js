@@ -39,7 +39,7 @@ SG.vivos = E=> SG.circulo(E);
 SG.LIMPIA = 40;   // años seguidos así que premia «Sangre nueva»
 SG.limpia = E=> !SG.vivos(E).some(p=>(p.F||0)>=.0625);
 SG.anio = function(E){
-  if(E.fase!=='reinando') return;
+  if(E.fase!=='reinando'){ if(E.f.limpios) E.f.limpios=0; return; }       // perder el trono corta la racha
   E.f.limpios = SG.limpia(E) ? (E.f.limpios||0)+1 : 0;
 };
 SG.indice = function(E){
