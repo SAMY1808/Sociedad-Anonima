@@ -133,17 +133,67 @@ queda debiendo más (2 → 3,4; 5 → 8,75; 10 → 18 unidades; tope total de 22
 negarlo todo o cortar los lazos). Con partido ≥ 22, república baja en reputación y cuatro años de exilio, puede abrirse un **plebiscito sobre el régimen**.
 Las divisiones también multiplican la probabilidad anual de restauración natural: `×(1 + 0,5·pa/100 + 0,5·co/100)`; el partido, además, reanima la memoria (+0,006·pa al año) y el apoyo.
 
+### 1.10 El Plan de la Corona (la Junta general de socios)
+Reinar al día es fácil de explicar y difícil de jugar: cada año salta un asunto y nadie sabe a dónde va el reino. Desde el tercer año de reinado la
+**Junta general** propone tres *planes* (cinco años, salvo que se diga otra cosa) escogidos entre los que el momento hace urgentes: «Saneamiento de la
+Hacienda», «Cinco balances sin déficit», «Modernización del ejército», «Una Casa sin escándalos», «Preparar al heredero», «Descolonización ordenada»…
+(veinte planes y, además, uno por cada socio cuya brecha con la época sea grande: «Cerrar la brecha del Altar», etc.). Se puede aprobar uno,
+o **gobernar al día** (tres años sin plan).
+
+- Cada plan tiene una **meta medible** (el porcentaje de la deuda sobre los ingresos, la economía, la presión social, el escándalo, el patrimonio…), una pista y
+  una sensación de dificultad (*asequible / exigente / arriesgado*) que sale de lo observado en miles de partidas simuladas (`p0`).
+- Durante los cinco años se pueden **dar impulsos** (acción «Impulsar el plan», hasta cuatro): gastan audiencia y dejan un empujón que dura tres años y se acumula.
+- El último año el plan se **juzga**. Si se cumple hay un premio (los fáciles dan menos —×0,55— y los arriesgados más —×1,3—); si no, un castigo moderado. Dos planes
+  seguidos cumplidos dan la **confianza de la Junta**: una audiencia extra durante tres años.
+- La oferta pondera cada plan por la urgencia (`urg`) y por la brecha del socio al que sirve, y no repite socio en la misma Junta (×0,35).
+
+### 1.11 Guerra y diplomacia
+Las guerras dejan de ser una tirada: son **campañas** con un frente (0–100) que avanza o retrocede cada año.
+`ventaja = 0,40·ejército + 0,30·Espada + 0,12·economía + 8 − fuerza del rival + extras` (las pruebas históricas usan la fuerza y la amenaza de la propia prueba);
+cada año el frente se mueve `ventaja·0,9/duración + N(0,1)·14/√duración`. Con el frente ≥ 55 se gana, ≤ 45 se pierde (las guerras históricas casi no admiten tablas: 51,5 / 48,5), se desmorona a 12 y se dicta la paz con
+88. Tipos: *conflicto fronterizo* (1–2 años), *de ultramar* (2–3), *con un vecino* (2–3, letal), *de coalición* (1–2) y *mundial* (4–6, letal).
+- **Qué se puede hacer durante la guerra**: movilizar (hasta 3 niveles, +6 de ventaja cada uno y más gasto), poner **al rey** o a **un príncipe** al frente (+5/+2; el rey muere en combate un 5 % al año y el príncipe un 10 %, con gloria),
+  pedir **ayuda de un protector** (+6) o negociar la paz (el tratado cuesta o gana territorio, prestigio y colonias según el frente).
+- **Pactos de defensa** con casas reinantes del Almanaque (hasta dos, 25 años): ellas pueden pedirte ayuda en su guerra (y una negativa tiene precio) y combaten a tu lado en las tuyas (+4 cada una).
+- Los vecinos con peor relación son los enemigos más probables; una derrota letal puede costar la Corona. La Gaceta, la crónica y el Reino → Potencias («Pactos y guerras») cuentan lo que pasa.
+
+### 1.12 La Corte
+Cada socio tiene a **su hombre en palacio** (el confesor, el general, el banquero, el jurista, el cronista…), con nombre, edad y tres rasgos de 0 a 100:
+**talento**, **lealtad** y **ambición**. Un cortesano aporta o resta a *su* socio un efecto continuo (hasta ±3,0 sobre el objetivo del socio):
+`efecto = 3·(talento − 50)/50·(0,4 + 0,6·lealtad/100)`, y si la lealtad cae por debajo de 25 sabotea (−1,4).
+- La lealtad deriva con la satisfacción del socio (si el pilar está bien atendido, sube) y la ambición con lo poco que tiene que ganar; con 66+ años pueden retirarse o morir.
+- **Sucesos** (hasta uno al año, `P_SUCESO` = 0,17): conspiración, escándalo, pretensión de un título, consejo oportuno, metedura de pata, rivalidad entre dos voces y las
+  *memorias* de un cesado rencoroso. Se pondera por los rasgos: los ambiciosos y desleales conspiran, los talentosos aconsejan, los mediocres meten la pata.
+- **Honrar** (audiencia, 2 años de enfriamiento): sube la lealtad y baja la ambición. **Relevar**: tres candidatos (el técnico, el fiel, el hombre de otro socio); destituir con rencor
+  deja un *cesado con memoria* (hasta seis) que puede publicar sus memorias. Una Corte nueva con cada reinado (parte de la vieja guardia sigue y su lealtad se reinicia).
+- La pestaña **Casa → Corte** muestra cada voz con talento y lealtad en palabras («Eficaz», «Dudoso», «Hostil») y el aviso «En palacio se murmura» del Despacho avisa de quien conspira.
+
+### 1.13 Logros y Panteón de dinastías
+Treinta y seis logros en ocho familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
+algunos se ganan en un año concreto («Un siglo en el trono», «Planificación quinquenal»), otros al final («Sin una grieta», «Hasta hoy»). Al desbloquearlos sale un aviso y la pestaña **Libro → Memoria**
+los lista por familias. Cada partida terminada deja una ficha en el **Panteón de dinastías** (las 24 mejores por puntuación, con sus dos reyes más largos y el número de logros).
+Los logros son sólo memoria y orgullo: no alteran ninguna mecánica.
+
+### 1.14 Más vida en el reinado: sucesos nuevos, hitos y cámara alta
+El reinado tenía unos setenta sucesos repartidos entre doscientos años; ahora hay **veinticuatro más** (`data/eventos_reinado2.js`): el cólera (1830–1895), inundaciones, un incendio en palacio, el voto de las mujeres,
+la ley de sindicatos, la escuela obligatoria, el seguro social, un periodista incómodo, unos Juegos, giras, un impostor que reclama el trono, un duelo, un espía en la antecámara, una cumbre de soberanos,
+la ayuda a un país vecino, una visita del Papa…, y cuatro **hitos con fecha** que salen siempre que reine la Casa: los primeros aviadores (1910), la gripe (1918), la tumba del soldado desconocido (1921) y la radio (1926).
+- **Cámara alta.** Con carta otorgada o régimen constitucional existe una *cámara de notables* de fondo (el Senado, la Cámara de los Pares o el Consejo de los Cantones según el escenario): bloquea un presupuesto (y la Corona puede
+  hacer una *hornada* de nuevos miembros), un veterano ofrece su bloque de votos a cambio de un título, se debate su reforma y la Corona nombra un escaño vitalicio (obispo, general, banquero, científico o dirigente obrera). No tiene escaños: no altera la calibración del Parlamento.
+- **Menos repetición.** El sorteo de sucesos tiene ahora *fatiga*: cada vez que sale uno, pesa `1/(1 + 0,4·veces)` en el sorteo de ese año, y los que aún no han salido pesan ×1,3. Los eventos familiares que más se repetían
+  (el tutor, la propuesta de matrimonio, la boda plebeya, el hijo rebelde, las andanzas del príncipe) tienen además enfriamientos más largos.
+
 ## 2. Estructura técnica (mismo planteamiento que Curul)
 
 ```
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa}
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · logros · eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · crisis · exilio · empresa · cronica · gaceta · guardado · acciones · tiempo
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa · plan · guerra · cronica · gaceta · guardado · logros · acciones · tiempo
 ├── js/ui/       ui · heraldica · graficos (incluye el hemiciclo)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · memoria
 ├── js/app.js
 ├── tools/       headless · prueba · simular (bots) · diag · textos
 └── docs/DISENO.md
@@ -159,7 +209,9 @@ casa-real/
 ## 3. Turno (un año)
 
 1. **Inicio de año**: familia (edades, muertes, nacimientos, matrimonios, sucesión) → mundo (casas que caen, marcas) →
-   pruebas fijas → crisis si procede → **Parlamento** (urnas, encargos de gobierno, relevo del presidente) → eventos del año → Gaceta.
+   **Parlamento** (urnas, encargos de gobierno, relevo del presidente) → **Plan** (balance y nueva Junta) → **Guerra** (un año de campaña o la llamada de un pacto) →
+   **Corte** (lealtades, retiros, un suceso como mucho) → **logros** → pruebas fijas e hitos con fecha → crisis si procede → eventos del año → Gaceta.
+   Los cuatro sistemas nuevos van envueltos en `T.seguro`: si uno falla, el año se cierra igual y el fallo queda en `S.Tiempo.errores` (los bots lo cuentan).
    En el exilio, en su lugar: república y ventana de restauración → **Empresa** (decaimiento de divisiones, campaña, fugas) → eventos del año.
 2. **Despacho**: resuelves asuntos y gastas **audiencias** (2–4 al año reinando, 2 en el exilio) en acciones. La **audiencia semanal con el
    presidente** del gobierno es aparte y no gasta audiencia. En el exilio, la categoría «La Empresa» agrupa las inversiones y las operaciones.
@@ -224,14 +276,14 @@ Objetivo: que un jugador atento llegue a 2026 reinando casi siempre, que uno dis
 
 | Bot · dificultad | Partidas | Reinan en 2026 | Casa viva en 2026 | Finales |
 |---|---|---|---|---|
-| sabio · histórica | 48 | 39 (81 %) | 48 | 27 reinante · 12 restaurada · 9 pretendiente |
-| aleatorio · histórica | 96 | 39 (41 %) | 94 | 55 pretendiente · 38 restaurada · 1 reinante · 1 extinta · 1 olvido |
-| pasivo · histórica | 24 | 0 | 0 | 23 olvido · 1 extinta (todas caen antes de 1900 y no hacen nada por volver) |
-| sabio · sangrienta | 24 | 12 (50 %) | 24 | 3 reinante · 9 restaurada · 12 pretendiente |
-| sabio · cortesana | 12 | 11 (92 %) | 12 | 8 reinante · 3 restaurada · 1 pretendiente |
+| sabio · histórica | 48 | 41 (85 %) | 48 | 27 reinante · 14 restaurada · 7 pretendiente |
+| aleatorio · histórica | 1536 | 783 (51 %) | 1432 (93 %) | 649 pretendiente · 774 restaurada · 9 reinante · 52 olvido · 51 extinta · 1 ruina |
+| pasivo · histórica | 24 | 1 | 3 | 20 olvido · 2 pretendiente · 1 extinta · 1 restaurada (casi todas caen antes de 1900 y no hacen nada por volver) |
+| sabio · sangrienta | 24 | 13 (54 %) | 24 | 5 reinante · 8 restaurada · 11 pretendiente |
+| sabio · cortesana | 12 | 12 (100 %) | 12 | 10 reinante · 2 restaurada |
 
-«Reinan en 2026» suma `reinante` y `restaurada`. Con el bot sabio, 21 de 48 partidas históricas pasan por alguna caída (la primera, casi siempre en 1820–1866 o en 1914–1939),
-y el régimen medio es ceremonial al final: las reformas llegan, de media, en 1827, 1859, 1907 y 1954. El ruido entre dos tandas de 24 partidas
+«Reinan en 2026» suma `reinante` y `restaurada`. Con el bot sabio, 21 de 48 partidas históricas pasan por alguna caída (la primera, casi siempre en 1820–1883 o en 1923–1945),
+y el régimen acaba siendo parlamentario o ceremonial: las reformas llegan, de media, en 1825, 1857, 1905 y 1966 (la última sólo en 37 de las 48 partidas). El ruido entre dos tandas de 24 partidas
 con el mismo bot es de unos ±8 puntos (el bot sabio mira el futuro con muestras aleatorias): por eso las tandas son de 48.
 
 **El exilio con la Empresa.** El bot sabio vuelve en el 63 % de sus exilios (15 de 24 caídas en 48 partidas) y tarda una mediana de 28 años (de 1 a 158); las vías son:
@@ -245,6 +297,24 @@ En los bots, `apoyo` y `memoria` acaban casi siempre cerca de 100 tras varias d�
 
 **El Parlamento.** En seis partidas aleatorias: 54 elecciones, 8 encargos de gobierno, 4 relevos de presidente y 2 crisis ministeriales. La audiencia semanal mueve poco el resultado
 final (con el bot sabio y sin Empresa, 19 partidas de 24 reinando en 2026 con audiencia frente a 20 de 24 sin ella): es un instrumento fino para empujar una política o ganar confianza, no un botón de victoria.
+
+**Lo que se midió en la v4.** Todas las tandas con la misma semilla inicial (1) para poder compararlas.
+- *Contra la versión anterior* (misma tanda de 1536 partidas del bot aleatorio, histórica): 742 reinan en 2026 (48,3 %) antes y 783 (51,0 %) ahora; puntos medios 932 → 962; cotización final 81 → 82.
+  La Corona sigue cayendo igual de pronto (la primera caída, casi siempre en 1820–1830) y hay algo más de restauraciones. A cambio, el bot aleatorio, que no cuida la memoria de la Casa, deja que se la olvide
+  el doble de veces (52 exilios acaban en «olvido» frente a 25); con el bot sabio no ocurre ni una vez en 48 partidas.
+- *El Plan de la Corona.* El bot sabio resolvió 1572 planes en 48 partidas (unos 33 por partida: uno cada cinco o seis años) y cumplió el 84 %. Entre los que más se adoptan, los más duros son «Modernizar» (58 %), «Paz» (69 %) y «Prestigio» (75 %);
+  los más fáciles, «Imagen» (93 %) y «Fomento» (88 %). Con `NOPLAN=1` el bot ignora la Junta y se mide el efecto de las tareas por separado.
+- *Guerra y diplomacia.* La guerra ya no se juega a una tirada sino a una campaña con frente, desgaste y paz negociada: con las mismas decisiones la derrota baja de 0,39–0,45 a 0,25–0,34 (`WARCAL=1` compara las dos reglas),
+  y el sabio acumula una mediana de 7 victorias y 2 derrotas por partida, y su racha de paz más larga tiene una mediana de 76 años. Los pactos de defensa con otras casas se miden con `NOPACTO=1` (el bot deja de pedirlos).
+- *La Corte* es casi neutral en el equilibrio: con 1536 partidas aleatorias, apagando sus efectos y sus sucesos reinan 731 (47,6 %), y encendida 763 (49,7 %). Sirve sobre todo para dar caras y conflictos a los socios.
+- *Más sucesos, menos repetición.* Hay 108 sucesos de reinado. Con la fatiga (`S.Eventos.FAT = 0,4`, `S.Eventos.NOVEDAD = 1,3`) los más repetidos salen unas 5–7 veces por partida (el tutor 7,5; la propuesta de matrimonio 5,8; la boda plebeya 5,8;
+  el hijo rebelde 5,6; el príncipe 5,4) frente a unas diez antes, y cada partida ve en torno a 63 sucesos distintos de los 132 posibles. Los sucesos raros (el parlamentarismo, el fraude electoral, el cambio de dinastía…) siguen siendo raros a propósito.
+- *Logros.* Con el bot aleatorio se desbloquean 8,2 de 36 por partida y con el sabio 18,0. Los primeros de cada familia los gana casi todo el mundo (el 98 % de las partidas del sabio ganan «Palabra cumplida») y los últimos casi nadie
+  (con el aleatorio, «Casa llena», «Casa de veteranos», «Una gran fortuna», «Dos escudos» y «Planificación quinquenal» no salen ni en una de cada cien partidas); «Una Corona que aún pesa» (llegar a 2026 sin ser ceremonial) sale en el 2 % de las partidas aleatorias.
+  Las magnitudes que miden los logros se pueden ver con `LGSTAT=1`.
+- *Robustez.* Los pasos secundarios del cierre de año (Plan, Guerra, Corte, Logros) van envueltos en `T.seguro`: si uno falla se anota en `T.errores` y el año sigue, así que ninguna partida se queda atascada.
+  `tools/simular.js` imprime «FALLOS SILENCIOSOS» si ocurre alguno (ninguno en las tandas de arriba). Doce partidas guardadas con la versión anterior se abren y se juegan hasta el final con el código nuevo,
+  y tres partidas completas jugadas en un navegador (390 px de ancho) no dejaron un solo error en la consola.
 
 Fortuna a 2026 (patrimonio neto sobre el ingreso base del Estado): mediana ≈ 4,5 con el bot aleatorio y ≈ 5 con el sabio; casi nunca más de 9.
 Parámetros que se pueden ajustar al vuelo con `SET=` en `tools/simular.js`: `S.Socios.K_BRECHA` (3,5), `S.Crisis.HZ` (`c0:80, k:.25, ahead:.05`),

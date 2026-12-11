@@ -15,9 +15,18 @@ PL.cargo = function(E,pm){
   const c=f?ti.cf:ti.cm, art=f?'la':'el';
   return {c, art, t:art+' '+c, T:U.cap(art+' '+c), del:(f?'de la ':'del ')+c, al:(f?'a la ':'al ')+c, nombre:f?ti.f:ti.m};
 };
+/* la cámara alta (sólo como telón de fondo de algunos sucesos): nombre según el escenario */
+PL.ALTA = {
+  continental:{n:'el Senado', del:'del Senado', al:'al Senado', mi:'senador', mis:'senadores'},
+  atlantico:  {n:'la Cámara de los Pares', del:'de la Cámara de los Pares', al:'a la Cámara de los Pares', mi:'par', mis:'pares'},
+  alpino:     {n:'el Consejo de los Cantones', del:'del Consejo de los Cantones', al:'al Consejo de los Cantones', mi:'consejero cantonal', mis:'consejeros cantonales'}
+};
+PL.alta = E=> PL.ALTA[E.meta.esc]||PL.ALTA.continental;
 PL.tokens = function(E){
   const cam=PL.cam(E), pm=E.parl&&E.parl.pm, cg=PL.cargo(E,pm);
+  const alt=PL.alta(E);
   return { camara:cam.n, Camara:U.cap(cam.n), delCamara:cam.del, alCamara:cam.al,
+    alta:alt.n, Alta:U.cap(alt.n), delAlta:alt.del, alAlta:alt.al, miAlta:alt.mi, misAlta:alt.mis,
     cargoPM:cg.c, pmT:cg.t, PmT:cg.T, delPm:cg.del, alPm:cg.al,
     pm: pm?pm.n:'el presidente', pmN: pm? cg.t+' '+pm.n : 'el jefe del gobierno', delPmN: pm? cg.del+' '+pm.n : 'del jefe del gobierno',
     partidoGob: E.gob ? D.EP.nomGob(E.gob,E.anio) : '' };

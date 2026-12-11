@@ -309,6 +309,7 @@ function jugar(i){
   const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif,seed});
   const rnd=U.mulberry(seed*9301+49297);
   REAL=E; VIASLOG=[]; EVCNT={}; PLST={};
+  const sf0=S.Tiempo.errores.length;
   let guard=0; const info={seed,esc,fu,caidas:[],regs:{},ev:0,fallas:[]};
   let ultFase=E.fase;
   while(E.fase!=='fin' && guard++<400){
@@ -321,11 +322,29 @@ function jugar(i){
     for(let r=1;r<=4;r++) if(E.reg>=r && info.regs[r]==null) info.regs[r]=E.anio;
     if(process.env.LOGP && E.fase==='exilio' && E.ex && E.ex.emp){ const m=E.ex.emp, EM=S.Empresa; (info.logp=info.logp||[]).push({y:E.anio, ap:E.ex.apoyo, mem:E.ex.memoria, rep:E.ex.rep, ej:m.ej, co:m.co, pa:m.pa, ref:EM.razonRef(E)?null:EM.pReferendum(E,.055), conv:EM.pConvoca(E), voto:EM.pVoto(E,.055), golpe:EM.razonGolpe(E)?null:EM.pGolpe(E), ritmo:EM.ritmo(E), caja:E.casa.caja/D.EP.tam(E.anio)}); }
     const r=S.Tiempo.cerrar(E); if(r.error) throw new Error(r.error);
+    if(process.env.LGSTAT && E.fase==='reinando'){
+      const st=(info.st=info.st||{}), mx=(k,v)=>{ if(v!=null && isFinite(v) && (st[k]==null||v>st[k])) st[k]=v; };
+      mx('fam',Object.values(E.casa.p).filter(p=>S.Familia.vivo(p)&&(p.casa==='propia'||(p.mix.propia||0)>=1/8)).length);
+      mx('ali',(E.casas||[]).filter(h=>h.est==='rei'&&E.ali[h.id]!=null).length);
+      mx('abd25',E.casa.reyes.filter(r=>r.motivo==='abdicación'&&r.hasta!=null&&(r.hasta-r.desde)>=25).length);
+      mx('cot',E.cot); mx('pat',S.Patri.neto(E)/S.Reino.base(E)); mx('plaza',E.pil.P);
+      if(E.anio>=1850) mx('sinDeuda',-E.rei.de/D.EP.tam(E.anio));
+      if(E.plan) mx('racha',E.plan.racha||0);
+      if(S.Corte){ const K=S.Corte.K, vs=K.map(k=>S.Corte.dato(E,k)).filter(Boolean); if(vs.length===5){ mx('minLea',Math.min(...vs.map(v=>v.lea))); mx('minCap',Math.min(...vs.map(v=>v.cap))); mx('servMax',Math.max(...vs.map(v=>E.anio-v.ent))); } }
+      mx('abd',E.casa.reyes.filter(r=>r.motivo==='abdicación').length);
+      mx('te',E.rei.te/D.EP.tam(E.anio)); mx('ing',(E.rei.ing||0)/D.EP.tam(E.anio)); if(E.anio>=1850) mx('deMin',-E.rei.de/D.EP.tam(E.anio));
+      if(st.deAnio==null && E.rei.de<=.02*D.EP.tam(E.anio)) st.deAnio=E.anio;
+      mx('ec',E.rei.ec); mx('pg',E.rei.pg); mx('pt',E.rei.pt); mx('ej',E.rei.ej); mx('af',E.rei.af);
+      mx('reinoMax',Math.max(...E.casa.reyes.map(r=>(r.hasta==null?E.anio:r.hasta)-r.desde)));
+      if(E.lg&&E.lg.c) mx('sd',E.lg.c.sd||0);
+      mx('reyes',E.casa.reyes.length);
+    }
     if(process.env.WARCAL && E.fase==='reinando'){ const pr=(D.PRU||[]).find(p=>p.anio===E.anio && p.tipo==='guerra' && (!p.esc||p.esc.indexOf(E.meta.esc)>=0) && (!p.cond||p.cond(E))); if(pr) warcal(E,pr,info); }
     if(process.env.TRAZA && +process.env.TRAZA===seed && E.fase!=='fin'){ const T=D.EP.tam(E.anio-1),R=E.rei; console.log(E.anio-1, E.fase.slice(0,3), 'reg',E.reg,'pil',['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),'cot',Math.round(E.cot),'pr',Math.round(R.pr),'ec',Math.round(R.ec),'te',(R.te/T).toFixed(1),'de',(R.de/T).toFixed(1),'ac',Math.round(R.ac),'bal',(R.bal/T).toFixed(1),'ing',(R.ing/T).toFixed(1),'gu',R.gu,'caja',(E.casa.caja/T).toFixed(1),'pat',(S.Patri.total(E)/T).toFixed(1),'prog',JSON.stringify(E.prog).replace(/"/g,'').slice(0,60)); }
     if(E.fase!==ultFase){ if(E.fase==='exilio') info.caidas.push(E.anio); ultFase=E.fase; }
   }
-  info.lg=process.env.LOGROS&&E.lg?Object.keys(E.lg.ok):undefined; info.evc=process.env.EVC?EVCNT:undefined; info.plst=process.env.PLANES?PLST:undefined; info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
+  info.sf=S.Tiempo.errores.length-sf0; if(info.sf) info.sfm=S.Tiempo.errores[S.Tiempo.errores.length-1];
+  info.lg=process.env.LOGROS&&E.lg?Object.keys(E.lg.ok):undefined; if(process.env.LGSTAT&&E.lg){ info.st=info.st||{}; info.st.vic=E.lg.c.vic||0; info.st.der=E.lg.c.der||0; info.st.paz=E.lg.c.paz||0; info.st.planes=E.plan?E.plan.exitos:0; info.st.regF=E.reg; } info.evc=process.env.EVC?EVCNT:undefined; info.plst=process.env.PLANES?PLST:undefined; info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
   info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
   info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
   info.neto=S.Patri.neto(E); info.libro=E.libro.length;
@@ -338,6 +357,7 @@ function resumen(res,t0){
   const cnt={}; res.forEach(r=>{ cnt[r.fin]=(cnt[r.fin]||0)+1; });
   console.log('bot',bot,'n',res.length,'dif',dif,'tiempo',((Date.now()-t0)/1000).toFixed(1)+'s', process.env.SET?('| SET '+process.env.SET):'');
   console.log('finales',JSON.stringify(cnt));
+  { const sf=res.filter(r=>r.sf); if(sf.length) console.log('¡FALLOS SILENCIOSOS (T.seguro)!',sf.length+' partidas;',sf.reduce((a,r)=>a+r.sf,0),'fallos · ejemplo:',sf[0].sfm); }
   const cay=res.filter(r=>r.caidas.length);
   console.log('con alguna caída:',cay.length+'/'+res.length,'| primera caída (años):',cay.map(r=>r.caidas[0]).sort((a,b)=>a-b).join(' '));
   const vivas=res.filter(r=>r.fin==='reinante'||r.fin==='restaurada'||r.fin==='pretendiente');
@@ -373,6 +393,12 @@ function resumen(res,t0){
   if(process.env.WARCAL){
     const a={}; res.forEach(r=>(r.wc||[]).forEach(x=>{ const q=(a[x.id]=a[x.id]||{n:0,p:0,v:0,t:0,d:0}); q.n++; q.p+=x.pOld; q.v+=x.v; q.t+=x.t; q.d+=x.d; }));
     Object.keys(a).forEach(k=>{ const q=a[k]; console.log('WARCAL',k.padEnd(7),'n',String(q.n).padEnd(3),'p viejo',(q.p/q.n).toFixed(2),'→ ahora vic',(q.v/q.n).toFixed(2),'tablas',(q.t/q.n).toFixed(2),'derrota',(q.d/q.n).toFixed(2),'(derrota vieja',(1-q.p/q.n).toFixed(2)+')'); });
+  }
+  if(process.env.LGSTAT){
+    const ks={}; res.forEach(r=>Object.keys(r.st||{}).forEach(k=>{ (ks[k]=ks[k]||[]).push(r.st[k]); }));
+    const q=(a,f)=>{ a=a.slice().sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.floor(f*a.length))]; };
+    console.log('LGSTAT  (por partida: máximos mientras reina)  p10 / p50 / p90 / máx');
+    Object.keys(ks).forEach(k=>{ const a=ks[k]; console.log('  '+k.padEnd(9),'n='+String(a.length).padEnd(5),[.1,.5,.9].map(f=>(+q(a,f)).toFixed(1)).join(' / '),'/',(+Math.max(...a)).toFixed(1)); });
   }
   if(process.env.LOGROS && D.LOGROS){
     const c={}; res.forEach(r=>(r.lg||[]).forEach(k=>{ c[k]=(c[k]||0)+1; }));

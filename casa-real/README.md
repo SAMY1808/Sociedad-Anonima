@@ -16,14 +16,16 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
    (el Restaurado, el Soldado, el Ilustrado o el Campechano) y la dificultad (cortesana, histórica o sangrienta).
 2. **Despacho**: cada año llegan asuntos de la Corona que hay que resolver y tienes 2–4 *audiencias* que gastar en acciones
    (cuáles hay depende de la época). Además, una vez al año recibes en **audiencia semanal** al presidente del gobierno
-   (*presidente del Consejo*, *primer ministro* o *canciller* según el reino y la época). Cuando todo está resuelto, **cierras el año**.
+   (*presidente del Consejo*, *primer ministro* o *canciller* según el reino y la época). Desde el tercer año de reinado la **Junta general de socios**
+   te propone un **plan de cinco años** (aprobarlo, impulsarlo y cumplirlo da premio y confianza). Cuando todo está resuelto, **cierras el año**.
 3. **Corona**: el radar de los cinco socios —**Altar, Espada, Bolsa, Ley y Plaza**— frente a lo que la época exige de cada uno.
    Arrastra el control de año y verás cómo cambia la forma que pide el siglo. Aquí está también el **Parlamento**: el hemiciclo,
    la coalición de gobierno, las elecciones anteriores y la confianza del presidente. En el exilio, la Corona muestra el estado de la **Empresa**.
-4. **Casa**: la familia (educar, casar, apartar), el árbol genealógico y el patrimonio privado de la Casa.
-5. **Reino**: el Estado (presupuesto, deuda, crédito, series históricas) y las grandes potencias.
+4. **Casa**: la familia (educar, casar, apartar), el árbol genealógico, **la Corte** (las cinco voces de los socios, con talento, lealtad y ambición: honrar o relevar)
+   y el patrimonio privado de la Casa.
+5. **Reino**: el Estado (presupuesto, deuda, crédito, series históricas), las grandes potencias, los **pactos de defensa** y las guerras en curso.
 6. **Almanaque**: las demás casas reinantes de Europa (también ficticias). Son el mercado de matrimonios y el contador de quién sigue en pie.
-7. **Libro**: reinados, crónica, partidas y ayuda.
+7. **Libro**: reinados, crónica, **memoria** (logros y panteón de dinastías, que se conservan entre partidas), partidas y ayuda.
 
 ## Qué lo hace distinto
 
@@ -42,6 +44,15 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 - **En el exilio, la Casa es una empresa.** La **Empresa de la Restauración, S. A.** capitaliza una *Legión*, una *Conjura* y un *partido con
   su prensa*; emite acciones entre los leales cuando la caja no da, y puede financiar un **golpe militar**, un **referéndum** forzado o una
   **expedición armada** con su frente de campaña. Si funciona, se liquida con los accionistas; si falla, el fiasco se paga.
+- **Un plan de la Corona.** La Junta general de socios te propone tres planes de cinco años (saneamiento, fomento, modernizar el ejército, una Casa sin escándalos,
+  preparar al heredero…). Hay metas medibles, impulsos, premio si se cumplen y castigo si no; dos seguidos cumplidos dan una audiencia extra.
+- **Guerra y diplomacia con frente.** Las guerras son campañas de varios años con un frente que se mueve (movilizar, mando del rey o de un príncipe, ayuda de un protector, tratado de paz)
+  y se firman **pactos de defensa** con otras casas reinantes que luego te llaman a las armas.
+- **La Corte.** Cada socio tiene a su hombre en palacio, con talento, lealtad y ambición. Un buen cortesano leal empuja a su socio; uno ambicioso y descontento conspira.
+  Se honra, se releva (con candidatos propios y del resto de socios) y los cesados con rencor escriben memorias.
+- **Memoria entre partidas.** Treinta y seis logros y un Panteón de dinastías que no se borran al empezar otra vida.
+- **Un reinado con más vida.** Más de cien sucesos (epidemias, sufragismo, sindicatos, un impostor que reclama el trono, un espía en la antecámara…), cuatro hitos con fecha
+  (los primeros aviadores, la gripe, la tumba del soldado desconocido, la radio) y, con carta o parlamento, una cámara alta de fondo (Senado, Pares o Consejo de los Cantones).
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria; cada persona se
   casa, tiene hijos y envejece en el mercado del Almanaque.
 - **Dos balances.** El Estado (tesoro, deuda, acreedores) y la Casa (tierras, empresas, bonos de la Corona, cuenta exterior, joyas y arte).
@@ -56,13 +67,13 @@ Diseño completo, fórmulas y calibración en [`docs/DISENO.md`](docs/DISENO.md)
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} ·
-│                eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa}
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · logros ·
+│                eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util (RNG con semilla, formato, plantillas)
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · crisis · exilio · empresa ·
-│                cronica · gaceta · guardado · acciones · tiempo        (no tocan el DOM)
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa ·
+│                plan · guerra · cronica · gaceta · guardado · logros · acciones · tiempo        (no tocan el DOM)
 ├── js/ui/       ui · heraldica · graficos                              (SVG a mano; incluye el hemiciclo)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · memoria
 ├── js/app.js    controlador
 ├── tools/       headless · prueba · simular · diag · textos
 └── docs/DISENO.md
@@ -79,6 +90,10 @@ node tools/simular.js sabio 12 rot rot historica 1        # n partidas con un bo
 node tools/textos.js                                      # busca textos rotos (llaves sin resolver, undefined, NaN)
 node tools/diag.js 5 atlantico soldado 5                  # línea de tiempo de una partida
 ```
+
+Variables de entorno de `simular.js` para mirar cada pieza: `PLANES=1` (planes ofrecidos, adoptados y cumplidos), `WARCAL=1` (cada guerra histórica jugada con copias de la partida
+y comparada con la tirada antigua), `EVC=1` (frecuencia de cada suceso), `LOGROS=1` (tabla de logros desbloqueados) y `LGSTAT=1` (máximos por partida de las magnitudes que miden los logros);
+`NOPLAN`, `NOPACTO`, `NOCORTEBOT`, `NOEMP` y `NOPM` apagan en el bot sabio cada política para aislar su efecto.
 
 `simular.js` acepta `SET='S.Socios.K_BRECHA=3.5'` para ajustar parámetros al vuelo y `VOLCAR=<carpeta>` para guardar las partidas
 terminadas como JSON (se pueden abrir luego con `CASA.App.abrir(estado)` en la consola del navegador).

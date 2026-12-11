@@ -154,6 +154,9 @@ EV.encolar = function(E,id,ctx,pri){
   E.ev.cola.push({k:def.k==='prueba'?'prueba':'def', id, ctx:ctx||{}, pri:pri||def.pri||3});
   return true;
 };
+/* fatiga: cada vez que sale un suceso pesa menos en el sorteo; los que aún no han salido pesan algo más */
+EV.FAT = .40;
+EV.NOVEDAD = 1.30;
 EV.sorteo = function(E){
   const pool=EV.pool(E); if(!pool.length) return [];
   const dif=D.DIFICULTAD[E.meta.dif];
@@ -162,7 +165,7 @@ EV.sorteo = function(E){
   const n = U.chance(E,p1) ? (U.chance(E,p2)?2:1) : 0;
   for(let i=0;i<n;i++){
     const cand=pool.filter(d=>!usados[d.id] && !(out.length && d.tipo===out[0].tipo && d.tipo!=='fam'));
-    const def=U.pesada(E,cand,d=>{ const ctx={}; if(d.suj){ const id=d.suj(E); if(id==null) return 0; ctx.suj=id; } const w=typeof d.w==='function'? d.w(E,ctx):(d.w==null?1:d.w); return w; });
+    const def=U.pesada(E,cand,d=>{ const ctx={}; if(d.suj){ const id=d.suj(E); if(id==null) return 0; ctx.suj=id; } const w=typeof d.w==='function'? d.w(E,ctx):(d.w==null?1:d.w); const n=(E.ev.cuenta&&E.ev.cuenta[d.id])||0; return w*(n? 1/(1+EV.FAT*n) : EV.NOVEDAD); });
     if(!def) break;
     const ctx={}; if(def.suj) ctx.suj=def.suj(E);
     usados[def.id]=1;
@@ -238,6 +241,7 @@ EV.resolver = function(E,i){
   }
   if(def.cr || op.cr) S.Cronica.anota(E,'decision',EV.tpl(E,op.cr||def.cr,ctx),2);
   E.ev.hechos[def.id]=E.anio;
+  E.ev.cuenta=E.ev.cuenta||{}; E.ev.cuenta[def.id]=(E.ev.cuenta[def.id]||0)+1;
   E.moral += (op.m||0);
   E.ev.pend=null;
   S.Familia.actualizaHeredero(E);

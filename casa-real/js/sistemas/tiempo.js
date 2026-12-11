@@ -98,6 +98,13 @@ function digerirFamilia(E,out,inf,monAntes,herAntes,rotuloMon){
   return null;
 }
 
+/* ejecuta un paso que no es imprescindible; si falla, lo anota en T.errores (las herramientas de prueba los cuentan) */
+T.errores = [];
+T.seguro = function(nom,fn){
+  try{ fn(); }
+  catch(x){ if(T.errores.length<50) T.errores.push(nom+': '+(x&&x.stack?x.stack.split('\n').slice(0,3).join(' | '):String(x))); if(typeof console!=='undefined') console.error('[Casa Real] fallo en '+nom, x); }
+};
+
 /* ── el cierre del año ── */
 T.cerrar = function(E){
   const b=T.bloqueo(E); if(b) return {error:b};
@@ -166,15 +173,17 @@ T.cerrar = function(E){
   al.nacen.forEach(n=>{ GA.add(E,'Nace la Casa de '+n.h.n,n.txt+' ('+n.h.reino+').','mundo',2); });
   /* gobierno y urnas */
   if(E.fase==='reinando' && E.reg>=1 && S.Parl) S.Parl.apertura(E);
-  if(S.Plan) S.Plan.anio(E);
-  if(S.Guerra) S.Guerra.anio(E);
-  if(S.Corte) S.Corte.anio(E);
-  if(S.Logros) S.Logros.anio(E);
+  /* los sistemas secundarios nunca bloquean el cierre del año: si uno falla, se anota y el año sigue */
+  if(S.Plan) T.seguro('Plan',()=>S.Plan.anio(E));
+  if(S.Guerra) T.seguro('Guerra',()=>S.Guerra.anio(E));
+  if(S.Corte) T.seguro('Corte',()=>S.Corte.anio(E));
+  if(S.Logros) T.seguro('Logros',()=>S.Logros.anio(E));
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);
   /* pruebas del siglo programadas */
   if(E.fase==='reinando'){
     (D.PRU||[]).forEach(p=>{ if(p.anio===E.anio && (!p.esc || p.esc.indexOf(E.meta.esc)>=0) && (!p.cond || p.cond(E))) EV.encolar(E,p.id,{},8); });
+    (D.HITOS||[]).forEach(h=>{ if(h.anio===E.anio && (!h.esc || h.esc.indexOf(E.meta.esc)>=0) && (!h.cond || h.cond(E))) EV.encolar(E,h.id,{},h.pri||5); });
     S.Crisis.revisar(E);
   }
   /* el azar del año */

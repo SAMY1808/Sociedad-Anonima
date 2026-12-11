@@ -41,6 +41,8 @@ LG.contar = function(E){
   const st=LG.estado(E), c=st.c;
   if(E.fase==='reinando'){
     c.paz = (E.guerra || (E.rei && E.rei.gu>0)) ? 0 : (c.paz||0)+1;
+    /* años seguidos con la deuda pública a cero (o casi) */
+    c.sd = (E.rei && E.rei.de<=.02*D.EP.tam(E.anio)) ? (c.sd||0)+1 : 0;
   }
   (E.guerras||[]).forEach(g=>{
     const key=g.nom+'|'+g.ini+'|'+g.fin;

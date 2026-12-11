@@ -17,7 +17,7 @@ H.casarLocal = function(E,id,plebeyo){
 H.renuncia = function(E,id){ const p=F().P(E,id); if(p){ p.renuncia=true; F().actualizaHeredero(E); } };
 
 /* ═════════ AMORES Y BODAS ═════════ */
-ev({ id:'plebeya', fase:'ambas', tit:'{S.n} quiere casarse por amor', tipo:'fam', ic:'anillo', a:[1815,2026], w:1, cd:8,
+ev({ id:'plebeya', fase:'ambas', tit:'{S.n} quiere casarse por amor', tipo:'fam', ic:'anillo', a:[1815,2026], w:1, cd:12,
   suj:H.sujFam((p,E)=>F().casable(E,p) && F().edad(E,p)<=36),
   txt:(E,ctx)=>{ const p=F().P(E,ctx.suj); return '{S.El} ha anunciado que quiere casarse con '+(p&&p.sx==='M'?'una plebeya':'un plebeyo')+'. Se conocieron en un hospital, en una biblioteca o en un baile benéfico (según la fuente). {vA} propone una conversación en privado. {vP} dice que la gente lo va a querer. {vL} dice que la ley no dice nada.'; },
   ops:[
@@ -27,7 +27,7 @@ ev({ id:'plebeya', fase:'ambas', tit:'{S.n} quiere casarse por amor', tipo:'fam'
      az:[{p:.3,e:{es:+10,P:-4},x:'La pareja se fuga y la noticia llega al día siguiente a las portadas.'}]}
   ]});
 
-ev({ id:'propuesta_matrimonio', fase:'ambas', tit:'Una propuesta de matrimonio', tipo:'fam', ic:'anillo', a:[1815,1990], w:1.1, cd:5,
+ev({ id:'propuesta_matrimonio', fase:'ambas', tit:'Una propuesta de matrimonio', tipo:'fam', ic:'anillo', a:[1815,1990], w:1.1, cd:8,
   suj:H.sujFam((p,E)=>F().casable(E,p) && F().edad(E,p)<=34),
   txt:'Una casa reinante amiga ha hecho llegar, por medio de su embajador, una propuesta de matrimonio para {S.el}. Se habla de «consolidar lazos» y de dotes que no se mencionan en voz alta. {vL} hojea el Almanaque. {vB} calcula los números de la dote.',
   ops:[
@@ -36,7 +36,7 @@ ev({ id:'propuesta_matrimonio', fase:'ambas', tit:'Una propuesta de matrimonio',
     {t:'Pedir al embajador que presente varias candidaturas.', v:'S', e:{cx:-.1}, x:'En dos semanas hay tres retratos en el despacho del soberano.', fx:(E,c)=>{ E.mercado={pid:c.suj, lista:S.Casas.mercado(E,F().P(E,c.suj),3,false), anio:E.anio}; }}
   ]});
 
-ev({ id:'tutor', fase:'ambas', tit:'La educación de {S.n}', tipo:'fam', ic:'libro', a:[1815,2026], w:1.2, cd:3,
+ev({ id:'tutor', fase:'ambas', tit:'La educación de {S.n}', tipo:'fam', ic:'libro', a:[1815,2026], w:1.2, cd:7,
   suj:H.sujFam((p,E)=>!p.ed && !p.edGraduado && F().edad(E,p)>=5 && F().edad(E,p)<=13),
   txt:'{S.El} tiene ya edad de empezar una educación en serio. {vA} propone un colegio religioso. {vS} propone una academia militar. {vP} propone el mundo de afuera. Entre todos hay una pila de folletos y un presupuesto.',
   ops:(E,ctx)=>{
@@ -98,7 +98,7 @@ ev({ id:'amante', tit:'Una amante en palacio', tipo:'fam', ic:'sobre', a:[1815,2
     ];
   }});
 
-ev({ id:'escandalo_principe', fase:'ambas', tit:'Las andanzas de {S.n}', tipo:'fam', ic:'sobre', a:[1815,2026], w:1, cd:8,
+ev({ id:'escandalo_principe', fase:'ambas', tit:'Las andanzas de {S.n}', tipo:'fam', ic:'sobre', a:[1815,2026], w:1, cd:12,
   suj:H.sujFam((p,E)=>p.id!==E.casa.mon && F().edad(E,p)>=18 && (H.tiene(p,'libertino')||H.tiene(p,'jugador')||p.vi>=62)),
   txt:'{S.El} ha vuelto a ser noticia. Esta vez, con deudas de juego, un duelo, un lance nocturno o una fotografía en una playa equivocada (según la década). {vP} lo sabe antes de que el periódico se imprima. {vA} habla de «mala educación»; {vS} sugiere un cuartel.',
   ops:[
@@ -107,7 +107,7 @@ ev({ id:'escandalo_principe', fase:'ambas', tit:'Las andanzas de {S.n}', tipo:'f
     {t:'Dejar que afronte las consecuencias.', v:'P', e:{es:+9,m:+1,P:+1}, az:[{p:.35,e:{es:+8,P:-3},x:'Las consecuencias son peores de lo esperado.'}], x:'{S.n} da la cara ante la prensa. Las críticas son duras; la Casa parece, por lo menos, honesta.'}
   ]});
 
-ev({ id:'hijo_rebelde', fase:'ambas', tit:'{S.n}, la oveja negra', tipo:'fam', ic:'tormenta', a:[1815,2026], w:1, cd:10,
+ev({ id:'hijo_rebelde', fase:'ambas', tit:'{S.n}, la oveja negra', tipo:'fam', ic:'tormenta', a:[1815,2026], w:1, cd:14,
   suj:H.sujFam((p,E)=>p.id!==E.casa.mon && F().edad(E,p)>=16 && F().edad(E,p)<=38 && (H.tiene(p,'reformista')||H.tiene(p,'ilustrado')||H.tiene(p,'intrigante')||p.cp>=65)),
   txt:'{S.El} ha dejado de asistir a la misa, frecuenta cafés donde se lee la prensa extranjera y ha dicho, en voz demasiado alta, que «la Casa debería escuchar a su siglo». {vA} ve a un hereje. {vP} ve a un aliado. {vS} ve a un problema.',
   ops:[
