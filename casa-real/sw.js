@@ -1,5 +1,5 @@
 /* Casa Real, S. A. — service worker (red primero; sin conexión, la última copia guardada) */
-const CACHE='casareal-v5d';
+const CACHE='casareal-v5d2';
 const CORE=[
   './','./index.html','./css/casa.css','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './js/core/util.js','./data/epocas.js','./data/nombres.js','./data/escenarios.js','./data/mundo.js','./data/parlamento.js',
