@@ -37,10 +37,12 @@ EM.TAMS = [ {k:'s',t:1,nom:'Pequeña'}, {k:'m',t:2.5,nom:'Mediana'}, {k:'g',t:5,
 EM.EMISION = [ {k:'s',cash:2,due:3.4,nom:'Pequeña emisión'}, {k:'m',cash:5,due:8.75,nom:'Emisión mediana'}, {k:'g',cash:10,due:18,nom:'Gran emisión'} ];
 EM.TOPE_ACC = 22;
 EM.CAMPS = { modesta:{t:1.5,b:.02,nom:'Campaña modesta'}, fondo:{t:4,b:.055,nom:'Campaña a fondo'} };
-EM.MIN_CO=30; EM.MIN_PA=30; EM.MIN_APOYO=28; EM.MIN_EJ=35; EM.FIN_EXP=1950; EM.INI_REF=1848;
-EM.COSTE_GOLPE=1.2; EM.COSTE_EXP=2; EM.GASTO_CAMP=.35; EM.REFUERZO=1.2;
+EM.MIN_CO=30; EM.MIN_PA=30; EM.MIN_APOYO=28; EM.MIN_EJ=35; EM.FIN_EXP=1950; EM.INI_REF=1848; EM.MAX_REP_REF=54;
+EM.COSTE_GOLPE=1.2; EM.COSTE_EXP=2.5; EM.GASTO_CAMP=.5; EM.REFUERZO=1.8;
 EM.ERA_GOLPE=[[1815,1],[1945,.85],[1975,.5],[1995,.25]];
-EM.SIGMA=.045; EM.ARMISTICIO=70;
+EM.SIGMA=.06; EM.ARMISTICIO=80;
+/* el frente: el progreso avanza `(ej − EJ_REF)·K_EJ + (apoyo − 35)·K_AP + (46 − república)·K_REP − DESGASTE·años ± RUIDO` cada año */
+EM.EJ_REF=75; EM.K_EJ=.30; EM.K_AP=.14; EM.K_REP=.14; EM.DESGASTE=1.0; EM.RUIDO=16;
 
 EM.asegurar = function(E){
   if(!E || !E.ex) return null;
@@ -106,7 +108,7 @@ function cdf(z){
 EM.pGolpe = function(E,pen){
   const m=EM.asegurar(E); if(!m) return 0;
   const v=EM.ventana(E);
-  const p=(.03+.62*(m.co/100)*(.25+.75*v)*(.7+.3*m.ej/100))*EM.eraGolpe(E.anio)*(pen==null?1:pen);
+  const p=(.015+.38*(m.co/100)*(.25+.75*v)*(.7+.3*m.ej/100))*EM.eraGolpe(E.anio)*(pen==null?1:pen);
   return U.clamp(p,0,.6);
 };
 EM.razonGolpe = function(E){
@@ -117,26 +119,28 @@ EM.razonGolpe = function(E){
 };
 EM.votoBase = function(E,b){
   const x=E.ex, m=EM.asegurar(E);
-  return U.clamp(.12 + .38*x.apoyo/100 + .20*m.pa/100 + .10*x.memoria/100 - .16*x.rep/100 + (b||0), .05, .95);
+  return U.clamp(.36 + .16*x.apoyo/100 + .15*m.pa/100 + .14*x.memoria/100 - .65*x.rep/100 + (b||0), .03, .95);
 };
 EM.pVoto = (E,b)=> 1-cdf((.5-EM.votoBase(E,b))/EM.SIGMA);
 EM.pConvoca = function(E){
   const m=EM.asegurar(E), x=E.ex;
-  return U.clamp(.05 + .6*EM.ventana(E) + .3*m.pa/100 + .08*x.apoyo/100, .05, .85);
+  return U.clamp(.01 + .40*EM.ventana(E) + .10*m.pa/100, .01, .60);
 };
 EM.pReferendum = (E,b)=> EM.pConvoca(E)*EM.pVoto(E,b);
 EM.razonRef = function(E){
   const m=EM.asegurar(E), x=E.ex; if(!m) return 'No hay Empresa.';
   if(E.anio<EM.INI_REF) return 'Todavía no se conocen los plebiscitos.';
   if(m.camp) return 'Hay una campaña militar en curso.';
+  if(x.rep>EM.MAX_REP_REF) return 'La república es demasiado firme para plantearle un plebiscito (estabilidad '+Math.round(x.rep)+'): hay que esperar a que se debilite.';
   if(m.pa<EM.MIN_PA) return 'Aún no hay partido: hace falta '+EM.MIN_PA+' como mínimo (tienes '+Math.round(m.pa)+').';
   if(x.apoyo<EM.MIN_APOYO) return 'El apoyo es demasiado bajo: hace falta '+EM.MIN_APOYO+' (tienes '+Math.round(x.apoyo)+').';
-  if(E.anio<m.noRef) return 'La derrota en las urnas es reciente: hasta '+m.noRef+' nadie querrá oír hablar de otro plebiscito.';
+  if(E.anio<m.noRef) return 'La república no quiere oír hablar de plebiscitos hasta '+m.noRef+'.';
   return null;
 };
-EM.ritmo = function(E){
+EM.ritmo = function(E,n){
   const m=EM.asegurar(E), x=E.ex;
-  return (m.ej-60)*.4 + (x.apoyo-35)*.2 + (46-x.rep)*.18;
+  if(n==null) n=(m.camp?m.camp.anios:0)+1;      // por defecto, el del año que viene
+  return (m.ej-EM.EJ_REF)*EM.K_EJ + (x.apoyo-35)*EM.K_AP + (46-x.rep)*EM.K_REP - EM.DESGASTE*n;
 };
 EM.razonExp = function(E){
   const m=EM.asegurar(E); if(!m) return 'No hay Empresa.';
@@ -146,7 +150,7 @@ EM.razonExp = function(E){
   return null;
 };
 EM.catP = p=> p>=.5?'Muy probable':p>=.32?'Probable':p>=.18?'Posible':p>=.08?'Improbable':'Muy improbable';
-EM.catRitmo = r=> r>=10?'favorable':r>=4?'incierta':'desfavorable';
+EM.catRitmo = r=> r>=5?'favorable':r>=1.5?'incierta':'desfavorable';
 
 const MEDIO = [ 'el telégrafo','la radio','la radio','la televisión' ];
 const NOMBRE_OP = [ 'el pronunciamiento','el alzamiento','el alzamiento','la operación' ];
@@ -188,6 +192,7 @@ EM.referendum = function(E,camp){
   m.refs++;
   if(!U.chance(E,EM.pConvoca(E))){
     clampEx(x,'apoyo',+1.5); clampEx(x,'memoria',+2);
+    m.noRef=Math.max(m.noRef||0,y+3);
     EM.nota(E,'Una campaña por un referéndum restaurador no consigue que la república lo convoque.',2);
     return {x:'Las firmas llegan a la cámara en carretillas. El gobierno las recibe con una sonrisa, las archiva con una reverencia y declara que «no hay materia». La campaña, sin embargo, ha dado que hablar.'};
   }
@@ -218,7 +223,7 @@ EM.votar = function(E,bono){
 EM.expedicion = function(E){
   const x=E.ex, m=EM.asegurar(E), y=E.anio;
   m.exps++;
-  m.camp={ prog:Math.round(U.clamp(18+.2*m.ej+.06*x.apoyo,15,40)), anios:0, ini:y, ritmo:0 };
+  m.camp={ prog:Math.round(U.clamp(15+.2*m.ej+.06*x.apoyo,15,40)), anios:0, ini:y, ritmo:0 };
   clampEx(x,'apoyo',+4); clampEx(x,'memoria',+4);
   EM.nota(E,'La Casa desembarca en '+E.meta.reino+' al frente de '+EM.nom('ej',y).toLowerCase()+': comienza la campaña.',5);
   return {x:'Cuatro barcos, una noche sin luna y una proclama impresa en tres idiomas. '+EM.nom('ej',y)+' desembarca en las costas de '+E.meta.reino+' y la Casa pasa de pretender a combatir. En los cafés de media Europa se discute si es el principio de una restauración o de un funeral.'};
@@ -228,9 +233,9 @@ EM.campanaAnio = function(E){
   const x=E.ex, m=EM.asegurar(E), c=m.camp; if(!c) return;
   const T=T_(E);
   c.anios++;
-  const r=EM.ritmo(E);
+  const r=EM.ritmo(E,c.anios);
   c.ritmo=r;
-  c.prog=U.clamp(c.prog + r + U.norm(E)*11, -10, 110);
+  c.prog=U.clamp(c.prog + r + U.norm(E)*EM.RUIDO, -10, 110);
   /* la soldada de la tropa */
   const gasto=EM.GASTO_CAMP*T;
   if(E.casa.caja>=gasto) E.casa.caja-=gasto;

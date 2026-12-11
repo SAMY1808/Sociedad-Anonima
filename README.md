@@ -53,4 +53,6 @@ facciones, concejo, decretos, corrupción y elecciones. Ver [`alcalde/README.md`
 En la carpeta [`casa-real/`](casa-real/) está **Casa Real, S. A.**, un juego de estrategia dinástica: empiezas en 1815 al frente de una
 Casa Real ficticia y tienes que llevarla hasta 2026. Cinco socios —Altar, Espada, Bolsa, Ley y Plaza— exigen cosas distintas en cada siglo,
 el régimen solo se reforma hacia delante, la historia trae pruebas fijas (1830, 1848, 1914…), perder el trono abre un exilio con posible
-restauración, y la familia tiene sangre, dolencias y matrimonios. Independiente de Sociedad Anónima. Ver [`casa-real/README.md`](casa-real/README.md).
+restauración, y la familia tiene sangre, dolencias y matrimonios. Reinando hay parlamento, elecciones y una audiencia semanal con el primer
+ministro; en el exilio la Casa se convierte en la «Empresa de la Restauración, S. A.» y financia golpes, referéndums y expediciones.
+Independiente de Sociedad Anónima. Ver [`casa-real/README.md`](casa-real/README.md).

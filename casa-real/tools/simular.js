@@ -1,6 +1,7 @@
 /* CASA REAL, S. A. — simulador con bots para calibrar el juego.
    uso: node tools/simular.js <bot> <n> [escenario] [fundador] [dificultad] [semilla0]
-   bots: aleatorio | sabio */
+   bots: aleatorio | sabio | pasivo
+   El bot sabio y el aleatorio reciben cada año al presidente del gobierno y, en el exilio, el sabio financia la Empresa de la Restauración. */
 'use strict';
 const {cargar}=require('./headless.js');
 const C=cargar(); const S=C.S, U=C.U, D=C.D;
@@ -37,7 +38,7 @@ function valorPruebas(E,t){
 function valor(E){
   if(E.fase==='fin') return -300;
   const T=D.EP.tam(E.anio);
-  if(E.fase==='exilio'){ const x=E.ex; return -150 + (x? .25*x.memoria+.15*x.apoyo : 0) + 3*Math.log(1+Math.max(0,S.Patri.neto(E))/T); }
+  if(E.fase==='exilio'){ const x=E.ex, m=x&&x.emp; return -150 + (x? .25*x.memoria+.15*x.apoyo : 0) + (m? .05*m.ej+.08*m.co+.08*m.pa : 0) + 3*Math.log(1+Math.max(0,S.Patri.neto(E))/T); }
   let v=E.cot;
   v += 4*Math.log(1+Math.max(0,S.Patri.neto(E))/T);
   v += 2*Math.min(3,E.rei.te/T);
@@ -46,6 +47,7 @@ function valor(E){
   const b2=S.Socios.brechas(E,Math.min(2026,E.anio+8)); v-=S.Socios.K_BRECHA*.5*b2.brecha;
   v+=valorPruebas(E);
   v-=34*S.Crisis.adelanto(E);
+  if(E.parl && E.parl.pm) v+=.06*(E.parl.pm.conf-50);
   return v;
 }
 function valorSS(E){
@@ -60,10 +62,23 @@ function valorSS(E){
 if(process.env.REFLOG){ const orig=S.Regimen.reformar; S.Regimen.reformar=function(E,m){ const r=orig.call(this,E,m); if(r) console.log('  REFORMA',E.seed,E.anio,'→reg',E.reg,'motivo:',m,'| pend:',E.ev.pend&&E.ev.pend.id,'| acc:',E.ev.resAcc&&E.ev.resAcc.id); return r; }; }
 if(process.env.RESTLOG){ const orig=S.Exilio.restaurar; S.Exilio.restaurar=function(E,m){ const x=E.ex; const r=orig.call(this,E,m); if(x) console.log('@@REST '+(E.ev.pend&&E.ev.pend.id)+' '+(E.anio-x.desde)); return r; }; }
 function pick(arr,rnd){ return arr[Math.floor(rnd()*arr.length)]; }
+/* VIAS=1: anota cómo vuelve la Casa del exilio (sólo en la partida real, no en las simulaciones de previsión del bot) */
+let REAL=null, VIASLOG=[];
+if(process.env.VIAS){
+  let via='natural';
+  const r0=S.Exilio.restaurar, g0=S.Empresa.golpe, v0=S.Empresa.votar, e0=S.Empresa.victoria, a0=S.Empresa.armisticio;
+  const env=(f,v)=>function(E){ if(E!==REAL) return f.apply(this,arguments); const old=via; via=v; try{ return f.apply(this,arguments); } finally{ via=old; } };
+  const cuenta=(f,k)=>function(E){ if(E===REAL) VIASLOG.push('@'+k); return f.apply(this,arguments); };
+  S.Empresa.golpe=env(cuenta(g0,'intento-golpe'),'golpe'); S.Empresa.votar=env(cuenta(v0,'intento-votar'),'referéndum'); S.Empresa.victoria=env(e0,'expedición'); S.Empresa.armisticio=env(a0,'armisticio');
+  const x0=S.Empresa.expedicion, rf0=S.Empresa.referendum;
+  S.Empresa.expedicion=cuenta(x0,'intento-expedición'); S.Empresa.referendum=cuenta(rf0,'intento-referéndum');
+  S.Exilio.restaurar=function(E,m){ if(E===REAL && E.ex) VIASLOG.push(via+'/'+m+'@'+(E.anio-E.ex.desde)); return r0.apply(this,arguments); };
+}
 
 /* ── decidir un evento pendiente ── */
 function decidir(E,rnd){
   const p=E.ev.pend;
+  if(process.env.VIAS && E===REAL && p.id==='exilio_consulta') { VIASLOG.push('@consulta'); if(process.env.LOGC){ const x=E.ex, m=x.emp; console.log('@@REST CONSULTA y'+E.anio+' ap'+Math.round(x.apoyo)+' mem'+Math.round(x.memoria)+' rep'+Math.round(x.rep)+' pa'+Math.round(m.pa)+' pFondo'+(S.Empresa.pVoto(E,.055)*100).toFixed(0)+' pMod'+(S.Empresa.pVoto(E,.02)*100).toFixed(0)+' pNo'+(S.Empresa.pVoto(E,0)*100).toFixed(0)); } }
   const ok=p.ops.map((o,i)=>o.dis?-1:i).filter(i=>i>=0);
   if(bot==='aleatorio' || bot==='pasivo'){ const ok2=ok.filter(i=>!p.ops[i].fin); return pick(ok2.length?ok2:ok,rnd); }
   const muestras = (p.prueba||p.k==='crisis') ? 5 : 2;
@@ -88,18 +103,65 @@ function resolverPendiente(E,rnd){
   }
 }
 
+/* ── el trato con el presidente del gobierno: la audiencia semanal ── */
+const POSTURAS=['aconsejar','animar','advertir'];
+function audienciaPM(E,rnd){
+  const PL=S.Parl;
+  if(process.env.NOPM || !PL || E.fase!=='reinando' || !E.parl || !E.parl.pm || PL.razonAudiencia(E)) return;
+  if(bot==='aleatorio'){
+    if(rnd()<.15){ PL.audiencia(E,null,'escuchar'); return; }
+    const t=pick(PL.temas(E,6),rnd), q=pick(POSTURAS,rnd);
+    PL.audiencia(E,t.k,q); return;
+  }
+  /* sabio: prueba con previsión los temas más relevantes y los tres derechos */
+  const v0=valor(E); let best=null, bg=-1e9;
+  const ops=[{k:null,q:'escuchar'}];
+  PL.temas(E,4).forEach(t=>POSTURAS.forEach(q=>ops.push({k:t.k,q})));
+  for(const o of ops){
+    let g=0; const M=3;
+    for(let m=0;m<M;m++){ const c=clonar(E); const r=PL.audiencia(c,o.k,o.q); if(r.error){ g=-99*M; break; } g+=valor(c)-v0; }
+    g/=M; if(g>bg){ bg=g; best=o; }
+  }
+  if(best) PL.audiencia(E,best.k,best.q);
+}
+/* ── el exilio: la política del sabio con la Empresa de la Restauración ── */
+const UMBRAL_GOLPE=+(process.env.SAGE_GOLPE||.2), UMBRAL_REF=+(process.env.SAGE_REF||.12);
+function empresaSabia(E){
+  if(process.env.NOEMP || E.fase!=='exilio' || !E.ex || !S.Empresa) return;
+  const EM=S.Empresa, x=E.ex, m=EM.asegurar(E), T=D.EP.tam(E.anio);
+  const acc=(id,arg)=>{ if(E.ev.pend||E.ev.res||E.fase!=='exilio') return false; return !S.Acciones.hacer(E,id,arg).error; };
+  let k=0;
+  while(E.aud>0 && k++<4 && !E.ev.pend && !E.ev.res && E.fase==='exilio'){
+    if(x.memoria<40 && acc('ex_corte')) continue;
+    if(!EM.razonGolpe(E) && EM.pGolpe(E)>=UMBRAL_GOLPE && acc('ex_golpe')) continue;
+    if(!EM.razonRef(E) && EM.pReferendum(E,.055)>=UMBRAL_REF && acc('ex_referendum','fondo')) continue;
+    if(!EM.razonExp(E) && m.ej>=60 && EM.ritmo(E)>=3 && acc('ex_expedicion')) continue;
+    if(E.casa.caja<5*T && !EM.razonEmision(E,EM.EMISION[0]) && acc('emp_emision','s')) continue;
+    if(m.co<65 && acc('emp_conjura','m')) continue;
+    if(m.pa<55 && acc('emp_partido','m')) continue;
+    if(m.ej<45 && acc('emp_legion','m')) continue;
+    if(x.apoyo<45 && acc('ex_fieles')) continue;
+    break;
+  }
+}
+
 /* ── turno del bot ── */
 function turno(E,rnd){
   if(bot==='pasivo') return;
   if(bot==='aleatorio'){
+    audienciaPM(E,rnd);
     let k=0; while(E.aud>0 && k++<3){
-      const l=S.Acciones.lista(E).filter(a=>!a.dis && !a.conOpciones && a.id!=='ex_renuncia');
-      if(!l.length) break; const a=pick(l,rnd); if(S.Acciones.hacer(E,a.id).error) break;
+      const l=S.Acciones.lista(E).filter(a=>!a.dis && a.id!=='ex_renuncia' && (!a.conOpciones || a.cat==='emp'));
+      if(!l.length) break; const a=pick(l,rnd);
+      let arg; if(a.conOpciones){ const os=S.Acciones.opciones(E,a.id).filter(o=>!o.dis); if(!os.length) continue; arg=pick(os,rnd).k; }
+      if(S.Acciones.hacer(E,a.id,arg).error) break;
     }
     return;
   }
   /* sabio: familia, política, acciones con previsión */
   const F=S.Familia;
+  audienciaPM(E,rnd);
+  empresaSabia(E);
   /* educación de los niños */
   Object.values(E.casa.p).forEach(p=>{
     if(F.vivo(p) && !p.ed && F.edad(E,p)>=5 && F.edad(E,p)<=13 && (p.mix.propia||0)>0 && !p.nat){
@@ -137,7 +199,7 @@ function turno(E,rnd){
   /* acciones con lookahead */
   let intentos=0;
   while(E.aud>0 && intentos++<4 && E.ev.cola.length===0 && !E.ev.pend){
-    const lista=S.Acciones.lista(E).filter(a=>!a.dis && a.id!=='ex_renuncia' && a.id!=='abdicar_ahora' && a.id!=='ley_sucesion' && a.id!=='cambiar_patron' && a.id!=='gabinete');
+    const lista=S.Acciones.lista(E).filter(a=>!a.dis && a.id!=='ex_renuncia' && a.id!=='abdicar_ahora' && a.id!=='ley_sucesion' && a.id!=='cambiar_patron' && a.id!=='gabinete' && a.cat!=='emp');
     const v0=valor(E); let best=null, bg=.6;
     for(const a of lista){
       const args = a.conOpciones ? S.Acciones.opciones(E,a.id).filter(o=>!o.dis).map(o=>o.k) : [undefined];
@@ -163,6 +225,7 @@ function jugar(i){
   const fu = fuArg==='rot' ? FUS[(i>>2)%4] : fuArg;
   const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif,seed});
   const rnd=U.mulberry(seed*9301+49297);
+  REAL=E; VIASLOG=[];
   let guard=0; const info={seed,esc,fu,caidas:[],regs:{},ev:0,fallas:[]};
   let ultFase=E.fase;
   while(E.fase!=='fin' && guard++<400){
@@ -173,11 +236,12 @@ function jugar(i){
     if(E.fase==='fin') break;
     if(E.fase!==ultFase){ if(E.fase==='exilio'){ info.caidas.push(E.anio); info.fallas.push({y:E.anio,tipo:E.ex.tipo,causa:E.ex.causa,cot:Math.round(E.cot),pr:Math.round(E.rei.pr),reg:E.ex.regCaida,pil:['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),prueba:E.ev.ultPrueba&&E.ev.ultPrueba.id}); } ultFase=E.fase; }
     for(let r=1;r<=4;r++) if(E.reg>=r && info.regs[r]==null) info.regs[r]=E.anio;
+    if(process.env.LOGP && E.fase==='exilio' && E.ex && E.ex.emp){ const m=E.ex.emp, EM=S.Empresa; (info.logp=info.logp||[]).push({y:E.anio, ap:E.ex.apoyo, mem:E.ex.memoria, rep:E.ex.rep, ej:m.ej, co:m.co, pa:m.pa, ref:EM.razonRef(E)?null:EM.pReferendum(E,.055), conv:EM.pConvoca(E), voto:EM.pVoto(E,.055), golpe:EM.razonGolpe(E)?null:EM.pGolpe(E), ritmo:EM.ritmo(E), caja:E.casa.caja/D.EP.tam(E.anio)}); }
     const r=S.Tiempo.cerrar(E); if(r.error) throw new Error(r.error);
     if(process.env.TRAZA && +process.env.TRAZA===seed && E.fase!=='fin'){ const T=D.EP.tam(E.anio-1),R=E.rei; console.log(E.anio-1, E.fase.slice(0,3), 'reg',E.reg,'pil',['A','S','B','L','P'].map(k=>Math.round(E.pil[k])).join('/'),'cot',Math.round(E.cot),'pr',Math.round(R.pr),'ec',Math.round(R.ec),'te',(R.te/T).toFixed(1),'de',(R.de/T).toFixed(1),'ac',Math.round(R.ac),'bal',(R.bal/T).toFixed(1),'ing',(R.ing/T).toFixed(1),'gu',R.gu,'caja',(E.casa.caja/T).toFixed(1),'pat',(S.Patri.total(E)/T).toFixed(1),'prog',JSON.stringify(E.prog).replace(/"/g,'').slice(0,60)); }
     if(E.fase!==ultFase){ if(E.fase==='exilio') info.caidas.push(E.anio); ultFase=E.fase; }
   }
-  info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde);
+  info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
   info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
   info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
   info.neto=S.Patri.neto(E); info.libro=E.libro.length;
@@ -201,6 +265,18 @@ function resumen(res,t0){
   const fall=res.filter(r=>r.caidas.length).map(r=>r.caidas[0]);
   if(process.env.FALLAS){ res.forEach(r=>r.fallas.forEach(f=>console.log('  caída',r.seed,r.esc.slice(0,4),r.fu.slice(0,4),'→',r.fin,r.anio,JSON.stringify(f)))); const ex=[].concat(...res.map(r=>r.exiliosLen||[])); console.log('  exilios con restauración:',ex.join(',')); }
   const bins={}; fall.forEach(y=>{ const b=Math.floor(y/25)*25; bins[b]=(bins[b]||0)+1; });
+  if(process.env.VIAS){
+    const nEx=res.reduce((a,r)=>a+r.caidas.length,0), vv={}, at={}; res.forEach(r=>(r.vias||[]).forEach(v=>{ if(v[0]==='@'){ const k=v.slice(1); at[k]=(at[k]||0)+1; return; } const k=v.split('@')[0]; vv[k]=(vv[k]||0)+1; }));
+    const tot=Object.values(vv).reduce((a,b)=>a+b,0);
+    console.log('exilios:',nEx,'| restauraciones:',tot,'('+Math.round(100*tot/Math.max(1,nEx))+' %) por vía →',JSON.stringify(vv));
+    console.log('  intentos →',JSON.stringify(at));
+    console.log('  años de exilio hasta volver:',[].concat(...res.map(r=>(r.vias||[]).filter(v=>v[0]!=='@').map(v=>+v.split('@')[1]))).sort((a,b)=>a-b).join(' '));
+  }
+  if(process.env.LOGP){
+    const L=[].concat(...res.map(r=>r.logp||[])); const q=(a,f)=>{ a=a.filter(v=>v!=null).sort((x,y)=>x-y); return a.length? a[Math.min(a.length-1,Math.floor(f*a.length))] : NaN; };
+    const f=(k,sc)=>{ const a=L.map(l=>l[k]); const n=a.filter(v=>v!=null).length; return k.padEnd(6)+'n='+String(n).padEnd(5)+[.1,.5,.9,.99].map(z=>(q(a,z)*(sc||1)).toFixed(sc?0:2)).join(' / ')+'  máx '+(Math.max(...a.filter(v=>v!=null))*(sc||1)).toFixed(sc?0:2); };
+    console.log('EXILIO (años-exilio '+L.length+'): percentiles 10/50/90/99'); ['ap','mem','rep','ej','co','pa','caja','ritmo'].forEach(k=>console.log('  '+f(k))); ['conv','voto','ref','golpe'].forEach(k=>console.log('  '+f(k,100)+' %'));
+  }
   console.log('caídas por cuarto de siglo →',Object.keys(bins).sort().map(b=>b+':'+bins[b]).join('  '));
   console.log('puntos medios',Math.round(mean(res.map(r=>r.pts))),'| cot media final',Math.round(mean(res.map(r=>r.cot))));
 }

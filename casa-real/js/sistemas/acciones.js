@@ -110,7 +110,7 @@ AC.hacer = function(E,id,arg){
   E.cdAcc = E.cdAcc||{}; E.cdAcc[def.id]=E.anio;
   S.Familia.actualizaHeredero(E);
   if(def.cr || (opt&&opt.cr)) S.Cronica.anota(E,'accion',EV().tpl(E,(opt&&opt.cr)||def.cr,ctx),2);
-  const res={ tit:AC.nom(E,def), ic:def.ic||'corona', x:x, delta:EV().delta(snap,E).concat(xd), accion:true, elegida:opt?opt.t:null };
+  const res={ tit:AC.nom(E,def), ic:def.ic||'corona', x:x, delta:EV().unir(EV().delta(snap,E),xd), accion:true, elegida:opt?opt.t:null };
   if(xref) res.ref=xref;
   E.ev.resAcc=res;
   return res;

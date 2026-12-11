@@ -68,4 +68,28 @@ ev({ id:'exilio_consulta', tit:'La república pregunta al país', tipo:'exi', ic
        fx:E=>EM().votar(E,0)}
     ];
   }});
+
+/* ═════════ la junta general de accionistas ═════════ */
+ev({ id:'exilio_junta', tit:'Junta general de accionistas', tipo:'exi', ic:'bolsa', ...EXI, w:.9, cd:8,
+  cond:E=>{ const m=E.ex&&E.ex.emp; return !!(m && m.acc>=3 && !m.camp && E.ex.anios>=3); },
+  txt:E=>{
+    const m=E.ex.emp, y=E.anio, t0=T(E);
+    const sala = y<1880 ? 'la trastienda de una casa de banca' : y<1960 ? 'un salón alquilado en el hotel más discreto de la ciudad' : 'una sala de juntas de alquiler, con conexión para los accionistas minoritarios';
+    return 'Los tenedores de títulos de la Empresa se reúnen en '+sala+'. La Casa les debe '+U.M(m.acc*t0)+' y quieren saber una sola cosa: cuándo se vuelve. {vB} lee la memoria del ejercicio sin levantar la vista. Alguien pregunta, en voz alta, por qué no se vendieron los títulos a la república, que ofrecía un buen precio.';
+  },
+  ops:E=>{
+    const t0=T(E);
+    return [
+      {t:'Pagar un dividendo simbólico ('+U.M(t0)+'): rescatar títulos con dinero de la caja.', v:'B', e:{cx:-1, ex:{apoyo:+3}},
+       cond:E=>E.casa.caja>=T(E)-1e-9 ? true : 'La caja de la Casa no alcanza.',
+       fx:E=>{ const m=EM().asegurar(E), a0=m.acc; m.acc=Math.max(0,m.acc-1.3); return {delta:[{k:'acc',t:'Deuda con los accionistas',txt:'−'+U.M((a0-m.acc)*T(E)),bien:true}]}; },
+       x:'Los accionistas aplauden, el banquero anota el gasto en rojo y la deuda baja un poco. En el exilio, la puntualidad es una forma de lealtad.'},
+      {t:'Prometerles cargos, concesiones y contratos del futuro reinado.', v:'S', e:{ex:{apoyo:+4}, emp:{pa:+5}},
+       fx:E=>{ const m=EM().asegurar(E), a0=m.acc; m.acc=Math.min(EM().TOPE_ACC, m.acc+1.5); return {delta:[{k:'acc',t:'Deuda con los accionistas',txt:'+'+U.M((m.acc-a0)*T(E)),bien:false}]}; },
+       x:'En una sola tarde se reparten los ministerios, las aduanas y la mitad de la lista civil de un reinado que no ha empezado. Todos salen de muy buen humor. Todos.'},
+      {t:'Pedirles paciencia y no prometer nada.', v:'P', e:{},
+       az:[{p:.6,e:{},x:'La junta se resigna entre protestas. «Paciencia» es la palabra que más se oye en el exilio.'},
+           {p:.4,e:{ex:{apoyo:-4,memoria:-2}},x:'Un accionista abandona la sala dando un portazo y cuenta la junta, con todo detalle, a los periódicos. «La Casa no tiene plan», titula uno.'}]}
+    ];
+  }});
 })();

@@ -87,8 +87,16 @@ EV.aplicar = function(E,e,ctx,et){
 
 /* fotografía para mostrar qué cambió */
 EV.snap = function(E){
+  const x=E.fase==='exilio' && E.ex, em=x && x.emp;
   return { A:E.pil.A,S:E.pil.S,B:E.pil.B,L:E.pil.L,P:E.pil.P, pr:E.rei.pr, es:E.rei.es, te:E.rei.te, de:E.rei.de, cx:E.casa.caja,
-           af:E.rei.af, reg:E.reg, cot:S.Socios.cot(E), mor:E.moral, pt:E.rei.pt, ec:E.rei.ec };
+           af:E.rei.af, reg:E.reg, cot:S.Socios.cot(E), mor:E.moral, pt:E.rei.pt, ec:E.rei.ec,
+           xm:x?x.memoria:null, xa:x?x.apoyo:null, xr:x?x.rep:null, ej:em?em.ej:null, co:em?em.co:null, pa:em?em.pa:null };
+};
+/* los cambios de un asunto a chips; `xd` son los chips propios de la acción (si traen la Empresa, se descartan los genéricos) */
+EV.unir = function(base,xd){
+  if(!xd || !xd.length) return base;
+  const emp=xd.some(c=>c.k==='emp');
+  return (emp ? base.filter(c=>String(c.k).indexOf('emp_')!==0) : base).concat(xd);
 };
 EV.delta = function(a,E){
   const b=EV.snap(E), d=[];
@@ -97,6 +105,12 @@ EV.delta = function(a,E){
   const m=(k,t,sc,inv)=>{ const v=(b[k]-a[k]); if(Math.abs(v)>=(sc?.05*T:1)){ d.push({k, v:sc?Math.round(v*10)/10:Math.round(v), t, bien:inv? v<0 : v>0, m:!!sc}); } };
   m('te','Tesoro',true); m('de','Deuda',true,true); m('cx','Caja de la Casa',true); m('pr','Presión',false,true); m('es','Escándalo',false,true);
   const dc=b.cot-a.cot; if(Math.abs(dc)>=1) d.push({k:'cot', v:Math.round(dc*10)/10, t:'Cotización', bien:dc>0, dec:true});
+  /* el exilio: memoria, apoyo, la república y las divisiones de la Empresa */
+  if(a.xm!=null && b.xm!=null){
+    const x=(k,t,inv)=>{ const v=Math.round(b[k]-a[k]); if(v) d.push({k:'ex_'+k, v, t, bien:inv? v<0 : v>0}); };
+    x('xm','Memoria'); x('xa','Apoyo'); x('xr','Estabilidad república',true);
+    if(a.ej!=null && b.ej!=null && S.Empresa) ['ej','co','pa'].forEach(k=>{ const v=Math.round(b[k]-a[k]); if(v) d.push({k:'emp_'+k, v, t:S.Empresa.nom(k,E.anio), bien:v>0}); });
+  }
   if(b.reg!==a.reg) d.push({k:'reg', v:b.reg-a.reg, t:'Régimen', bien:true, txt:D.EP.REG[b.reg].corto});
   return d;
 };
@@ -227,7 +241,7 @@ EV.resolver = function(E,i){
   E.moral += (op.m||0);
   E.ev.pend=null;
   S.Familia.actualizaHeredero(E);
-  E.ev.res = { tit:pend.tit, ic:pend.ic, elegida:vo.t, v:vo.v, x, delta:EV.delta(snap,E).concat(xd), ok, prueba:pend.k==='prueba' };
+  E.ev.res = { tit:pend.tit, ic:pend.ic, elegida:vo.t, v:vo.v, x, delta:EV.unir(EV.delta(snap,E),xd), ok, prueba:pend.k==='prueba' };
   if(xref) E.ev.res.ref=xref;
   return E.ev.res;
 };

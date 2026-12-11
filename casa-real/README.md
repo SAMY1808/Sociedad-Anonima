@@ -15,9 +15,11 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 1. **Funda la Casa**: escoge los nombres (o un «otro nombre» al azar), el reino (continental, atlántico o alpino), al fundador
    (el Restaurado, el Soldado, el Ilustrado o el Campechano) y la dificultad (cortesana, histórica o sangrienta).
 2. **Despacho**: cada año llegan asuntos de la Corona que hay que resolver y tienes 2–4 *audiencias* que gastar en acciones
-   (cuáles hay depende de la época). Cuando todo está resuelto, **cierras el año**.
+   (cuáles hay depende de la época). Además, una vez al año recibes en **audiencia semanal** al presidente del gobierno
+   (*presidente del Consejo*, *primer ministro* o *canciller* según el reino y la época). Cuando todo está resuelto, **cierras el año**.
 3. **Corona**: el radar de los cinco socios —**Altar, Espada, Bolsa, Ley y Plaza**— frente a lo que la época exige de cada uno.
-   Arrastra el control de año y verás cómo cambia la forma que pide el siglo.
+   Arrastra el control de año y verás cómo cambia la forma que pide el siglo. Aquí está también el **Parlamento**: el hemiciclo,
+   la coalición de gobierno, las elecciones anteriores y la confianza del presidente. En el exilio, la Corona muestra el estado de la **Empresa**.
 4. **Casa**: la familia (educar, casar, apartar), el árbol genealógico y el patrimonio privado de la Casa.
 5. **Reino**: el Estado (presupuesto, deuda, crédito, series históricas) y las grandes potencias.
 6. **Almanaque**: las demás casas reinantes de Europa (también ficticias). Son el mercado de matrimonios y el contador de quién sigue en pie.
@@ -31,8 +33,15 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
   reformar pronto cuesta Altar y Espada; reformar tarde cuesta la corona.
 - **Pruebas del siglo.** Diecinueve fechas fijas (1820, 1830, 1848, 1871, 1914, 1917, 1929, 1936, 1981, 2008, 2020…). La historia no cambia, tu reino sí puede estar preparado.
   Si fallas, hay una *crisis de régimen* y decides cómo caer.
+- **Un parlamento, un gobierno y una audiencia semanal.** Un hemiciclo de 100 escaños con seis bloques, elecciones cada cuatro o cinco
+  años (limpias o «preparadas» en el siglo XIX), coaliciones, encargos de gobierno, mociones de censura y un presidente con nombre, partido y
+  rasgos. En la audiencia semanal ejerces los **tres derechos de Bagehot** —*aconsejar, animar, advertir*— sobre el tema de la semana; que el
+  presidente te haga caso depende de su confianza, de sus rasgos y de cuánto manda ya la Corona.
 - **Perder el trono no es perder la partida.** Exilio, memoria, apoyo monárquico y república que se desangra hasta abrir una ventana
   de **restauración**. Los finales: `reinante`, `restaurada`, `pretendiente`, `extinta`, `ruina`, `olvido` y `ciudadanos`.
+- **En el exilio, la Casa es una empresa.** La **Empresa de la Restauración, S. A.** capitaliza una *Legión*, una *Conjura* y un *partido con
+  su prensa*; emite acciones entre los leales cuando la caja no da, y puede financiar un **golpe militar**, un **referéndum** forzado o una
+  **expedición armada** con su frente de campaña. Si funciona, se liquida con los accionistas; si falla, el fiasco se paga.
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria; cada persona se
   casa, tiene hijos y envejece en el mercado del Almanaque.
 - **Dos balances.** El Estado (tesoro, deuda, acreedores) y la Casa (tierras, empresas, bonos de la Corona, cuenta exterior, joyas y arte).
@@ -47,12 +56,13 @@ Diseño completo, fórmulas y calibración en [`docs/DISENO.md`](docs/DISENO.md)
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · pruebas · acciones · eventos_{nucleo,estado,casa,politica,exilio}
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} ·
+│                eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa}
 ├── js/core/     util (RNG con semilla, formato, plantillas)
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · eventos · crisis · exilio ·
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · crisis · exilio · empresa ·
 │                cronica · gaceta · guardado · acciones · tiempo        (no tocan el DOM)
-├── js/ui/       ui · heraldica · graficos                              (SVG a mano)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas
+├── js/ui/       ui · heraldica · graficos                              (SVG a mano; incluye el hemiciclo)
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa
 ├── js/app.js    controlador
 ├── tools/       headless · prueba · simular · diag · textos
 └── docs/DISENO.md

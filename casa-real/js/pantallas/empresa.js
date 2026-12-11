@@ -30,10 +30,14 @@ P.empresa = function(E,o){
   R.divs.forEach(d=>el.appendChild(h('div.barr.emp',{title:d.d+' Decae un '+Math.round(d.decae*100)+' % al año si nadie la paga.'},
     UI.ic(d.ic,16),h('span.nom',d.nom),UI.meter(d.v,{color:d.col}),h('b',Math.round(d.v)))));
   const fila=(t,txt,cls,tip)=>h('div.kv',{title:tip||''},h('span',t),h('b'+(cls?'.'+cls:''),txt));
+  /* el motivo, en dos palabras, para que se lea sin pasar el ratón */
+  const CORTO=[['campaña','campaña en curso'],['Aún no hay conjura','falta conjura'],['Aún no hay partido','falta partido'],['apoyo es demasiado bajo','poco apoyo'],
+    ['demasiado firme','república firme'],['no quiere oír','república cerrada'],['Todavía no se conocen','aún sin plebiscitos'],['Legión es demasiado pequeña','Legión pequeña'],['cosa del pasado','cosa del pasado']];
+  const no=r=>{ const c=CORTO.find(k=>r.indexOf(k[0])>=0); return 'no disponible · '+(c?c[1]:'ahora no'); };
   el.appendChild(h('hr.f'));
-  el.appendChild(fila('Golpe militar', R.golpe.razon?'no disponible':'≈ '+pct(R.golpe.p)+' · '+EM.catP(R.golpe.p).toLowerCase(), R.golpe.razon?'muted':'', R.golpe.razon||''));
-  el.appendChild(fila('Referéndum', R.ref.razon?'no disponible':'≈ '+pct(R.ref.pf)+' · voto previsto '+Math.round(R.ref.voto*100)+' %', R.ref.razon?'muted':'', R.ref.razon||''));
-  if(R.exp.visible) el.appendChild(fila('Expedición armada', R.exp.razon?'no disponible':'pronóstico '+EM.catRitmo(R.exp.ritmo), R.exp.razon?'muted':'', R.exp.razon||''));
+  el.appendChild(fila('Golpe militar', R.golpe.razon?no(R.golpe.razon):'≈ '+pct(R.golpe.p)+' · '+EM.catP(R.golpe.p).toLowerCase(), R.golpe.razon?'muted':'', R.golpe.razon||''));
+  el.appendChild(fila('Referéndum', R.ref.razon?no(R.ref.razon):'≈ '+pct(R.ref.pf)+' · voto previsto '+Math.round(R.ref.voto*100)+' %', R.ref.razon?'muted':'', R.ref.razon||''));
+  if(R.exp.visible) el.appendChild(fila('Expedición armada', R.exp.razon?no(R.exp.razon):'pronóstico '+EM.catRitmo(R.exp.ritmo), R.exp.razon?'muted':'', R.exp.razon||''));
   if(R.acc>0) el.appendChild(fila('Deuda con los accionistas',U.M(R.acc)+' al volver','mal','Los títulos de la Empresa se pagan el día de la restauración.'));
   if(R.camp){
     const c=R.camp;
