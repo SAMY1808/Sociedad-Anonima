@@ -272,8 +272,10 @@ const pista = e=>{
   return (b.length?'▲ '+f(b):'')+(m.length?(b.length?' · ':'')+'▼ '+f(m):'');
 };
 const catP = p=> p>=.75?'muy probable': p>=.6?'probable': p>=.45?'incierto':'arriesgado';
+/* escala los números de un efecto (los de las propuestas pesan según CN.PROP_OK / CN.PROP_KO) */
+const escala = (e,f)=>{ if(!e) return e; const o={}; for(const k in e){ const v=e[k]; o[k]=(typeof v==='number' && k!=='m') ? Math.round(v*f*100)/100 : v; } return o; };
 
-acc({ id:'cons_presidir', cat:'gob', ic:'ley', aud:1, cd:1, a:[1815,2026], rg:[0,2],
+acc({ id:'cons_presidir', cat:'gob', ic:'ley', aud:1, cd:2, a:[1815,2026], rg:[0,2],
   vis:E=>E.fase==='reinando' && !!E.cons && CN.ks(E).length>0,
   nom:E=>'Presidir '+CN.lex(E).n,
   d:E=>'Los ministros llegan con sus carpetas y cada uno defiende la suya. Eliges una propuesta: la Corona la impulsa y su ministro responde con su talento. A los que no eliges, no se les olvida.'+(E.reg===2?' Es una monarquía constitucional: el presidente tolera la visita siempre que no se acostumbre.':''),
@@ -285,12 +287,13 @@ acc({ id:'cons_presidir', cat:'gob', ic:'ley', aud:1, cd:1, a:[1815,2026], rg:[0
       const pr=cl((p.base||.58)+.35*q,.1,.9);
       const ex={extra:CN.tokens(E,k)}, tpl=s=>S.Eventos.tpl(E,s,ex);
       const dis=(p.costo&&p.costo.te&&p.costo.te*T>E.rei.te+1e-9)?'El Tesoro no alcanza.':null;
-      const ps=pista(p.ok.e);
+      const okE=escala(p.ok.e,CN.PROP_OK), koE=escala(p.ko.e,CN.PROP_KO);
+      const ps=pista(okE);
       return { k:p.id, dis, costo:p.costo||null, e:p.e||{},
         t:tpl(p.t)+' Salida «'+catP(pr)+'»'+(ps?' · '+ps:''),
         az:[
-          {p:pr,   e:p.ok.e, x:tpl(p.ok.x), fx:E=>CN.tras(E,k,props,true)},
-          {p:1-pr, e:p.ko.e, x:tpl(p.ko.x), fx:E=>CN.tras(E,k,props,false)}
+          {p:pr,   e:okE, x:tpl(p.ok.x), fx:E=>CN.tras(E,k,props,true)},
+          {p:1-pr, e:koE, x:tpl(p.ko.x), fx:E=>CN.tras(E,k,props,false)}
         ],
         cr:null };
     });

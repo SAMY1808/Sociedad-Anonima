@@ -224,6 +224,7 @@ G.cerrar = function(E,res,neg){
   const riv=w.rival.casa && casaPor(E,w.rival.casa);
   if(riv){ if(res==='victoria' && U.chance(E,.3) && riv.pod>1) riv.pod--; if(res==='derrota') { riv.relacion=U.clamp((riv.relacion||0)-6,-100,100); if(U.chance(E,.25) && riv.pod<5) riv.pod++; } }
   if(res==='victoria' && E.casa.mon!=null){ E.rei.gl=(E.rei.gl||0)+4; }
+  if(res==='victoria' && S.Heraldica) S.Heraldica.victoria(E,w);
   S.Cronica.anota(E,'guerra',(res==='victoria'?'Victoria en la ':res==='derrota'?'Derrota en la ':'Paz en la ')+w.nom+' ('+w.ini+'–'+E.anio+').',res==='tablas'?3:4);
   S.Gaceta.add(E,res==='victoria'?'Victoria':res==='derrota'?'Derrota':'Termina la guerra','«'+w.nom+'»: '+(res==='victoria'?'la paz se firma en tus términos.':res==='derrota'?'la paz se firma en los del enemigo.':'la paz se firma sin vencedores.'),'politica',4);
   E.guerra=null;

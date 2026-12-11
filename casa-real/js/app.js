@@ -21,7 +21,7 @@ function cabecera(E){
   const top=$('#top'); UI.vaciar(top);
   const exilio=E.fase==='exilio', fin=E.fase==='fin';
   const reg=(D.EP.REG[E.reg]||{}).corto||'';
-  top.appendChild(h('div.esc',{role:'button',tabindex:0,'aria-label':'Ver la Corona',onclick:()=>App.ir(fin?'fin':'corona'),onkeydown:e=>{ if(e.key==='Enter') App.ir(fin?'fin':'corona'); }},UI.escudo(E.meta.escudo,38)));
+  top.appendChild(h('div.esc',{role:'button',tabindex:0,'aria-label':'Ver la Corona',onclick:()=>App.ir(fin?'fin':'corona'),onkeydown:e=>{ if(e.key==='Enter') App.ir(fin?'fin':'corona'); }},UI.armasCasa(E,38)));
   top.appendChild(h('div.nom',h('b','Casa de '+E.meta.casa),h('span',exilio?'En el exilio · '+(E.ex&&E.ex.pais||''):fin?'Partida terminada':E.meta.reino+' · '+reg)));
   top.appendChild(h('div.anio',E.anio));
   if(exilio && E.ex) top.appendChild(h('div.cot',h('small','Apoyo'),h('b',{style:{color:UI.colCot(E.ex.apoyo)}},Math.round(E.ex.apoyo))));
@@ -207,6 +207,8 @@ App.abrir = function(E){
   if(S.Plan && S.Plan.migrar) S.Plan.migrar(E); if(S.Guerra) S.Guerra.migrar(E); if(S.Corte) S.Corte.migrar(E);
   if(S.Parl && S.Parl.migrar) S.Parl.migrar(E);   // partidas anteriores al Parlamento: escaños y presidente, sin gastar azar al dibujar
   if(S.Consejo) S.Consejo.migrar(E,true);          // partidas anteriores al Consejo: se forma el gabinete
+  if(S.Nobleza) S.Nobleza.migrar(E,true);          // y a la Nobleza: se fundan las viejas casas
+  if(S.Heraldica) S.Heraldica.migrar(E);           // y a la Heráldica: las armas empiezan a llevar su historia
   $('#app').classList.remove('solo-pant');
   App.E=E; App.vista='juego'; App.tab=E.fase==='fin'?'fin':'despacho'; App.minim=false; App.reset=true;
   UI.anioRadar=null; UI.objPat=null; UI.socioAbierto=null; UI.subCasa=null; UI.subReino=null; UI.subLibro=null;

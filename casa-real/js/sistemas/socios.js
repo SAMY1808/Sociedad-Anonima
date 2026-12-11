@@ -99,6 +99,8 @@ SO.objetivos = function(E){
   if(S.Corte) S.Corte.objetivos(E,add);
   /* y la de cada ministro en el Consejo */
   if(S.Consejo) S.Consejo.objetivos(E,add);
+  /* y la de las grandes casas con título */
+  if(S.Nobleza) S.Nobleza.objetivos(E,add);
   /* modificadores temporales */
   E.mods.forEach(m=>{ for(const k in m.t) add(k,m.n,m.t[k]); });
   return {t,tr};

@@ -49,9 +49,22 @@ L({ id:'corte_vieja',cat:'Corte', ic:'llave',  f:'anio', nom:'La vieja guardia',
 L({ id:'corte_genios',cat:'Corte',ic:'libro',  f:'anio', nom:'Los mejores cerebros', d:'Tener a las cinco voces con talento notable al mismo tiempo.', cond:E=>reinando(E)&&S.Corte&&S.Corte.K.every(k=>{ const v=S.Corte.dato(E,k); return v&&v.cap>=56; }) });
 
 /* ── el Consejo de Ministros ── */
-L({ id:'gabinete_genios',  cat:'Gobierno', ic:'libro',  f:'anio', nom:'Un gabinete de talentos', d:'Reunir un Consejo de al menos seis ministros cuyo talento medio sea notable.', cond:E=>reinando(E)&&S.Consejo&&S.Consejo.ks(E).length>=6&&S.Consejo.mediaTalento(E)>=64 });
+L({ id:'gabinete_genios',  cat:'Gobierno', ic:'libro',  f:'anio', nom:'Un gabinete de talentos', d:'Reunir un Consejo de al menos seis ministros cuyo talento medio sea excepcional.', cond:E=>reinando(E)&&S.Consejo&&S.Consejo.ks(E).length>=6&&S.Consejo.mediaTalento(E)>=70 });
 L({ id:'gabinete_mesa',    cat:'Gobierno', ic:'ley',    f:'anio', nom:'La cabecera de la mesa', d:'Presidir veinticinco consejos de ministros.', cond:E=>!!E.cons&&E.cons.n>=25 });
-L({ id:'gabinete_limpio',  cat:'Gobierno', ic:'escudo', f:'anio', nom:'Manos limpias', d:'Treinta años seguidos sin un solo escándalo ministerial.', cond:E=>reinando(E)&&!!E.cons&&E.cons.sinEsc>=30 });
+L({ id:'gabinete_limpio',  cat:'Gobierno', ic:'escudo', f:'anio', nom:'Manos limpias', d:'Cuarenta y cinco años seguidos sin un solo escándalo ministerial.', cond:E=>reinando(E)&&!!E.cons&&E.cons.sinEsc>=45 });
+
+/* ── la nobleza y sus títulos ── */
+L({ id:'nob_libro_oro', cat:'Nobleza', ic:'libro',   f:'anio', nom:'El Libro de Oro', d:'Tener veinte casas con título a la vez.', cond:E=>reinando(E)&&!!E.nob&&E.nob.casas.length>=20 });
+L({ id:'nob_honor',     cat:'Nobleza', ic:'medalla', f:'anio', nom:'El honor, intacto', d:'Entrar en el siglo XX reinando, con ocho mercedes repartidas y el honor de la Corona por encima de 70.', cond:E=>reinando(E)&&E.anio>=1900&&!!E.nob&&E.nob.n>=8&&E.nob.honor>=70 });
+L({ id:'nob_venta',     cat:'Nobleza', ic:'moneda',  f:'anio', nom:'Un título, a buen precio', d:'Vender diez títulos a quien pueda pagarlos.', cond:E=>!!E.nob&&E.nob.vend>=10 });
+L({ id:'nob_reversion', cat:'Nobleza', ic:'corona',  f:'anio', nom:'A la Corona', d:'Incorporar al patrimonio de la Casa las tierras de cuatro casas extinguidas.', cond:E=>!!E.nob&&E.nob.rev>=4 });
+L({ id:'nob_ramas',     cat:'Nobleza', ic:'cuna',    f:'anio', nom:'Ramas de la Casa', d:'Tener a la vez dos casas con título nacidas de infantes de la propia familia.', cond:E=>reinando(E)&&!!E.nob&&E.nob.casas.filter(c=>c.orig==='real').length>=2 });
+
+/* ── las armas de la Casa ── */
+L({ id:'her_cuarteles', cat:'Heráldica', ic:'escudo',  f:'anio', nom:'Un escudo de familia', d:'Llevar a la vez tres alianzas escritas en un escudo cuartelado.', cond:E=>!!E.arm&&E.arm.cuarteles.length>=3 });
+L({ id:'her_honores',   cat:'Heráldica', ic:'medalla', f:'anio', nom:'Honores de guerra', d:'Tener dos aumentos de honor en el escudo, ganados en campaña o en ultramar.', cond:E=>!!E.arm&&E.arm.aum.length>=2 });
+L({ id:'her_estilos',   cat:'Heráldica', ic:'pluma',   f:'anio', nom:'Rey de armas', d:'Reformar el escudo de la Casa con tres estilos distintos a lo largo de los siglos.', cond:E=>!!E.arm&&Object.keys(E.arm.usados||{}).length>=3 });
+L({ id:'her_corona',    cat:'Heráldica', ic:'corona',  f:'anio', nom:'La corona recobrada', d:'Volver del exilio y recuperar el escudo con su corona.', cond:E=>reinando(E)&&!!E.arm&&E.arm.aum.some(a=>a.k==='restauracion') });
 
 /* ── cuentas, fortuna y popularidad ── */
 L({ id:'sin_deuda', cat:'Cuentas', ic:'bolsa', f:'anio', nom:'Cuentas claras', d:'Entrar en el siglo XX sin deuda pública: estar reinando en 1900 con la deuda a cero.', cond:E=>reinando(E)&&E.anio===1900&&E.rei.de<=.02*D.EP.tam(1900) });

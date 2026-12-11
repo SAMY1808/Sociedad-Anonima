@@ -32,6 +32,29 @@ CNIDS.forEach(id=>{
     ctx.extra=CN.tokens(c,k,ctx.k2);
   };
 });
+/* sucesos de la nobleza: casas de prueba de cada rango y sexo */
+const NBIDS=['nob_extincion','nob_peticion','nob_pleito','nob_fronda','nob_inflacion','nob_homenaje','nob_infante','nob_destierro'];
+function casaPrueba(c,rg,sx,sec){ const NB=S.Nobleza; return NB.nueva(c,{rg,sec:sec||['A','S','B','L','P'][rg%5],sx,orig:'merced'}); }
+NBIDS.forEach(id=>{
+  PREP[id]=(c,ctx)=>{
+    const NB=S.Nobleza; if(c.fase!=='reinando'||!c.nob||!NB) return false;
+    const rg=c.anio%4, sx=(c.anio%2)?'F':'M';
+    if(id==='nob_inflacion') return;
+    if(id==='nob_destierro'){ c.nob.dest=3; c.nob.destl=[0,2,3]; ctx.extra={ndest:'3'}; return; }
+    if(id==='nob_infante'){ const p=NB.infante(c)||Object.values(c.casa.p).find(x=>S.Familia.vivo(x)&&x.casa==='propia'); if(!p) return false; ctx.suj=p.id; return; }
+    const a=casaPrueba(c,rg,sx), b=casaPrueba(c,(rg+2)%5,sx==='F'?'M':'F');
+    if(id==='nob_extincion'){ const v=NB.extingue(c,a,true); ctx.k=v.id; ctx.extra=NB.tokens(c,v); return; }
+    ctx.k=a.id; ctx.k2=(id==='nob_pleito'||id==='nob_fronda')?b.id:null; ctx.extra=NB.tokens(c,a,ctx.k2?b:null);
+  };
+});
+/* sucesos de las armas: una casa reinante del Almanaque y el heredero (o el rey) como sujeto */
+['her_cuartel','her_pleito','her_bandera','her_moneda'].forEach(id=>{
+  PREP[id]=(c,ctx)=>{
+    if(c.fase!=='reinando') return false;
+    const h=casaRei(c); if(!h) return false;
+    ctx.k=h.id; ctx.suj=c.casa.her!=null?c.casa.her:c.casa.mon; ctx.extra={hcasa:h.n,hreino:h.reino};
+  };
+});
 /* sucesos de la Corte: se les da el mismo contexto que les da S.Corte.sucesos */
 const CKS=['A','S','B','L','P'];
 ['corte_conjura','corte_escandalo','corte_pretension','corte_consejo','corte_metedura','corte_rivalidad','corte_memorias'].forEach(id=>{
@@ -94,6 +117,7 @@ function revisarAcciones(E){
   const AC=S.Acciones; if(!AC || E.fase==='fin') return;
   const c=clonar(E);
   if(c.fase==='reinando' && c.cons && S.Consejo){ const ks=S.Consejo.ks(c); if(ks.length) S.Consejo.preparar(c,ks[c.anio%ks.length]); }
+  if(c.fase==='reinando' && c.nob && c.nob.casas.length && S.Nobleza) S.Nobleza.preparar(c,c.nob.casas[c.anio%c.nob.casas.length].id);   // para las audiencias sobre una casa (retirar, aumentar)
   let lista=[]; try{ lista=AC.lista(c); }catch(e){ malos.set('acc|EXC-lista',e.message+' '+(e.stack||'').split('\n')[1]); return; }
   lista.forEach(a=>{
     const T='acc:'+a.id; ACUENTA[a.id]=(ACUENTA[a.id]||0)+1;
@@ -126,6 +150,21 @@ function revisarAudiencias(E){
     });
   });
 }
+/* la nobleza: cada suceso con casas de cada rango y sexo (aunque no existan en la época) */
+function revisarNobleza(E){
+  const NB=S.Nobleza; if(!NB || E.fase!=='reinando' || !E.nob) return;
+  for(let rg=0;rg<5;rg++) for(const sx of ['M','F']) NBIDS.forEach(id=>{
+    const dd=D.EVID[id]; if(!dd) return;
+    const c=clonar(E); const ctx={};
+    const a=casaPrueba(c,rg,sx), b=casaPrueba(c,(rg+1)%5,sx==='F'?'M':'F');
+    if(id==='nob_inflacion'){ }
+    else if(id==='nob_destierro'){ c.nob.dest=2; c.nob.destl=[rg,(rg+1)%5]; ctx.extra={ndest:'2'}; }
+    else if(id==='nob_infante'){ const p=Object.values(c.casa.p).find(x=>S.Familia.vivo(x)&&x.casa==='propia'); if(!p) return; ctx.suj=p.id; }
+    else if(id==='nob_extincion'){ const v=NB.extingue(c,a,true); ctx.k=v.id; ctx.extra=NB.tokens(c,v); }
+    else { ctx.k=a.id; ctx.k2=(id==='nob_pleito'||id==='nob_fronda')?b.id:null; ctx.extra=NB.tokens(c,a,ctx.k2?b:null); }
+    probar(c,id,ctx,dd,'@rg'+rg+sx+'/reg'+E.reg);
+  });
+}
 function jugar(i,esc,fu){
   const E=S.Estado.nueva({casa:'Valdemar',reino:'Alvernia',esc,fundador:fu,dif:'historica',seed:seed0+i});
   const rnd=U.mulberry(seed0+i);
@@ -135,6 +174,7 @@ function jugar(i,esc,fu){
     if(E.fase==='fin') break;
     if(E.anio%7===0 || E.anio===1815 || E.fase==='exilio'&&E.anio%11===0) revisar(E);
     if(E.fase==='reinando' && (E.anio%23===0 || E.anio===1900)) revisarConsejo(E);
+    if(E.fase==='reinando' && (E.anio%29===0 || E.anio===1870)) revisarNobleza(E);
     if(E.anio%9===0 || E.anio===1815 || E.fase==='exilio'&&E.anio%13===0) revisarAcciones(E);
     if(E.fase==='reinando' && E.anio%11===0) revisarAudiencias(E);
     const r=S.Tiempo.cerrar(E); if(r&&r.error) throw new Error(r.error);
@@ -145,5 +185,6 @@ for(let i=0;i<N;i++){ try{ jugar(i,ESCS[i%3],FUS[i%4]); }catch(e){ console.log('
 console.log('presentados',vistos,'resueltos',resueltos,'problemas',malos.size);
 if(process.env.CUENTA) console.log('audiencias con el presidente probadas:',AUCUENTA);
 if(process.env.CUENTA) console.log('acciones revisadas:',Object.keys(ACUENTA).length,'ids ·',Object.values(ACUENTA).reduce((x,y)=>x+y,0),'listas');
+if(process.env.CUENTA) console.log('sucesos de la nobleza y las armas presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(nob|her)_/.test(k)))));
 if(process.env.CUENTA) console.log('sucesos del Consejo presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^cons_/.test(k)))));
 for(const [k,v] of malos) console.log(' -',k,'→',v.replace(/\n/g,' '));

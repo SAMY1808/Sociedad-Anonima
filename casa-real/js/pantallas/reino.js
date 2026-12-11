@@ -116,7 +116,7 @@ P.fin = function(E){
   const bien=['reinante','restaurada'].indexOf(f.tipo)>=0;
   el.appendChild(h('div.card'+(bien?'.papel':'.claret'),{style:{textAlign:'center',padding:'20px 16px'}},
     h('div.sc',{style:{color:bien?'var(--claret)':'var(--oro)'}},'Fin de la partida · '+f.anio),
-    UI.escudo(E.meta.escudo,60),
+    UI.armasCasa(E,60),
     h('div.fin-t',f.titulo),
     h('div.txt',{style:{maxWidth:'30em',margin:'0 auto'}},h('p',{style:{fontStyle:'italic'}},f.texto))));
   el.appendChild(h('div.card',h('h3',UI.ic('medalla',15),'Puntuación',h('span.sp'),h('span.big.oro',{style:{fontSize:'1.6rem'}},f.puntos.total)),

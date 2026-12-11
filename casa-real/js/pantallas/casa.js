@@ -33,7 +33,7 @@ function ficha(E,p,rol,completa){
   const el=h('div.card.per'+(vivo?'':'.muerto'),
     h('div.av',UI.retrato(p,62,{rol,edad})),
     h('div.sp',
-      h('div.row.top',h('div.sp',h('h4',F.nombreCompleto(E,p)),h('div.sb',U.cap(F.titulo(E,p))+' · '+(vivo?edad+' años':p.nac+'–'+p.mue))),
+      h('div.row.top',h('div.sp',h('h4',F.nombreCompleto(E,p)),h('div.sb',U.cap(F.titulo(E,p))+((S.Nobleza&&S.Nobleza.tituloPersona(E,p))?' · '+S.Nobleza.tituloPersona(E,p):'')+' · '+(vivo?edad+' años':p.nac+'–'+p.mue))),
         rol==='mon'?h('span.tag.oro','reina'):(rol==='her'?h('span.tag','heredero'):null)),
       h('div.rasgos',(p.ras||[]).map(r=>{ const d=D.RASGOS[r]||{nom:r}; const mal=D.RASGOS_MALOS.indexOf(r)>=0; return h('span.rasgo.'+(mal?'m':'b'),{title:d.d||''},d.nom); }),
         dk?h('span.rasgo.m',UI.ic('cruz',12),' '+dk):null,
@@ -87,12 +87,12 @@ function sucesion(E){
 
 P.casa = function(E){
   const el=h('div');
-  const subs=[['familia','Familia'],['arbol','Árbol']].concat(E.fase==='reinando'&&P.corte?[['corte','Corte']]:[]).concat([['patrimonio','Patrimonio']]);
+  const subs=[['familia','Familia'],['arbol','Árbol']].concat(E.fase==='reinando'&&P.corte?[['corte','Corte']]:[]).concat(P.nobleza?[['nobleza','Nobleza']]:[]).concat([['patrimonio','Patrimonio']]);
   let sub=UI.subCasa||'familia'; if(!subs.some(s=>s[0]===sub)) sub='familia';
   el.appendChild(h('div.sub',subs.map(s=>h('button'+(s[0]===sub?'.on':''),{onclick:()=>{ UI.subCasa=s[0]; C.App.refrescar(); }},s[1]))));
   if(sub==='familia'){
     /* cabecera de la Casa */
-    el.appendChild(h('div.card',h('div.row',UI.escudo(E.meta.escudo,46),h('div.sp',h('div',{style:{fontFamily:'var(--disp)',fontSize:'1.25rem',fontWeight:700}},'Casa de '+E.meta.casa),h('div.muted.ui',{style:{fontSize:'.84rem',fontStyle:'italic'}},'«'+E.casa.lema+'»'))),
+    el.appendChild(h('div.card',h('div.row',{style:{gap:'12px'}},h('button.esc-btn',{'aria-label':'Ver el Armorial de la Casa',style:{background:'none',border:'0',padding:0,cursor:'pointer',display:'inline-flex'},onclick:()=>UI.hoja(P.armas(E))},UI.armasCasa(E,46)),h('div.sp',h('div',{style:{fontFamily:'var(--disp)',fontSize:'1.25rem',fontWeight:700}},'Casa de '+E.meta.casa),h('div.muted.ui',{style:{fontSize:'.84rem',fontStyle:'italic'}},'«'+E.casa.lema+'»'),h('button.btn.sm.ghost',{style:{marginTop:'6px'},onclick:()=>UI.hoja(P.armas(E))},UI.ic('escudo',13),'Armorial'))),
       (()=>{ const dk=D.DOLENCIAS.find(d=>d.k===E.casa.dolK); return dk?h('div.info',{style:{marginTop:'8px'}},'En la sangre de la Casa corre '+dk.nom+'. '+dk.d):null; })()));
     const mon=F.mon(E), cons=F.cons(E), her=F.her(E);
     if(E.fase==='reinando') el.appendChild(sucesion(E));
@@ -115,6 +115,8 @@ P.casa = function(E){
     setTimeout(()=>{ const fx=+arb.getAttribute('data-fx'), fy=+arb.getAttribute('data-fy'); cont.scrollLeft=Math.max(0,fx-cont.clientWidth/2); cont.scrollTop=Math.max(0,fy-cont.clientHeight/2); },0);
   } else if(sub==='corte'){
     el.appendChild(P.corte(E));
+  } else if(sub==='nobleza'){
+    el.appendChild(P.nobleza(E));
   } else {
     el.appendChild(patrimonio(E));
   }
@@ -176,7 +178,7 @@ P.almanaque = function(E){
   el.appendChild(h('div.card',h('h3',UI.ic('escudo',15),'Almanaque de las Casas reinantes'),
     h('div.row',{style:{gap:'12px'}},h('div.big.oro',S.Casas.contar(E)),h('div.sp',h('div.ui','casas reinan todavía'),h('div.muted.ui',{style:{fontSize:'.84rem'}},'de '+(E.casas.length+1)+' que reinaban en 1815.'))),
     h('div',{style:{margin:'10px 0 0'}},UI.lineas(almanaqueSerie(E),{claves:[{k:'n',col:'#D9B257',w:2.2,area:true}],max:Math.max(10,E.casas.length+1),min:0,h:120,etiqueta:'Casas reinantes por año'}))));
-  const fila=(x,esMia)=>h('div.casa-al'+(x.est!=='rei'&&!esMia?'.cae':''),UI.escudoDe(esMia?E.meta.escudo+'':x.n,30),
+  const fila=(x,esMia)=>h('div.casa-al'+(x.est!=='rei'&&!esMia?'.cae':''),(esMia?UI.armasCasa(E,30):UI.escudoDe(x.n,30)),
     h('div.sp',h('b',(esMia?'Casa de '+E.meta.casa:'Casa de '+x.n)),h('small',esMia?(E.fase==='reinando'?'Tú · reinas en '+E.meta.reino+' ('+D.EP.REG[E.reg].corto.toLowerCase()+')':'Tú · en el exilio'):(x.reino+(x.est==='rei'?' · reina':' · cayó en '+x.caida+' por '+(x.causa||'las circunstancias'))))),
     esMia?null:(x.est==='rei'?h('div',{style:{textAlign:'right'}},h('div.sc.muted','Relación'),h('b.tn',Math.round(x.relacion))):h('span.tag','sin trono')));
   const c1=h('div.card',h('h3','Hoy'),fila({n:E.meta.casa,reino:E.meta.reino},true),rein.sort((a,b)=>b.pod-a.pod).map(x=>fila(x)));

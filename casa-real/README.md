@@ -21,8 +21,8 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 3. **Corona**: el radar de los cinco socios —**Altar, Espada, Bolsa, Ley y Plaza**— frente a lo que la época exige de cada uno.
    Arrastra el control de año y verás cómo cambia la forma que pide el siglo. Aquí está también el **Parlamento**: el hemiciclo,
    la coalición de gobierno, las elecciones anteriores y la confianza del presidente. En el exilio, la Corona muestra el estado de la **Empresa**.
-4. **Casa**: la familia (educar, casar, apartar), el árbol genealógico, **la Corte** (las cinco voces de los socios, con talento, lealtad y ambición: honrar o relevar)
-   y el patrimonio privado de la Casa.
+4. **Casa**: la familia (educar, casar, apartar), el árbol genealógico, **la Corte** (las cinco voces de los socios, con talento, lealtad y ambición: honrar o relevar),
+   **la Nobleza** (las grandes casas con título: concederlos, venderlos, retirarlos), el patrimonio privado de la Casa y, tocando el escudo de la ficha, el **Armorial** de la Casa.
 5. **Reino**: el Estado (presupuesto, deuda, crédito, series históricas), las grandes potencias, los **pactos de defensa** y las guerras en curso.
 6. **Almanaque**: las demás casas reinantes de Europa (también ficticias). Son el mercado de matrimonios y el contador de quién sigue en pie.
 7. **Libro**: reinados, crónica, **memoria** (logros y panteón de dinastías, que se conservan entre partidas), partidas y ayuda.
@@ -53,7 +53,17 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 - **Un Consejo de Ministros.** Entre siete y once carteras que cambian con la época (Guerra pasa a Defensa, aparecen Fomento, Instrucción, Trabajo, Sanidad, Cultura…), cada una con
   su ministro: talento, lealtad, ambición, honradez, partido y nombre. Quién nombra depende del régimen (la Corona; el presidente con tu firma; sólo el presidente; sólo el protocolo).
   Presides el Consejo y eliges una propuesta (con sus riesgos), relevas, o te toca lidiar con escándalos, dimisiones, pugnas por el presupuesto, ministros estrella y conjuras.
-- **Memoria entre partidas.** Treinta y nueve logros y un Panteón de dinastías que no se borran al empezar otra vida.
+- **Una nobleza con títulos.** Cinco rangos (barón, vizconde, conde, marqués, duque) y un registro de casas con apellido, lugar, escudo, fortuna y lealtad: unas trece al empezar,
+  y cada una sostiene —o sangra— a uno de los cinco socios según esté contenta. Las **mercedes** dan gratitud pero gastan el *honor de los títulos*, que se repone despacio;
+  los títulos **se venden** (caja inmediata, nobles menos fiables, escándalo si se sabe y mercado que se satura), se ascienden, se retiran (sólo con poder absoluto) y, al extinguirse una casa,
+  se incorporan sus tierras, se rehabilita el título o se subasta. Los infantes reciben casa propia, pleitos, fronda y homenajes mueven a los grandes, y en el exilio la Casa
+  vende **títulos de cortesía** que, si vuelve, reclamarán ser de verdad.
+- **Unas armas que cuentan la historia.** El escudo de la Casa se genera con la semilla (veintiuna particiones, diecisiete figuras, bordura, cantonadas, escusón) y viene con su **blasón escrito**.
+  Cambia con lo que vive la Casa: una boda con una casa de peso puede **cuartelar** el escudo, una nueva dinastía conserva en un cuartel las armas anteriores, las victorias dan **aumentos de honor**
+  (un cantón con una espada, una nao, una estrella), el exilio le quita la corona y lo viste de luto, y la vuelta se la devuelve. Cuatro estilos (clásico, sobrio, barroco, moderno) con sus formas por
+  región, coronas por régimen, manto, soportes y lema; el **Armorial** enseña además la bandera, el estandarte, el sello y la moneda, que el Parlamento y la Casa de la Moneda pueden cambiar.
+  Las casas nobles llevan su corona de rango, el lambel de las ramas reales y los aumentos que les concedas.
+- **Memoria entre partidas.** Cuarenta y ocho logros y un Panteón de dinastías que no se borran al empezar otra vida.
 - **Un reinado con más vida.** Más de cien sucesos (epidemias, sufragismo, sindicatos, un impostor que reclama el trono, un espía en la antecámara…), cuatro hitos con fecha
   (los primeros aviadores, la gripe, la tumba del soldado desconocido, la radio) y, con carta o parlamento, una cámara alta de fondo (Senado, Pares o Consejo de los Cantones).
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria; cada persona se
@@ -70,13 +80,13 @@ Diseño completo, fórmulas y calibración en [`docs/DISENO.md`](docs/DISENO.md)
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · logros ·
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · nobleza · heraldica · logros ·
 │                eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util (RNG con semilla, formato, plantillas)
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · consejo · crisis · exilio · empresa ·
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · consejo · nobleza · heraldica · crisis · exilio · empresa ·
 │                plan · guerra · cronica · gaceta · guardado · logros · acciones · tiempo        (no tocan el DOM)
 ├── js/ui/       ui · heraldica · graficos                              (SVG a mano; incluye el hemiciclo)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · memoria
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · nobleza · armas · memoria
 ├── js/app.js    controlador
 ├── tools/       headless · prueba · simular · diag · textos
 └── docs/DISENO.md
@@ -96,8 +106,8 @@ node tools/diag.js 5 atlantico soldado 5                  # línea de tiempo de 
 
 Variables de entorno de `simular.js` para mirar cada pieza: `PLANES=1` (planes ofrecidos, adoptados y cumplidos), `WARCAL=1` (cada guerra histórica jugada con copias de la partida
 y comparada con la tirada antigua), `EVC=1` (frecuencia de cada suceso), `LOGROS=1` (tabla de logros desbloqueados) y `LGSTAT=1` (máximos por partida de las magnitudes que miden los logros);
-`NOPLAN`, `NOPACTO`, `NOCORTEBOT`, `NOCONSBOT`, `NOEMP` y `NOPM` apagan en el bot sabio cada política para aislar su efecto, y `CONSDUMP=1850,1900` vuelca el gabinete de esos años.
-`SET='S.Consejo.AMPLITUD=0;S.Consejo.EFECTO=0;S.Consejo.P_SUCESO=0'` apaga el peso del Consejo para compararlo con la versión anterior.
+`NOPLAN`, `NOPACTO`, `NOCORTEBOT`, `NOCONSBOT`, `NONOBBOT`, `NOEMP` y `NOPM` apagan en el bot sabio cada política para aislar su efecto, y `CONSDUMP=1850,1900` vuelca el gabinete de esos años.
+`SET='S.Consejo.AMPLITUD=0;S.Consejo.EFECTO=0;S.Consejo.P_SUCESO=0'` apaga el peso del Consejo para compararlo con la versión anterior; `SET='S.Nobleza.EFECTO=0;S.Nobleza.P_SUCESO=0'`, el de la Nobleza. El bot sabio no usa las audiencias de las armas (`her_*`): son cosa de gusto.
 `node tools/textos.js` revisa ahora también las audiencias (con el presidente y las acciones de cada época).
 
 `simular.js` acepta `SET='S.Socios.K_BRECHA=3.5'` para ajustar parámetros al vuelo y `VOLCAR=<carpeta>` para guardar las partidas

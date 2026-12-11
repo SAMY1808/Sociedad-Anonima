@@ -169,7 +169,7 @@ Cada socio tiene a **su hombre en palacio** (el confesor, el general, el banquer
 - La pestaña **Casa → Corte** muestra cada voz con talento y lealtad en palabras («Eficaz», «Dudoso», «Hostil») y el aviso «En palacio se murmura» del Despacho avisa de quien conspira.
 
 ### 1.13 Logros y Panteón de dinastías
-Treinta y nueve logros en nueve familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Gobierno, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
+Cuarenta y ocho logros en once familias (Dinastía, Régimen, Casa, Junta, Guerra, Corte, Gobierno, Nobleza, Heráldica, Cuentas, Exilio) que se guardan **entre partidas** en el dispositivo (`localStorage`):
 algunos se ganan en un año concreto («Un siglo en el trono», «Planificación quinquenal»), otros al final («Sin una grieta», «Hasta hoy»). Al desbloquearlos sale un aviso y la pestaña **Libro → Memoria**
 los lista por familias. Cada partida terminada deja una ficha en el **Panteón de dinastías** (las 24 mejores por puntuación, con sus dos reyes más largos y el número de logros).
 Los logros son sólo memoria y orgullo: no alteran ninguna mecánica.
@@ -195,13 +195,46 @@ y, con carta o parlamento, **partido** (reacción, orden, nación, reforma o pro
 - **Tres efectos.** (1) *Sobre su socio:* `efecto = AMPLITUD·q·(0,4 + 0,6·lealtad/100)` con `q = (talento − 50)/50` y `AMPLITUD = 1,2` (−1,0 si la lealtad baja de 25), sumado al objetivo del socio de su cartera (el general, el banquero, el jurista…).
   (2) *Sobre el Estado, cada año:* cada cartera mueve una magnitud con `q` (Hacienda el Tesoro, Guerra el ejército, Fomento la economía y el progreso, Gobernación y Trabajo la presión social, Justicia la corrupción, Exterior, Marina y Cultura el prestigio,
   Sanidad y Educación el afecto y el progreso, Colonias las colonias); la honradez baja de 50 empuja además la corrupción. (3) *Sucesos* (hasta uno al año, `P_SUCESO = 0,15`): escándalo, dimisión, pugna por el presupuesto, ministro estrella, conjura y remodelación.
-- **Presidir el Consejo** (audiencia, enfriamiento de un año): cada año se ponen tres propuestas sobre la mesa (de 29 posibles, una por cartera, elegidas con una tirada independiente de la semilla y el año para que no dependa del orden de las cosas);
+- **Presidir el Consejo** (audiencia, enfriamiento de dos años): cada año se ponen tres propuestas sobre la mesa (de 29 posibles, una por cartera, elegidas con una tirada independiente de la semilla y el año para que no dependa del orden de las cosas);
   la que eliges sale bien con probabilidad `clamp(base + 0,35·q, 0,1…0,9)` y la lectura «muy probable / probable / incierto / arriesgado» sale de ahí. El ministro de la propuesta elegida gana lealtad si sale bien (+2,5) y la pierde poco si sale mal (−1);
   los de las propuestas que se quedaron en la mesa pierden 1,5 y se vuelven algo más ambiciosos. «Escuchar sin decidir» da +1,5 de lealtad a todos.
+  Lo que se gana cuando la propuesta sale bien pesa `PROP_OK = 0,85` y lo que se pierde cuando sale mal, `PROP_KO = 1,15` (calibración: un bot que presidía cada año con las propuestas «de emergencia» inflaba la supervivencia; ver §7).
 - **Relevar** (audiencia): tres candidatos —el técnico, el hombre de confianza y el protegido de la camarilla o del partido—. Cesar a un ministro capaz y leal enfada a su socio (−2); con régimen constitucional cuesta además 6 puntos de confianza del presidente y 3 de estabilidad (con la carta, 2 de confianza).
   Los ministros se retiran desde los 68 años y se cansan tras ocho en la cartera.
 - La pestaña **Reino → Consejo** muestra cada cartera con su ministro (talento y lealtad en palabras y en barra, rasgos, lo que «mueve», el aviso de peligro y el botón de relevar), la tarjeta de la Corona resume el gabinete y el Despacho avisa de un ministro ambicioso y desleal.
-- Tres logros nuevos (familia *Gobierno*): *Un gabinete de talentos*, *La cabecera de la mesa* (presidir veinticinco consejos) y *Manos limpias* (treinta años sin escándalo ministerial).
+- Tres logros nuevos (familia *Gobierno*): *Un gabinete de talentos* (seis o más ministros con talento medio de al menos 70), *La cabecera de la mesa* (presidir veinticinco consejos) y *Manos limpias* (cuarenta y cinco años seguidos sin escándalo ministerial).
+
+### 1.16 La Nobleza
+Mientras la Casa reina hay una **nobleza con título** (`js/sistemas/nobleza.js`, datos en `data/nobleza.js`, pantalla en Casa → Nobleza). Al empezar hay unas trece casas con barón, vizconde, conde, marqués o duque
+(`NB.fundar`: `[3,1,4,3,2]·u` casas de rango 4…0 con `u` decreciendo de 1 en 1815 a 0,6 en 1975) y cada una tiene un jefe (nombre, edad, sexo), un **socio** al que sirve (Altar, Espada, Bolsa, Ley o Plaza),
+**fortuna**, **lealtad** y **ambición** (0–100). Las partidas anteriores a la Nobleza fundan las suyas al abrirse (`NB.migrar`).
+- **El honor de los títulos** (0–100; empieza en 74 y se repone `REC = 0,45` al año si está por debajo) es la moneda del sistema. Conceder un título cuesta `coste·(0,5 si rehabilita un título vacante)·(1,2 si el honor está bajo 35)`
+  (barón 1, vizconde 1,4, conde 2, marqués 3,2, duque 5); venderlo, 2,2 veces más. Lo que gana el socio de la casa es `premio·fHonor` (0,5 / 0,8 / 1,3 / 2 / 3) con `fHonor = clamp(0,45 + 0,8·honor/100; 0,5…1,25)`: con los títulos
+  devaluados cada merced vale menos. Con el honor por los suelos, el mercado se hunde y la prensa se ríe.
+- **Efecto sobre los socios.** `efecto = AMPLITUD·((lealtad − 50)/50)·(0,45 + 0,8·fortuna/100)`, con `AMPLITUD = 0,55`, sumado por sector y limitado a ±1,3. Una casa leal y rica sostiene a su socio; una hostil y rica lo hunde.
+  La lealtad deriva hacia `22 + 0,62·pilar + 0,22·(honor − 50) + (14 si es casa real; 6 si es merced reciente; −5 si es casa antigua con régimen ≥ 3)`; la fortuna sigue a la economía y la ambición crece con el dinero y el agravio.
+- **Audiencias.** *Conceder un título* (tres candidatos con su mérito, de cualquier socio; da gratitud a su socio y una casa nueva), *Vender un título* (caja inmediata sin pasar por el Parlamento, gasta mucho honor, riesgo de escándalo;
+  el mercado se satura: `precio·clamp(1 − 0,09·ventas de los últimos diez años; 0,35…1)`), *Retirar un título* (sólo con régimen absoluto o carta, desde la ficha de una casa descontenta; las tierras vuelven al patrimonio y las demás casas toman nota),
+  *Aumento de armas* (ver §1.17) y, en el exilio, *Vender títulos de cortesía* (caja inmediata; al volver, los compradores reclaman que sean de verdad).
+- **Sucesos** (a lo sumo uno al año, `P_SUCESO = 0,11`): *extinción de una casa* (incorporar las tierras al patrimonio, rehabilitar el título o subastarlo), *petición de ascenso*, *pleito entre casas*, *los grandes se conjuran* (si hay casas ricas y descontentas),
+  *más barones que ovejas* (si el honor baja de 46), *una cacería* y *un título para un infante* (con ducado, condado o sin nada). Cuando la Corona vuelve del exilio llega, además, *los títulos del destierro*.
+- Cinco logros (familia *Nobleza*): *El Libro de Oro* (veinte casas a la vez), *El honor, intacto*, *Un título, a buen precio* (diez ventas), *A la Corona* (cuatro reversiones) y *Ramas de la Casa* (dos casas nacidas de infantes).
+
+### 1.17 La Heráldica viva
+El escudo de la Casa deja de ser un adorno fijo (`js/sistemas/heraldica.js` es el sistema, sin DOM; `js/ui/heraldica.js` lo dibuja; `data/heraldica.js` tiene las audiencias y los sucesos; `js/pantallas/armas.js` es el Armorial).
+- **Armas procedurales.** `HE.armas(semilla)` es una función pura: metal y esmalte, una de **veintiuna particiones** (liso, partido, cortado, tronchado, cuartelado, jefe, palo, banda, cruz, aspa, faja, cheurón, fajado, palado, ajedrezado, losanjado, terciado, gironado, sembrado, campaña, pila),
+  una de **diecisiete figuras** (corona, estrella, flor de lis, castillo, cruz, luna, sol, rosa, león rampante, águila, llaves cruzadas, ancla, espada, encina, montes, nao, gavilla), a veces tres (o cuatro en los cantones de una cruz), bordura o escusón.
+  Una segunda tirada independiente decide si se usan las particiones y figuras nuevas. Cada partición ajusta la escala y el sitio de la figura. `HE.blason` escribe el **blasón** en lenguaje heráldico y `HE.blasonCompleto` añade cuarteles y dinastía anterior.
+- **Estilos y formas** (`HE.estilo`): *clásico* hasta 1890, *sobrio* hasta 1965 y *moderno* después, o el que elija la Corona. Las formas dependen del escenario (continental: ibérico; atlántico: de punta; alpino: gótico), el barroco usa el ovalado con manto, soportes (leones; águilas en el escenario alpino)
+  y lema, y el moderno un cuadrilongo. La **corona** es cerrada con régimen absoluto o carta (salvo estilo moderno), abierta después y ninguna en el exilio, donde el escudo se desatura («de luto»).
+- **Las armas cambian con la vida de la Casa.** Una boda del rey o del heredero con una casa del Almanaque de peso (poder ≥ 3) abre el suceso *Un cuartel para…*: cuartelar el escudo (hasta tres cuarteles; dos si hay dinastía anterior) o conservarlo intacto (un punto de relación con esa casa a favor o en contra).
+  Una nueva dinastía toma las armas de su casa y guarda las anteriores en un cuartel. Los **aumentos de honor** (cantón): *Cantón de victoria* (dos victorias), *La nao de ultramar* (victoria colonial), *La estrella de la gran guerra* (victoria mundial) y *La corona recobrada* (al volver del exilio).
+- **Audiencias.** *Reformar las armas* (enfriamiento de ocho años): cambiar a otro estilo —cada uno contenta a unos socios y desconcierta a otros— o sólo el lema. *Aumento de armas* (desde la ficha de una casa de la nobleza): añade una figura a su escudo, +9 de lealtad y 0,4 de honor.
+- **Sucesos** (de ellos sale a lo sumo uno cada ocho años): *Dos escudos casi iguales* (pleito de armas con una casa reinante), *La bandera de la discordia* (con régimen ≥ 2 y sólo una vez: la enseña de la Casa, una bandera nacional o una mixta) y *Un cuño nuevo* (efigie, escudo o alegoría; como mucho cada treinta años).
+  La decisión se ve en la bandera y la moneda del Armorial.
+- **El Armorial** (hoja desde la ficha de la Casa): escudo grande con sus adornos, blasón, alianzas y aumentos, bandera, estandarte, sello, moneda, historia del escudo y el botón de reformar.
+  En la Nobleza, cada casa lleva la corona de su rango (barón, vizconde, conde, marqués, duque), el lambel si es rama de la familia real, un losange si la jefa es una mujer y su cantón si se le concedió un aumento.
+- Cuatro logros (familia *Heráldica*): *Un escudo de familia* (tres alianzas a la vez), *Honores de guerra* (dos aumentos), *Rey de armas* (reformarlo con tres estilos distintos) y *La corona recobrada*. Todo esto es, sobre todo, expresión: los efectos de las audiencias son pequeños y con contrapartida, y el bot de calibración no las usa.
 
 ## 2. Estructura técnica (mismo planteamiento que Curul)
 
@@ -209,11 +242,11 @@ y, con carta o parlamento, **partido** (reacción, orden, nación, reforma o pro
 casa-real/
 ├── index.html · manifest.webmanifest · sw.js · iconos PNG
 ├── css/casa.css
-├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · logros · eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
+├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · nobleza · heraldica · logros · eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa · plan · guerra · cronica · gaceta · guardado · logros · acciones · tiempo
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · crisis · exilio · empresa · plan · guerra · consejo · nobleza · heraldica · cronica · gaceta · guardado · logros · acciones · tiempo
 ├── js/ui/       ui · heraldica · graficos (incluye el hemiciclo)
-├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · memoria
+├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · nobleza · armas · memoria
 ├── js/app.js
 ├── tools/       headless · prueba · simular (bots) · diag · textos
 └── docs/DISENO.md

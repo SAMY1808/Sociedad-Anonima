@@ -8,6 +8,8 @@ const CN = (S.Consejo = {});
 CN.AMPLITUD = 1.2;     // lo que un buen ministro suma (o un mal ministro resta) a su socio
 CN.EFECTO = 1;         // multiplicador de los efectos anuales sobre el Estado (0 = el Consejo no pesa)
 CN.P_SUCESO = .15;     // probabilidad anual de un suceso del Consejo
+CN.PROP_OK = .85;       // peso de lo que se gana cuando una propuesta sale bien
+CN.PROP_KO = 1.15;      // peso de lo que se pierde cuando sale mal
 CN.DURA = 8;           // años en la cartera a partir de los cuales crece el cansancio
 CN.RETIRO = 68;        // edad desde la que un ministro puede retirarse
 

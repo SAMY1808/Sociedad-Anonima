@@ -101,6 +101,7 @@ P.despacho = function(E){
   if(E.fase==='reinando' && P.corteAviso){ const ca=P.corteAviso(E); if(ca) el.appendChild(ca); }
   /* un ministro a punto de dar otro */
   if(E.fase==='reinando' && P.consejoAviso){ const cv=P.consejoAviso(E); if(cv) el.appendChild(cv); }
+  if(E.fase==='reinando' && P.nobAviso){ const nv=P.nobAviso(E); if(nv) el.appendChild(nv); }
 
   /* la Empresa de la Restauración (sólo en el exilio) */
   if(E.fase==='exilio' && P.empresa){ const em=P.empresa(E); if(em) el.appendChild(em); }

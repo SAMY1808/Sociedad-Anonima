@@ -178,6 +178,8 @@ T.cerrar = function(E){
   if(S.Guerra) T.seguro('Guerra',()=>S.Guerra.anio(E));
   if(S.Corte) T.seguro('Corte',()=>S.Corte.anio(E));
   if(S.Consejo) T.seguro('Consejo',()=>S.Consejo.anio(E));
+  if(S.Nobleza) T.seguro('Nobleza',()=>S.Nobleza.anio(E));
+  if(S.Heraldica) T.seguro('Heráldica',()=>S.Heraldica.anio(E));
   if(S.Logros) T.seguro('Logros',()=>S.Logros.anio(E));
   /* el mundo, los colores y la bolsa */
   GA.mundo(E); GA.economia(E); GA.color(E);

@@ -282,6 +282,7 @@ F.dinastiaNueva = function(E,prev){
   const viejoNombre = E.meta.casa;
   E.meta.casaOrigen = E.meta.casaOrigen || viejoNombre;
   E.meta.casa = h.n;
+  if(S.Heraldica) S.Heraldica.dinastia(E,h,viejoNombre);
   E.casa.mon = null;
   /* su sangre pasa a ser la «propia» de esta línea */
   p.casa='propia'; p.mix={propia:1};
@@ -325,6 +326,7 @@ F.casar = function(E,p,cand,via){
   const lazo = (via!=='auto' || F.inmediata(E,p)) ? 1 : Math.min(1, 4*((p.mix&&p.mix.propia)||0));
   E.casa.caja += (cand.dote||0) * lazo * U.interp(D.EP.TAM,E.anio);
   S.Cronica && S.Cronica.anota(E,'boda', U.cap(F.ctx(E,p).el)+' se casa con '+F.ctx(E,q).el.replace(/^el |^la /,'')+(casa? ' (Casa de '+casa.n+')':'')+'.');
+  if(S.Heraldica) S.Heraldica.boda(E,p,q,casa);
   return q;
 };
 

@@ -51,6 +51,8 @@ ES.nueva = function(o){
   E.cot=S.Socios.cot(E);
   if(S.Plan) S.Plan.migrar(E); if(S.Guerra) S.Guerra.migrar(E); if(S.Corte) S.Corte.migrar(E);
   if(S.Consejo) S.Consejo.migrar(E,true);
+  if(S.Nobleza) S.Nobleza.migrar(E,true);
+  if(S.Heraldica) S.Heraldica.migrar(E);
   S.Tiempo.inicioPartida(E);
   return E;
 };
