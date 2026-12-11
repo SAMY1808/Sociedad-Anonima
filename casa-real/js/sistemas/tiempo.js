@@ -128,7 +128,7 @@ T.cerrar = function(E){
     if(E.fase==='fin') return {ok:true, informe:inf, fin:E.fin};
   }
   Object.assign(inf,{ pil1:{...E.pil}, cot1:E.cot||0, te1:E.rei.te, de1:E.rei.de, caja1:E.casa.caja, neto1:S.Patri.neto(E), pr1:E.rei.pr,
-    bal:E.rei.bal||0, ing:E.rei.ing||0, gas:E.rei.gas||0, rend:pa.rend, lista:pa.lista, gasto:pa.gasto, tgt:{...(E.tgt||{})}, tr:E.tr||null });
+    bal:E.rei.bal||0, ing:E.rei.ing||0, gas:E.rei.gas||0, rend:pa.rend, lista:pa.lista, gasto:pa.gasto, mant:pa.mant, tgt:{...(E.tgt||{})}, tr:E.tr||null });
   /* serie histórica para los gráficos */
   const pil=E.pil;
   E.ser.push({a:y, c:Math.round((E.cot||0)*10)/10, A:Math.round(pil.A), S:Math.round(pil.S), B:Math.round(pil.B), L:Math.round(pil.L), P:Math.round(pil.P),

@@ -21,6 +21,10 @@ EX.pRestauracion = function(E){
   return U.clamp(EX.BASE + EX.K_REST*ventana*apoyo*mem*dinero*heredero, 0, .35);
 };
 
+/* en el destierro la lista civil la sustituye la generosidad de los leales: crece con el apoyo y se apaga con el olvido */
+EX.AYUDA = .55;
+EX.ayuda = E=> E.ex ? D.EP.tam(E.anio)*D.ESC[E.meta.esc].cs*EX.AYUDA*(E.ex.apoyo/100) : 0;
+
 /* cierre anual del exilio */
 EX.anio = function(E){
   const x=E.ex; if(!x) return;

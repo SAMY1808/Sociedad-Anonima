@@ -93,9 +93,10 @@ P.informe = function(E,inf,alCerrar){
       h('div.kv',h('span','Tesoro / Deuda'),h('b',U.M(inf.te1)+' / '+U.M(inf.de1))),
       h('div.kv',h('span','Caja de la Casa'),h('b.'+UI.clase(inf.caja1-inf.caja0),U.M(inf.caja1))),
       h('div.kv',h('span','Lista civil y rentas'),h('b',U.M(inf.lista)+' + '+U.M(inf.rend))),
-      h('div.kv',h('span','Gastos de la Casa'),h('b.mal','−'+U.M(inf.gasto)))));
+      h('div.kv',h('span','Gastos de la Casa'),h('b.mal','−'+U.M(inf.gasto))),
+      (inf.mant>=.05*T)?h('div.kv',h('span','Obras, mecenazgo y parentela pobre'),h('b.mal','−'+U.M(inf.mant))):null));
   } else {
-    el.appendChild(h('div.card',h('h3','El año en el exilio'),h('div.kv',h('span','Caja de la Casa'),h('b',U.M(inf.caja1))),h('div.kv',h('span','Patrimonio neto'),h('b',U.M(inf.neto1)))));
+    el.appendChild(h('div.card',h('h3','El año en el exilio'),h('div.kv',h('span','Caja de la Casa'),h('b.'+UI.clase(inf.caja1-inf.caja0),U.M(inf.caja1))),h('div.kv',h('span','Ayuda de los leales y rentas'),h('b',U.M(inf.lista)+' + '+U.M(inf.rend))),h('div.kv',h('span','Gastos de la Casa'),h('b.mal','−'+U.M(inf.gasto))),h('div.kv',h('span','Patrimonio neto'),h('b',U.M(inf.neto1)))));
   }
   if(inf.fam && inf.fam.length) el.appendChild(h('div.card',h('h3','En la familia'),inf.fam.slice(0,8).map(f=>h('div',{style:{padding:'3px 0',fontSize:'.95rem'}},f.x))));
   el.appendChild(h('button.btn.blk',{style:{marginTop:'6px'},onclick:()=>{ UI.cerrarHoja(); if(alCerrar) alCerrar(); }},'Abrir '+(inf.a+1),UI.ic('flecha',18)));

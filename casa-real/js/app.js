@@ -158,7 +158,10 @@ App.rebalancear = function(){
 App.verPersona = function(id){ UI.hoja(P.persona(App.E,id)); };
 
 /* ── guardado ── */
-App.guardar = function(){ if(App.E) G.guardar(App.E,'auto'); };
+App.guardar = function(){
+  if(!App.E) return;
+  if(!G.guardar(App.E,'auto') && !App.avisoGuardado){ App.avisoGuardado=true; UI.toast('El navegador no deja guardar partidas: usa Libro → Partida para exportar la tuya.'); }
+};
 App.exportar = function(){
   const E=App.E; if(!E) return;
   const txt=G.exportar(E);
@@ -239,9 +242,9 @@ App.iniciar = function(){
     if(e.key==='Escape' && UI._hoja && !(UI._hoja.opt&&UI._hoja.opt.fija)) UI._hoja.cerrar();
   });
   App.titulo();
-  /* en servidores propios (no en el visor de artefactos) instalamos la app sin conexión */
+  /* sin conexión: sólo cuando la página se abre sola (no dentro de otra, como en un visor de artefactos) */
   try{
-    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.hostname)){
+    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top===window){
       navigator.serviceWorker.register('sw.js').catch(()=>{});
     }
   }catch(x){}

@@ -47,3 +47,10 @@ Ver [`calculadora-electoral/README.md`](calculadora-electoral/README.md).
 
 En la carpeta [`alcalde/`](alcalde/) está **Alcalde**, un city builder isométrico con política satírica: presupuesto,
 facciones, concejo, decretos, corrupción y elecciones. Ver [`alcalde/README.md`](alcalde/README.md).
+
+## CASA REAL, S. A. (dinastía, 1815–2026)
+
+En la carpeta [`casa-real/`](casa-real/) está **Casa Real, S. A.**, un juego de estrategia dinástica: empiezas en 1815 al frente de una
+Casa Real ficticia y tienes que llevarla hasta 2026. Cinco socios —Altar, Espada, Bolsa, Ley y Plaza— exigen cosas distintas en cada siglo,
+el régimen solo se reforma hacia delante, la historia trae pruebas fijas (1830, 1848, 1914…), perder el trono abre un exilio con posible
+restauración, y la familia tiene sangre, dolencias y matrimonios. Independiente de Sociedad Anónima. Ver [`casa-real/README.md`](casa-real/README.md).

@@ -8,17 +8,21 @@ const mem={};
 let ls=null;
 try{ if(typeof localStorage!=='undefined'){ localStorage.setItem(PREF+'t','1'); localStorage.removeItem(PREF+'t'); ls=localStorage; } }catch(x){ ls=null; }
 G.persistente = !!ls;
-const get = k=> ls ? ls.getItem(PREF+k) : (mem[k]==null?null:mem[k]);
-const set = (k,v)=>{ if(ls){ try{ ls.setItem(PREF+k,v); }catch(x){ mem[k]=v; } } else mem[k]=v; };
+/* lo guardado en memoria (porque el navegador no dejó escribir) manda sobre lo viejo que haya en el almacenamiento */
+const get = k=> mem[k]!=null ? mem[k] : (ls ? ls.getItem(PREF+k) : null);
+const set = (k,v)=>{   // devuelve true si quedó de verdad en el almacenamiento del navegador
+  if(ls){ try{ ls.setItem(PREF+k,v); delete mem[k]; return true; }catch(x){ mem[k]=v; return false; } }
+  mem[k]=v; return false;
+};
 const del = k=>{ if(ls) ls.removeItem(PREF+k); delete mem[k]; };
 
 G.guardar = function(E,slot){
   slot=slot||'auto';
   try{
     const o={ slot, t:Date.now(), anio:E.anio, casa:E.meta.casa, reino:E.meta.reino, fase:E.fase, reg:E.reg, cot:Math.round(E.cot||0) };
-    set('e_'+slot, JSON.stringify(E));
+    const ok=set('e_'+slot, JSON.stringify(E));
     const idx=G.indice(); idx[slot]=o; set('idx', JSON.stringify(idx));
-    return true;
+    return ok;
   }catch(x){ return false; }
 };
 G.indice = function(){ try{ return JSON.parse(get('idx')||'{}'); }catch(x){ return {}; } };

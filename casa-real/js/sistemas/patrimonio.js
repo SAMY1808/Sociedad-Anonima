@@ -31,21 +31,33 @@ PA.rendimientos = function(E){
   return r;
 };
 
-/* cierre anual: rendimientos, lista civil y gastos de la Casa */
+/* cierre anual: rentas, lista civil y gastos de la Casa.
+   La renta esperada de cada activo se cobra en efectivo; el azar del mercado cambia su valor (no su renta). Así la fortuna
+   no se compone sola a ritmo de siglo: crece con lo que sobra de la lista civil y se resiente cuando falta. */
+PA.TECHO = 4;     // × ingreso base del Estado: por encima de esa fortuna, la Casa empieza a gastar más de lo que ingresa…
+PA.DRAG  = .08;   // …y cada año se le va esta fracción del exceso en obras, mecenazgo, pensiones y parientes pobres
+PA.CERCA = 1/8;   // fracción de sangre propia a partir de la cual alguien cuenta como «familia de casa» para los gastos
 PA.anio = function(E){
   const T=D.EP.tam(E.anio), F=S.Familia;
-  const r=PA.rendimientos(E);
-  let rend=0;
-  PA.CLASES.forEach(c=>{ const g=(E.casa.pat[c.k]||0)*r[c.k]; E.casa.pat[c.k]=Math.max(0,(E.casa.pat[c.k]||0)+g); rend+=g; });
-  const viven = Object.values(E.casa.p).filter(p=>F.vivo(p) && (p.mix.propia>0 || p.id===(F.mon(E)||{}).co) && F.edad(E,p)>=0).length;
+  const r=PA.rendimientos(E), ex=PA.esperado(E);
+  let renta=0, cap=0;
+  PA.CLASES.forEach(c=>{
+    const v=E.casa.pat[c.k]||0;
+    const y=v*ex[c.k], dv=v*(r[c.k]-ex[c.k]);
+    E.casa.pat[c.k]=Math.max(0,v+dv);
+    renta+=y; cap+=dv;
+  });
+  const mon=F.mon(E), coId=mon?mon.co:null;
+  const viven = Object.values(E.casa.p).filter(p=>F.vivo(p) && F.edad(E,p)>=0 && (p.casa==='propia' || (p.mix.propia||0)>=PA.CERCA || p.id===coId)).length;
   const esp=E.prog.esplendor;
-  const lista = E.fase==='reinando' ? (E.casa.lista||0) : 0;
   const exil = E.fase==='exilio';
+  const lista = E.fase==='reinando' ? (E.casa.lista||0) : (exil ? S.Exilio.ayuda(E) : 0);   // lista civil, o la ayuda de los leales en el destierro
   /* el coste de una corte crece con la familia, pero cada primo extra cuesta menos que el anterior */
-  const gasto = T*D.ESC[E.meta.esc].cs*(exil ? (.10+.06*Math.sqrt(viven)) : (.25+.12*Math.sqrt(viven)))*[.8,1,1.3][exil?1:esp];
-  let extra=0;
-  E.casa.caja += rend + lista - gasto;
-  E.casa.rend = rend; E.casa.gasto=gasto; E.casa.vivos=viven; E.casa.rets=r;
+  const gasto = T*D.ESC[E.meta.esc].cs*(exil ? (.08+.045*Math.sqrt(viven)) : (.25+.12*Math.sqrt(viven)))*[.8,1,1.3][exil?1:esp];
+  /* las fortunas grandes atraen obligaciones: obras, fundaciones, pensiones y la parentela pobre */
+  const mant = Math.max(0, PA.neto(E) - PA.TECHO*S.Reino.base(E)) * PA.DRAG;
+  E.casa.caja += renta + lista - gasto - mant;
+  E.casa.rend = renta; E.casa.cap = cap; E.casa.gasto=gasto; E.casa.mant=mant; E.casa.cobro=lista; E.casa.cobroTipo=exil?'ayuda':'lista'; E.casa.vivos=viven; E.casa.rets=r;
   /* si la caja se agota se venden activos con descuento */
   if(E.casa.caja<0){
     for(const k of ['arte','empresas','tierras','bonos','exterior']){
@@ -57,7 +69,7 @@ PA.anio = function(E){
   }
   if(E.casa.caja<0){ E.casa.deuda = (E.casa.deuda||0) - E.casa.caja; E.casa.caja=0; E.casa.ruina=(E.casa.ruina||0)+1; }
   else E.casa.ruina = Math.max(0,(E.casa.ruina||0)-1);
-  return {rend,lista,gasto};
+  return {rend:renta,cap,lista,gasto,mant};
 };
 
 /* mover el patrimonio a un reparto objetivo (fracciones) pagando comisiones */

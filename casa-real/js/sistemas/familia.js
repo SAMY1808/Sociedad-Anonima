@@ -311,6 +311,7 @@ F.abdicar = function(E){
 /* ── matrimonio ── */
 F.edadCasar = E=> Math.round(U.interp(D.EP.EDAD_CASAR,E.anio));
 F.casable = function(E,p){ return F.vivo(p) && !p.claustro && (p.co==null || !F.vivo(F.P(E,p.co))) && F.edad(E,p)>=F.edadCasar(E)-1 && F.edad(E,p)<=56; };
+F.inmediata = (E,p)=>{ const m=E.casa.mon; return m!=null && (p.id===m || p.id===E.casa.her || p.pa===m || p.ma===m); };
 F.casar = function(E,p,cand,via){
   const q = cand.p;
   if(q.id==null){ q.id=E.casa.sig++; E.casa.p[q.id]=q; }
@@ -318,7 +319,11 @@ F.casar = function(E,p,cand,via){
   const hid = q.casa;
   const casa = E.casas.find(h=>h.id===hid);
   if(casa){ casa.relacion=U.clamp(casa.relacion+18,-100,100); E.ali[casa.id]=E.anio; casa.lazos=(casa.lazos||0)+1; }
-  E.casa.caja += (cand.dote||0) * U.interp(D.EP.TAM,E.anio);
+  /* la dote llena la caja de la Casa entera cuando la boda es de la familia inmediata o la concertaste tú; en las bodas
+     automáticas pesa lo que quede de sangre propia (así cada generación aporta, en total, unas pocas dotes completas, por
+     muchos primos que haya) */
+  const lazo = (via!=='auto' || F.inmediata(E,p)) ? 1 : Math.min(1, 4*((p.mix&&p.mix.propia)||0));
+  E.casa.caja += (cand.dote||0) * lazo * U.interp(D.EP.TAM,E.anio);
   S.Cronica && S.Cronica.anota(E,'boda', U.cap(F.ctx(E,p).el)+' se casa con '+F.ctx(E,q).el.replace(/^el |^la /,'')+(casa? ' (Casa de '+casa.n+')':'')+'.');
   return q;
 };

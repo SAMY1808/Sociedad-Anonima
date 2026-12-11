@@ -123,13 +123,19 @@ const PRESETS={ conservador:{tierras:.45,empresas:.1,bonos:.25,exterior:.05,arte
 function patrimonio(E){
   const T=D.EP.tam(E.anio), tot=PA.total(E), rep=PA.reparto(E), exp=PA.esperado(E);
   if(!UI.objPat) UI.objPat={...rep};
+  /* lo que la Casa cobra sin trabajar: la lista civil mientras reina, la ayuda de los leales en el destierro (y, ya terminada la partida, lo del último año) */
+  const exil=E.fase==='exilio', fin=E.fase==='fin';
+  const cobro = exil ? S.Exilio.ayuda(E) : fin ? (E.casa.cobro||0) : (E.casa.lista||0);
+  const ayuda = exil || (fin && E.casa.cobroTipo==='ayuda');
   const el=h('div');
   el.appendChild(h('div.card',h('h3',UI.ic('bolsa',15),'La caja de la Casa'),
     h('div.row',{style:{gap:'14px'}},h('div.sp',h('div.sc.muted','Caja'),h('div.big',U.M(E.casa.caja))),h('div.sp',h('div.sc.muted','Patrimonio'),h('div.big',U.M(tot)))),
     h('hr.f'),
-    h('div.kv',h('span','Rendimiento del año pasado'),h('b.'+UI.clase(E.casa.rend),UI.sgn(E.casa.rend||0,1).replace(/[\d,.]+/,'')+U.M(Math.abs(E.casa.rend||0)))),
-    E.fase==='reinando'?h('div.kv',h('span','Lista civil'),h('b.bien','+'+U.M(E.casa.lista||0))):null,
+    h('div.kv',h('span','Rentas cobradas el año pasado'),h('b.'+UI.clase(E.casa.rend||0),((E.casa.rend||0)<0?'−':'+')+U.M(Math.abs(E.casa.rend||0)))),
+    (Math.abs(E.casa.cap||0)>=.05*D.EP.tam(E.anio))?h('div.kv',h('span','Variación del valor de los activos'),h('b.'+UI.clase(E.casa.cap),((E.casa.cap||0)<0?'−':'+')+U.M(Math.abs(E.casa.cap)))):null,
+    (cobro>0)?h('div.kv',h('span',ayuda?'Ayuda de los leales':'Lista civil'),h('b.bien','+'+U.M(cobro))):null,
     h('div.kv',h('span','Gastos de la Casa ('+(E.casa.vivos||0)+' personas)'),h('b.mal','−'+U.M(E.casa.gasto||0))),
+    ((E.casa.mant||0)>=.05*T)?h('div.kv',h('span','Obras, mecenazgo y parentela pobre'),h('b.mal','−'+U.M(E.casa.mant))):null,
     (E.casa.deuda>0)?h('div.kv',h('span','Deudas personales'),h('b.mal',U.M(E.casa.deuda))):null,
     E.casa.ruina>=2?h('div.chips',{style:{marginTop:'8px'}},h('span.chip.mal','La Casa no llega a fin de mes: vende activos')):null));
   const f=PA.CONFISCA.revolucion;

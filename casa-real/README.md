@@ -1,0 +1,82 @@
+# CASA REAL, S. A. — una dinastía de 1815 a 2026
+
+Juego de estrategia dinástica en el navegador, sin dependencias ni compilación. Empiezas en 1815, con Napoleón recién caído, al frente de una Casa Real
+ficticia, y tienes que llevarla hasta 2026 sin que desaparezca. Cada turno es un año: doscientos once en total.
+
+> Una monarquía es una sociedad con cinco socios que nunca firmaron nada. Mientras creen en ti, cotizas.
+> Cuando dejan de creer, pierdes la cabeza (o, en el siglo XX, la lista civil).
+
+## Cómo jugar
+
+Abre `index.html` (o sírvelo con cualquier servidor estático). Funciona en móvil y escritorio y se puede instalar como PWA.
+La partida se guarda sola en el navegador (`localStorage`, claves `casareal_v1_*`): hay una ranura automática y tres manuales, y
+desde **Libro → Partida** puedes exportar e importar la partida como texto.
+
+1. **Funda la Casa**: escoge los nombres (o un «otro nombre» al azar), el reino (continental, atlántico o alpino), al fundador
+   (el Restaurado, el Soldado, el Ilustrado o el Campechano) y la dificultad (cortesana, histórica o sangrienta).
+2. **Despacho**: cada año llegan asuntos de la Corona que hay que resolver y tienes 2–4 *audiencias* que gastar en acciones
+   (cuáles hay depende de la época). Cuando todo está resuelto, **cierras el año**.
+3. **Corona**: el radar de los cinco socios —**Altar, Espada, Bolsa, Ley y Plaza**— frente a lo que la época exige de cada uno.
+   Arrastra el control de año y verás cómo cambia la forma que pide el siglo.
+4. **Casa**: la familia (educar, casar, apartar), el árbol genealógico y el patrimonio privado de la Casa.
+5. **Reino**: el Estado (presupuesto, deuda, crédito, series históricas) y las grandes potencias.
+6. **Almanaque**: las demás casas reinantes de Europa (también ficticias). Son el mercado de matrimonios y el contador de quién sigue en pie.
+7. **Libro**: reinados, crónica, partidas y ayuda.
+
+## Qué lo hace distinto
+
+- **La época decide qué exige la Corona.** La forma que piden los socios cambia de siglo en siglo (en 1815, Altar y Espada; en 2026, Plaza y Ley).
+  Tu *cotización* sale de la distancia entre lo que tienes y lo que se exige.
+- **El trinquete del régimen.** Absoluta → carta otorgada → constitucional → parlamentaria → ceremonial. No se vuelve atrás:
+  reformar pronto cuesta Altar y Espada; reformar tarde cuesta la corona.
+- **Pruebas del siglo.** Diecinueve fechas fijas (1820, 1830, 1848, 1871, 1914, 1917, 1929, 1936, 1981, 2008, 2020…). La historia no cambia, tu reino sí puede estar preparado.
+  Si fallas, hay una *crisis de régimen* y decides cómo caer.
+- **Perder el trono no es perder la partida.** Exilio, memoria, apoyo monárquico y república que se desangra hasta abrir una ventana
+  de **restauración**. Los finales: `reinante`, `restaurada`, `pretendiente`, `extinta`, `ruina`, `olvido` y `ciudadanos`.
+- **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria; cada persona se
+  casa, tiene hijos y envejece en el mercado del Almanaque.
+- **Dos balances.** El Estado (tesoro, deuda, acreedores) y la Casa (tierras, empresas, bonos de la Corona, cuenta exterior, joyas y arte).
+- **Cada decisión pesa moralmente.** La nota final combina supervivencia, poder conservado, patrimonio, popularidad, reformas a
+  tiempo, casas hermanas caídas y el balance moral: sobrevivir no es merecer.
+
+Diseño completo, fórmulas y calibración en [`docs/DISENO.md`](docs/DISENO.md).
+
+## Estructura
+
+```
+casa-real/
+├── index.html · manifest.webmanifest · sw.js · iconos PNG
+├── css/casa.css
+├── data/        epocas · nombres · escenarios · mundo · pruebas · acciones · eventos_{nucleo,estado,casa,politica,exilio}
+├── js/core/     util (RNG con semilla, formato, plantillas)
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · eventos · crisis · exilio ·
+│                cronica · gaceta · guardado · acciones · tiempo        (no tocan el DOM)
+├── js/ui/       ui · heraldica · graficos                              (SVG a mano)
+├── js/pantallas/ entrada · despacho · casa · reino · hojas
+├── js/app.js    controlador
+├── tools/       headless · prueba · simular · diag · textos
+└── docs/DISENO.md
+```
+
+Todo vive bajo `window.CASA` (`U` utilidades, `D` datos, `S` sistemas, `UI` interfaz, `App` controlador). El estado de la partida
+es un único objeto serializable con su propio RNG (mulberry32): la misma semilla y las mismas decisiones dan la misma historia.
+
+## Herramientas de calibración (Node, sin instalar nada)
+
+```bash
+node tools/prueba.js 3 continental ilustrado historica   # humo: una partida al azar de principio a fin
+node tools/simular.js sabio 12 rot rot historica 1        # n partidas con un bot (aleatorio | sabio | pasivo)
+node tools/textos.js                                      # busca textos rotos (llaves sin resolver, undefined, NaN)
+node tools/diag.js 5 atlantico soldado 5                  # línea de tiempo de una partida
+```
+
+`simular.js` acepta `SET='S.Socios.K_BRECHA=3.5'` para ajustar parámetros al vuelo y `VOLCAR=<carpeta>` para guardar las partidas
+terminadas como JSON (se pueden abrir luego con `CASA.App.abrir(estado)` en la consola del navegador).
+
+## Notas técnicas
+
+- Sin dependencias. Las tipografías (Old Standard TT, Source Serif 4, Barlow Semi Condensed) se cargan de Google Fonts si hay red;
+  sin ellas cae a serif del sistema.
+- `sw.js` es *network-first* y precachea el núcleo para jugar sin conexión; solo se registra si la página no va dentro de un iframe.
+- Una partida terminada de 211 años ocupa entre 0,5 y 1,2 MB al serializarse; el registro de personas se poda (los fallecidos hace
+  más de 15 años que no son reyes ni antepasados de nadie vivo) para que la memoria y el guardado no crezcan sin freno.
