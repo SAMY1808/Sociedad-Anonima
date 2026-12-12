@@ -386,8 +386,8 @@ Objetivo: que un jugador atento llegue a 2026 reinando casi siempre, que uno dis
 
 | Bot · dificultad | Partidas | Reinan en 2026 | Casa viva en 2026 | Finales |
 |---|---|---|---|---|
-| sabio · histórica | 48 | 43 (90 %) | 48 | 25 reinante · 18 restaurada · 5 pretendiente |
-| aleatorio · histórica | 1536 | 816 (53 %) | 1426 (93 %) | 610 pretendiente · 802 restaurada · 14 reinante · 61 olvido · 49 extinta |
+| sabio · histórica | 48 | 44 (92 %) | 48 | 24 reinante · 20 restaurada · 4 pretendiente |
+| aleatorio · histórica | 1536 | 808 (53 %) | 1432 (93 %) | 624 pretendiente · 795 restaurada · 13 reinante · 56 olvido · 47 extinta · 1 ruina |
 | pasivo · histórica | 24 | 1 | 3 | 20 olvido · 2 pretendiente · 1 extinta · 1 restaurada (casi todas caen antes de 1900 y no hacen nada por volver) |
 | sabio · sangrienta | 24 | 13 (54 %) | 24 | 5 reinante · 8 restaurada · 11 pretendiente |
 | sabio · cortesana | 12 | 12 (100 %) | 12 | 10 reinante · 2 restaurada |
@@ -437,6 +437,11 @@ final (con el bot sabio y sin Empresa, 19 partidas de 24 reinando en 2026 con au
   Las medidas de la sangre son el máximo de cada partida: la endogamia del círculo del trono (los vivos a cuatro pasos del soberano) tiene una mediana de 0,4 % con el aleatorio (el 90 % de las partidas no pasa del 3,8 %) y de 2,5 % (el 90 % no pasa del 5,0 %) con el sabio;
   los portadores de la mandíbula a la vez tienen una mediana de 0 con el aleatorio (el 90 % no pasa de 2) y de 3 con el sabio (el 90 % no pasa de 10), casi todos hijos de parientes cercanos (con `F` ≥ 6,25 %).
   «Sangre nueva» (un siglo de sangre limpia) lo gana el 19 % de las partidas del sabio y en torno al 10 % de las del aleatorio (la racha más larga de sangre limpia tiene una mediana de 65 años con el sabio y de 44 con el aleatorio).
+- *Las bodas dentro de la Casa.* Es neutral para el equilibrio y no sirve de atajo. El bot sabio (48 partidas históricas) elige por alianza y dote y penaliza el parentesco, así que casi nunca se casa en familia (mediana de 2 bodas por partida, aunque entre sus candidatos hay parientes de la Casa en más de la mitad de los mercados) y reinan en 2026 44 de 48 (92 %) frente a 43 (90 %) antes de la novedad;
+  con el aleatorio, 808 de 1536 (52,6 %) frente a 816 (53,1 %). Para comprobar que no es una trampa se forzó la política del bot con `INTRA` (`tools/simular.js`): con `INTRA=4` (una de cada cuatro bodas con un pariente sano y lejano; mediana de 23 bodas de familia por partida) reinan 42 de 48 (88 %), con la endogamia del círculo del trono en una mediana de 2,3 % (el 90 % no pasa del 4,0 %)
+  y cuatro portadores de la mandíbula a la vez (el 90 % no pasa de 9); con `INTRA=1` (siempre el pariente más cercano que haya; mediana de 91 bodas de familia) reinan 39 de 48 (81 %), la endogamia sube a una mediana de 5,0 % (el 90 % no pasa de 7,2 %), hay ocho portadores de la mandíbula a la vez (máximo 47),
+  la mediana de personas vivas con sangre repetida (`F` ≥ 6 %) pasa de 5 a 21 y ninguna partida gana «Sangre nueva». Casarse en familia no ayuda a sobrevivir: sólo cambia lo que se paga (la sangre en lugar del aliado y de la dote), y quien lo hace siempre acaba peor.
+  Los sucesos nuevos son raros a propósito: *Una propuesta de la propia familia* sale en 80 de 1536 partidas aleatorias y *El rey viudo y la sucesión* en 45 (con el sabio, la propuesta sale en 12 de 48 partidas y el rey viudo, en ninguna). Los tres logros nuevos los gana el sabio así: *Entre primos* el 40 % de las partidas, *Todo queda en familia* el 6 % y *Tío y sobrina* ninguna (sólo se consigue con el rey viudo); con las políticas forzadas, *Entre primos* y *Todo queda en familia* los gana el 88–90 %.
 - *Un error de calibración, corregido antes de publicar.* La primera versión del parentesco sumaba la «sangre local» como si toda la nobleza del reino fuera una sola familia: cualquier boda con un noble del país daba hijos «muy cercanos» y media dinastía acababa con la mandíbula
   (en la tanda de prueba, la partida mediana llegó a tener 93 portadores a la vez entre todos los descendientes vivos, y una endogamia del 3,2 %). Ahora la sangre local pesa 0,05, la consanguinidad toma también el árbol genealógico (Wright), la mandíbula heredada se diluye sin parientes de por medio y la endogamia se mide en el círculo cercano del soberano.
   `SANGREDBG=<semilla>` en el simulador imprime cada veinte años la distribución de `F` en una partida.

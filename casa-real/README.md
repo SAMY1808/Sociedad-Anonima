@@ -21,7 +21,7 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 3. **Corona**: el radar de los cinco socios —**Altar, Espada, Bolsa, Ley y Plaza**— frente a lo que la época exige de cada uno.
    Arrastra el control de año y verás cómo cambia la forma que pide el siglo. Aquí está también el **Parlamento**: el hemiciclo,
    la coalición de gobierno, las elecciones anteriores y la confianza del presidente. En el exilio, la Corona muestra el estado de la **Empresa**.
-4. **Casa**: la familia (educar, casar, apartar), **la cuestión sucesoria** (la ley, el pretendiente y la sangre de la Casa), el árbol genealógico, **la Corte** (las cinco voces de los socios, con talento, lealtad y ambición: honrar o relevar),
+4. **Casa**: la familia (educar, casar —también con parientes de la propia Casa—, apartar), **la cuestión sucesoria** (la ley, el pretendiente y la sangre de la Casa), el árbol genealógico, **la Corte** (las cinco voces de los socios, con talento, lealtad y ambición: honrar o relevar),
    **la Nobleza** (las grandes casas con título: concederlos, venderlos, retirarlos), el patrimonio privado de la Casa y, tocando el escudo de la ficha, el **Armorial** de la Casa.
 5. **Reino**: el Estado (presupuesto, deuda, crédito, series históricas), las grandes potencias, los **pactos de defensa** y las guerras en curso.
 6. **Almanaque**: las demás casas reinantes de Europa (también ficticias). Son el mercado de matrimonios y el contador de quién sigue en pie.
@@ -70,7 +70,10 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 - **La sangre de la Casa.** La consanguinidad ya no es un número escondido: casarse entre parientes exige **dispensa de Roma**, los hijos nacen más frágiles y mueren antes, el mercado de bodas enseña
   el *informe médico* de cada candidato (si la Casa creó una junta médica), la endogamia repetida da **la mandíbula de la Casa**, el heredero hemofílico pide cuidados y, cuando al rey lo vence la razón,
   se abre una **regencia por incapacidad**.
-- **Memoria entre partidas.** Cincuenta y cuatro logros y un Panteón de dinastías que no se borran al empezar otra vida.
+- **Bodas dentro de la Casa.** Primos, sobrinas, primos segundos: al buscar cónyuge para cualquiera de la familia, el mercado ofrece hasta tres parientes de la propia Casa, con el parentesco a la vista
+  («prima hermana, hija de…»). No traen aliados ni gran dote, pero de ellos se sabe todo (su informe médico siempre está a la vista) y la Casa cierra filas; a cambio, los hijos pagan la sangre repetida.
+  Dos sucesos nuevos: la propuesta de la propia familia y el rey viudo que mira a su sobrina.
+- **Memoria entre partidas.** Cincuenta y siete logros y un Panteón de dinastías que no se borran al empezar otra vida.
 - **Un reinado con más vida.** Más de cien sucesos (epidemias, sufragismo, sindicatos, un impostor que reclama el trono, un espía en la antecámara…), cuatro hitos con fecha
   (los primeros aviadores, la gripe, la tumba del soldado desconocido, la radio) y, con carta o parlamento, una cámara alta de fondo (Senado, Pares o Consejo de los Cantones).
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria (hemofilia, melancolía, degeneración); cada persona se

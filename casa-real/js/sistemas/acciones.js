@@ -172,6 +172,8 @@ AC.razonCasar = function(E,pid){
 AC.casar = function(E,pid,ix){
   const r=AC.razonCasar(E,pid); if(r) return {error:r};
   const m=AC.mercadoDe(E,pid); const cand=m && m.lista[ix]; if(!cand) return {error:'Elige un candidato.'};
+  /* un pariente de la lista (de la propia Casa o de la otra rama) puede haberse casado o haber muerto desde que se armó el mercado */
+  if(cand.p.id!=null && !S.Familia.casable(E,cand.p)){ E.mercado=null; return {error:'Ya no está disponible: ha cambiado su situación.'}; }
   const p=S.Familia.P(E,pid), snap=EV().snap(E);
   const rb=S.Casas.boda(E,p,cand,'arreglada');
   E.aud--; E.mercado=null;
