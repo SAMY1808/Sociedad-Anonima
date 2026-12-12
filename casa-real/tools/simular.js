@@ -409,6 +409,8 @@ function resumen(res,t0){
   const cnt={}; res.forEach(r=>{ cnt[r.fin]=(cnt[r.fin]||0)+1; });
   console.log('bot',bot,'n',res.length,'dif',dif,'tiempo',((Date.now()-t0)/1000).toFixed(1)+'s', process.env.SET?('| SET '+process.env.SET):'');
   console.log('finales',JSON.stringify(cnt));
+  /* PORSEMILLA=1: una línea por partida (para comparar dos versiones semilla a semilla) */
+  if(process.env.PORSEMILLA) res.slice().sort((a,b)=>a.seed-b.seed).forEach(r=>console.log('SEMILLA',r.seed,r.fin,r.anio,'caídas',(r.caidas||[]).length,'ramas',(r.st&&r.st.ramas)||0,'bodasRama',(r.st&&r.st.bodasRama)||0,'ramaAn',(r.st&&r.st.ramaAn)||0));
   { const er=res.filter(r=>r.extRama); if(er.length) console.log('extintas con una rama viva:',er.length); }
   { const sf=res.filter(r=>r.sf); if(sf.length) console.log('¡FALLOS SILENCIOSOS (T.seguro)!',sf.length+' partidas;',sf.reduce((a,r)=>a+r.sf,0),'fallos · ejemplo:',sf[0].sfm); }
   const cay=res.filter(r=>r.caidas.length);
