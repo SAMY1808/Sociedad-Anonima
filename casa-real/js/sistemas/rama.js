@@ -156,7 +156,7 @@ RA.anio = function(E,al){
     });
   }
   /* la rama propone una boda entre las dos cortes */
-  if(RA.activas(E).length && (E.f.ramaProp==null || E.anio-E.f.ramaProp>=RA.ESPERA_PROP) && !E.ev.cola.some(x=>x.id==='rama_propuesta') && U.chance(E,RA.P_PROPUESTA)){
+  if(RA.activas(E).length && (E.f.ramaProp==null || E.anio-E.f.ramaProp>=RA.ESPERA_PROP) && !E.ev.cola.some(x=>x.id==='rama_propuesta') && RA.P_PROPUESTA>0 && U.chance(E,RA.P_PROPUESTA)){
     const x=RA.propuesta(E);
     if(x){ E.f.ramaProp=E.anio; S.Eventos.encolar(E,'rama_propuesta',{suj:x.p.id},4); }
   }

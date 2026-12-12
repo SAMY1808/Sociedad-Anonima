@@ -64,6 +64,8 @@ if(process.env.REFLOG){ const orig=S.Regimen.reformar; S.Regimen.reformar=functi
 if(process.env.RESTLOG){ const orig=S.Exilio.restaurar; S.Exilio.restaurar=function(E,m){ const x=E.ex; const r=orig.call(this,E,m); if(x) console.log('@@REST '+(E.ev.pend&&E.ev.pend.id)+' '+(E.anio-x.desde)); return r; }; }
 /* NORAMA=1: nadie ofrece ningún trono (mide el efecto de las ramas hermanas) */
 if(process.env.NORAMA && S.Rama) S.Rama.oferta=()=>false;
+/* NOBODA=1: sin bodas con las ramas ni propuestas de la rama (la v5g queda como la v5f: sirve de control del ruido del bot sabio) */
+if(process.env.NOBODA && S.Rama){ S.Rama.novios=()=>[]; S.Rama.P_PROPUESTA=0; }
 function pick(arr,rnd){ return arr[Math.floor(rnd()*arr.length)]; }
 /* VIAS=1: anota cómo vuelve la Casa del exilio (sólo en la partida real, no en las simulaciones de previsión del bot) */
 let REAL=null, VIASLOG=[], EVCNT={};
