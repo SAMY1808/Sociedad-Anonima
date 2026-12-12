@@ -360,6 +360,14 @@ function jugar(i){
     const r=S.Tiempo.cerrar(E); if(r.error) throw new Error(r.error);
     if(process.env.LGSTAT && E.fase==='reinando'){
       const st=(info.st=info.st||{}), mx=(k,v)=>{ if(v!=null && isFinite(v) && (st[k]==null||v>st[k])) st[k]=v; };
+      /* RAMADBG=1: cuántos años hay una rama viva, en cuántos de ellos algún casable de la Casa tiene candidato de la rama y en cuántos podría salir la propuesta */
+      if(process.env.RAMADBG && S.Rama && S.Rama.activas(E).length){
+        E.__rAn=(E.__rAn||0)+1;
+        const cs=Object.values(E.casa.p).filter(p=>S.Familia.casable(E,p) && (p.mix.propia||0)>0 && !p.nat && !S.Rama.enRama(E,p));
+        if(cs.length) E.__rCas=(E.__rCas||0)+1;
+        if(cs.some(p=>S.Rama.novios(E,p).length)) E.__rNov=(E.__rNov||0)+1;
+        if(S.Rama.propuesta(E)) E.__rProp=(E.__rProp||0)+1;
+      }
       mx('fam',Object.values(E.casa.p).filter(p=>S.Familia.vivo(p)&&(p.casa==='propia'||(p.mix.propia||0)>=1/8)).length);
       mx('ali',(E.casas||[]).filter(h=>h.est==='rei'&&E.ali[h.id]!=null).length);
       mx('abd25',E.casa.reyes.filter(r=>r.motivo==='abdicación'&&r.hasta!=null&&(r.hasta-r.desde)>=25).length);
@@ -377,7 +385,7 @@ function jugar(i){
       if(S.Nobleza && E.nob){ const N=E.nob; mx('nobCasas',N.casas.length); mx('nobC',N.n); mx('nobV',N.vend); mx('nobRev',N.rev); mx('nobDuq',N.casas.filter(c=>c.rg===4).length); mx('nobMinH',100-N.honor); }
       if(S.Heraldica && E.arm){ mx('herCuart',E.arm.cuarteles.length); mx('herAum',E.arm.aum.length); mx('herEst',Object.keys(E.arm.usados||{}).length); }
       if(S.Sucesion && E.cues){ const cu=E.cues; mx('bodasFam',E.f.bodasFam||0); mx('famMax',(E.f.famMax||0)*100); mx('mkt',E.__mkt||0); mx('mktFam',E.__mktFam||0); mx('sucPret',cu.pret?1:0); mx('sucCambios',(cu.cambios||[]).length); mx('sucGuerras',cu.guerras||0); mx('sucConv',cu.convenios||0); mx('sucReconc',cu.reconc||0); mx('sucApoyo',cu.pret?cu.pret.apoyo:0); }
-      if(S.Rama){ mx('ramas',E.f.ramas||0); mx('ramasMax',E.f.ramasMax||0); mx('ramasCaidas',E.f.ramasCaidas||0); mx('ramaHereda',E.f.ramaHereda?1:0); mx('ramaSalvada',E.f.ramaSalvada?1:0); mx('ramaOferta',E.f.ramaOf!=null?1:0); mx('bodasRama',E.f.bodasRama||0); mx('mktRama',E.__mktRama||0); }
+      if(S.Rama){ mx('ramas',E.f.ramas||0); mx('ramasMax',E.f.ramasMax||0); mx('ramasCaidas',E.f.ramasCaidas||0); mx('ramaHereda',E.f.ramaHereda?1:0); mx('ramaSalvada',E.f.ramaSalvada?1:0); mx('ramaOferta',E.f.ramaOf!=null?1:0); mx('bodasRama',E.f.bodasRama||0); mx('mktRama',E.__mktRama||0); if(process.env.RAMADBG){ mx('ramaAn',E.__rAn||0); mx('ramaCas',E.__rCas||0); mx('ramaNov',E.__rNov||0); mx('ramaProp',E.__rProp||0); } }
       if(S.Sangre){ const rs=S.Sangre.resumen(E); mx('endo%',rs.indice*100); mx('mandib',rs.mandibulas); mx('enfermos',rs.enfermos); mx('regInc',E.f.regenciaInc?1:0); { const vv=S.Sangre.vivos(E); info.limp=vv.some(p=>(p.F||0)>=.0625)?0:(info.limp||0)+1; mx('limpios',info.limp); mx('F≥6%',vv.filter(p=>(p.F||0)>=.0625).length); mx('mandF',vv.filter(p=>(p.ras||[]).indexOf('mandibula')>=0 && (p.F||0)>=.0625).length); mx('mandH',vv.filter(p=>(p.ras||[]).indexOf('mandibula')>=0 && (p.F||0)<.0625).length); } if(E.anio>=1950){ const v=rs.indice*100; if(st['endoMin50']==null||v<st['endoMin50']) st['endoMin50']=v; }
         if(process.env.SANGREDBG && seed===+process.env.SANGREDBG && E.anio%20===0){ const vv=S.Sangre.vivos(E); const fs=vv.map(p=>p.F||0); const todos=Object.values(E.casa.p).filter(p=>S.Familia.vivo(p)&&(p.mix.propia||0)>0&&!p.nat); console.log('SANGRE',E.anio,'círculo:',vv.length,'índice',(rs.indice*100).toFixed(2)+'%','mand',rs.mandibulas,'| todos los descendientes:',todos.length,(todos.reduce((a,p)=>a+(p.F||0),0)/Math.max(1,todos.length)*100).toFixed(2)+'%','mand',todos.filter(p=>(p.ras||[]).indexOf('mandibula')>=0).length,'| F≥.0625 en el círculo:',fs.filter(f=>f>=.0625).length,'· F≥.12:',fs.filter(f=>f>=.12).length); } }
       if(S.Consejo && E.cons){ mx('consN',E.cons.n); mx('consTal',S.Consejo.mediaTalento(E)); mx('consEsc',E.cons.esc); mx('consSinEsc',E.cons.sinEsc); }
@@ -445,6 +453,13 @@ function resumen(res,t0){
     const q=(a,f)=>{ a=a.slice().sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.floor(f*a.length))]; };
     console.log('LGSTAT  (por partida: máximos mientras reina)  p10 / p50 / p90 / máx');
     Object.keys(ks).forEach(k=>{ const a=ks[k]; console.log('  '+k.padEnd(9),'n='+String(a.length).padEnd(5),[.1,.5,.9].map(f=>(+q(a,f)).toFixed(1)).join(' / '),'/',(+Math.max(...a)).toFixed(1)); });
+    if(ks.ramaAn){
+      const g=res.filter(r=>r.st && r.st.ramaAn>0);
+      if(g.length){
+        const sm=k=>g.reduce((a,r)=>a+(r.st[k]||0),0);
+        console.log('RAMADBG  partidas con rama viva:',g.length+'/'+res.length,'· por partida con rama, años con rama:',(sm('ramaAn')/g.length).toFixed(1),'· con casable en la Casa:',(sm('ramaCas')/g.length).toFixed(1),'· con candidato de la rama:',(sm('ramaNov')/g.length).toFixed(1),'· con propuesta posible:',(sm('ramaProp')/g.length).toFixed(1),'· partidas con algún año de candidato:',g.filter(r=>r.st.ramaNov>0).length,'· con algún año de propuesta posible:',g.filter(r=>r.st.ramaProp>0).length);
+      }
+    }
   }
   if(process.env.LOGROS && D.LOGROS){
     const c={}; res.forEach(r=>(r.lg||[]).forEach(k=>{ c[k]=(c[k]||0)+1; }));
