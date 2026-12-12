@@ -132,12 +132,14 @@ P.mercado = function(E,pid){
   const p=F.P(E,pid), m=AC.mercadoDe(E,pid);
   const el=h('div.fade-in',
     h('div.cab',h('div.ico',UI.ic('anillo',24)),h('div.sp',h('small','Alianzas · 1 audiencia'),h('h2','Buscar cónyuge para '+p.n))),
-    h('div.info','Las bodas de la Casa son tratados: una novia o un novio traen aliados, dote, sangre nueva… y a veces un mal escondido en la familia.'));
+    h('div.info','Las bodas de la Casa son tratados: una novia o un novio traen aliados, dote, sangre nueva… y a veces un mal escondido en la familia. Los parientes de la propia Casa no traen aliados, pero se sabe todo de ellos y la Casa cierra filas.'));
   if(!m||!m.lista.length) el.appendChild(h('div.card','No hay candidatos este año.'));
   (m?m.lista:[]).forEach((c,ix)=>{
     const q=c.p, edad=E.anio-q.nac;
-    const nombreCasa = c.casa ? 'Casa de '+c.casa.n : (c.clase||'Nobleza del reino');
+    const pads=[F.P(E,q.pa),F.P(E,q.ma)].filter(Boolean).map(x=>F.nombreCompleto(E,x));
+    const nombreCasa = c.intra ? U.cap(c.vinculo)+' de '+p.n+(pads.length?' · '+(q.sx==='F'?'hija':'hijo')+' de '+pads.join(' y '):'') : c.casa ? 'Casa de '+c.casa.n : (c.clase||'Nobleza del reino');
     const avisos=[];
+    if(c.intra){ avisos.push(['bien','La Casa cierra filas']); avisos.push(['neu','Sin alianza: el patrimonio se queda en casa']); if(E.anio>=1914) avisos.push(['mal',E.anio>=1950?'La Plaza lo criticará':'Algunos murmurarán']); }
     if(c.par>=.12) avisos.push(['mal','Parentesco muy cercano']); else if(c.par>=.06) avisos.push(['mal','Primos: sangre repetida']); else if(c.par>=.02) avisos.push(['neu','Parentesco lejano']);
     if(c.reconcilia) avisos.unshift(['bien','Une las dos ramas de la Casa']);
     const inf=S.Sangre?S.Sangre.informe(E,c):null; if(inf) avisos.push([inf.bien===true?'bien':inf.bien===false?'mal':'neu',inf.t]);
@@ -152,7 +154,7 @@ P.mercado = function(E,pid){
         h('div.sp',h('b.ui',{style:{fontFamily:'var(--disp)',fontSize:'1.05rem'}},q.n+' · '+edad+' años'),
           h('div.row',{style:{gap:'6px',marginTop:'2px'}},c.casa?UI.escudoDe(c.casa.n,16):null,h('span.muted.ui',nombreCasa)),
           h('div.rasgos',rasgos.map(r=>h('span.rasgo',r)))),
-        h('div',{style:{textAlign:'right'}},h('div.sc.muted','Alianza'),h('b.big',{style:{fontSize:'1.3rem'}},c.ali))),
+        h('div',{style:{textAlign:'right'}},h('div.sc.muted','Alianza'),h('b.big',{style:{fontSize:'1.3rem'}},c.intra?'—':c.ali))),
       h('div.row.wrap',{style:{gap:'6px',margin:'8px 0'}},
         h('span.chip.'+(c.dote>=.8?'bien':'neu'),UI.ic('moneda',13),'Dote '+(c.dote>0?U.M(c.dote*D.EP.tam(E.anio)):'—')),
         avisos.map(a=>h('span.chip.'+a[0],a[1]))),
@@ -172,7 +174,7 @@ P.ayuda = function(){
     sec('Las pruebas del siglo','Hay fechas fijas (1820, 1830, 1848, 1914…) en que el mundo examina a las coronas. Se superan según la confianza de los socios y la amenaza del momento. Perder una prueba mortal puede acabar con tu reinado.'),
     sec('El trinquete del régimen','Puedes ceder poder: carta otorgada, monarquía constitucional, parlamentaria, ceremonial. Cada paso te protege de las revoluciones y te quita palancas, y no tiene vuelta atrás. Ir muy por delante de tu siglo enfurece a la reacción; ir por detrás alimenta a la calle.'),
     sec('La familia','La sangre importa. Cada persona tiene rasgos, salud y una educación. Las bodas traen aliados y a veces una enfermedad hereditaria que se agrava con la consanguinidad. Sin heredero se abre una disputa; sin sangre, la Casa se extingue.'),
-    sec('La sucesión y la sangre','La ley de sucesión decide quién hereda: sólo varones (sálica), varones primero o el mayor (primogenitura). Reformarla puede dar el trono a tu hija, pero aparta a quien ya contaba con él: un hermano o un tío que, si no se resigna, tendrá partidarios y, a tu muerte, quizá armas. Puedes compensarlo, tratar con él, pedir a las Cortes que ratifiquen la reforma o desterrarlo; y si en la familia hay una boda que una las dos ramas, la disputa se cierra. La sangre también pesa: casarse con parientes trae dispensas, hijos más frágiles y rasgos de familia (la mandíbula); una junta médica permite ver los informes de cada candidato. Todo está en Casa → Familia.'),
+    sec('La sucesión y la sangre','La ley de sucesión decide quién hereda: sólo varones (sálica), varones primero o el mayor (primogenitura). Reformarla puede dar el trono a tu hija, pero aparta a quien ya contaba con él: un hermano o un tío que, si no se resigna, tendrá partidarios y, a tu muerte, quizá armas. Puedes compensarlo, tratar con él, pedir a las Cortes que ratifiquen la reforma o desterrarlo; y si en la familia hay una boda que una las dos ramas, la disputa se cierra. La sangre también pesa: casarse con parientes trae dispensas, hijos más frágiles y rasgos de familia (la mandíbula); una junta médica permite ver los informes de cada candidato. Y puedes casar a los tuyos con parientes de la Casa (primos, sobrinas): no traen aliados ni gran dote y los hijos pagan la sangre repetida, pero la Casa cierra filas y de la familia se sabe todo. Todo está en Casa → Familia.'),
     sec('El Parlamento y el gobierno','Con la primera Carta nace una cámara; con el sufragio ampliado, un gobierno que responde ante ella. Cada cierto tiempo hay elecciones y, según cómo caigan los escaños, la Corona encarga el gobierno a la primera fuerza o a quien sume mayoría. Al frente del gobierno está una persona (presidente del Consejo, primer ministro, canciller…) con su carácter, su partido y su confianza en ti. Cada año tienes la audiencia semanal con él, y no gasta audiencias: ahí ejerces los tres derechos de la Corona según Bagehot, aconsejar, animar y advertir. Si pides demasiado a quien no te tiene confianza, te rechaza. El soberano que no escucha, se queda sin gobierno que le escuche.'),
     sec('El Plan de la Corona','Desde el tercer año de reinado la Junta general de socios te propone tres planes de cinco años: sanear la Hacienda, modernizar el ejército, preparar al heredero… Cada plan tiene una meta medible y una dificultad. Puedes darle impulsos con tus audiencias; al acabar, si se cumple hay premio y si no, castigo. Dos planes seguidos cumplidos dan la confianza de la Junta (una audiencia extra durante unos años). También puedes gobernar al día, sin plan.'),
     sec('Guerra y diplomacia','Una guerra es una campaña de varios años con un frente que avanza o retrocede según tu ejército, la Espada, la economía y la fuerza del rival. Puedes movilizar, poner al rey o a un príncipe al mando (gloria, pero también riesgo), pedir ayuda a tu protector y, cuando toque, negociar la paz. Los pactos de defensa con otras casas reinantes te dan aliados en la guerra, pero te obligan a acudir cuando te llaman.'),

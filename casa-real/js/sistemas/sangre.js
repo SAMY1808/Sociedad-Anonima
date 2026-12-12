@@ -9,6 +9,9 @@ const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 SG.DISPENSA = .12;        // lo que cuesta una dispensa de la Santa Sede (en T) cuando la boda es entre parientes cercanos
 SG.INFORME_DESDE = 1950;  // desde esta fecha la genética deja de ser un secreto de familia: los informes están al alcance de todos
+SG.PAR_MIN = .015;        // desde los primos segundos (0,0156) alguien «es de la familia» para casarse con él
+SG.PAR_MAX = .13;         // hasta tío y sobrina (0,125): más cerca, ni se ofrece
+SG.DOTE_FAMILIA = .3;     // una boda dentro de la Casa reúne dos patrimonios: una dote modesta, la tercera parte de una extranjera (en T)
 
 SG.rng = (E,tag)=> U.mulberry(U.hash(E.seed+'|san|'+tag+'|'+E.anio));
 SG.migrar = function(E){ return E; };
@@ -63,13 +66,13 @@ SG.sabe = E=> !!(E.f && E.f.vigiladoDol) || E.anio>=SG.INFORME_DESDE;
 SG.junta = function(E){ E.f.vigiladoDol=E.anio; };
 SG.informe = function(E,cand){
   const k=E.casa.dolK; if(k!=='hemofilia' && k!=='melancolia') return null;
-  if(!SG.sabe(E)) return {t:'Sin informe médico', bien:null, nulo:true};
-  const q=cand.p;
+  if(!cand.intra && !SG.sabe(E)) return {t:'Sin informe médico', bien:null, nulo:true};
+  const q=cand.p, pre=cand.intra?'En familia se sabe: ':'Informe: ';       // de los parientes se sabe todo, sin junta ni médicos
   if(k==='hemofilia'){
-    if(q.sx==='M') return q.dol===2 ? {t:'Padece el mal de la sangre',bien:false} : {t:'Informe: sano',bien:true};
-    return q.dol>=1 ? {t:'Informe: portadora del mal',bien:false} : {t:'Informe: sana',bien:true};
+    if(q.sx==='M') return q.dol===2 ? {t:'Padece el mal de la sangre',bien:false} : {t:pre+'sano',bien:true};
+    return q.dol>=1 ? {t:pre+'portadora del mal',bien:false} : {t:pre+'sana',bien:true};
   }
-  return q.dol>=1 ? {t:'Informe: melancolía en la familia',bien:false} : {t:'Informe: sin antecedentes',bien:true};
+  return q.dol>=1 ? {t:pre+'melancolía en la familia',bien:false} : {t:pre+'sin antecedentes',bien:true};
 };
 /* lo que cuesta casarse entre parientes: dispensa de Roma */
 SG.dispensa = function(E,cand){
@@ -102,11 +105,70 @@ SG.parejaPrimos = function(E,pid){
   }
   return null;
 };
+/* el candidato «de la propia Casa»: un pariente del árbol, sin alianza y con una dote modesta (los patrimonios de las dos ramas se reúnen) */
+SG.candidato = function(E,p,q,memo){
+  const f=F(), F_=f.consang(p,q,E,memo);
+  return {p:q, casa:null, local:false, ali:0, dote:SG.DOTE_FAMILIA, par:F_, parNiv:F_>=.12?'muy cercano':F_>=.06?'primos':'lejano',
+    rumor:false, clase:'de la propia Casa', conv:false, dolReal:q.dol, intra:true, vinculo:f.vinculo(E,p,q).t};
+};
+/* los parientes casaderos de p: hasta dos muy cercanos (primos hermanos, tío y sobrina) y los más lejanos que quepan, de edad parecida */
+SG.candidatosCasa = function(E,p,max){
+  const f=F(), memo={}, out=[], P=E.casa.p;
+  if(!p || !f.vivo(p) || (p.mix.propia||0)<=0 || p.nat) return out;
+  const gap = p.id===E.casa.mon ? 26 : 14, ep=f.edad(E,p);
+  for(const id in P){
+    const q=P[id];
+    if(!q || q.id===p.id || !f.vivo(q) || q.sx===p.sx || (q.mix.propia||0)<=0 || q.nat || !f.casable(E,q)) continue;
+    if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) continue;                  // ni padres ni hijos
+    if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) continue;               // ni hermanos ni medio hermanos
+    const d=Math.abs(ep-f.edad(E,q)); if(d>gap) continue;
+    const par=f.kinship(E,p,q,memo); if(par<SG.PAR_MIN || par>SG.PAR_MAX) continue;
+    out.push({q,par,d});
+  }
+  out.sort((a,b)=>a.d-b.d || b.par-a.par || a.q.id-b.q.id);
+  const n=max==null?3:max, cerca=out.filter(x=>x.par>=.06).slice(0,2), lejos=out.filter(x=>x.par<.06).slice(0,Math.max(0,n-cerca.length));
+  return cerca.concat(lejos).slice(0,n).map(x=>SG.candidato(E,p,x.q,memo));
+};
+/* lo que trae una boda dentro de la Casa: la Casa cierra filas, la Bolsa echa de menos un tratado y, con los siglos, la Plaza murmura */
+SG.bodaFamilia = function(E,p,q,cand){
+  const y=E.anio;
+  E.f.bodasFam=(E.f.bodasFam||0)+1; E.f.ultFam=y;
+  E.f.famMax=Math.max(E.f.famMax||0, cand.par||0);
+  if(p.id===E.casa.mon && /^(sobrin|tí[oa])[oa]?$/.test(cand.vinculo||'')) E.f.tioSobrina=y;
+  const d={S:+1,L:+1,B:-1};
+  if(y>=1950) d.P=-2; else if(y>=1914) d.P=-1;
+  const pr=E.cues && E.cues.pret;
+  if(pr && S.Sucesion && S.Sucesion.viva(pr) && pr.est!=='alzado') pr.apoyo=Math.max(0,pr.apoyo-5);      // los partidarios del agraviado ven a la Casa unida
+  const f=F();
+  if(S.Cronica) S.Cronica.anota(E,'boda','La boda de '+f.nombreCompleto(E,p)+' con '+(cand.vinculo?'su '+cand.vinculo+' ':'')+f.nombreCompleto(E,q)+' cierra filas dentro de la Casa'+(cand.par>=.06?': los hijos serán de parientes cercanos.':'.'),cand.par>=.06?3:2);
+  return d;
+};
 /* celebra esa boda sin pasar por el mercado */
-SG.casarPrimos = function(E,p,q){
-  const f=F(), F_=Math.min(.5,Math.max(.25*f.parentesco(p,q), f.kinship(E,p,q)));
-  const cand={p:q, casa:null, local:false, ali:55, dote:0, par:F_, parNiv:F_>=.12?'muy cercano':F_>=.06?'primos':'lejano', rumor:false, clase:'de la propia familia', conv:false, dolReal:q.dol, intra:true};
-  return S.Casas.boda(E,p,cand,'amor');
+SG.casarFamilia = function(E,p,q){ return S.Casas.boda(E,p,SG.candidato(E,p,q),'amor'); };
+SG.casarPrimos = function(E,p,q){ return SG.casarFamilia(E,p,q); };
+
+/* ── la propuesta de la familia: un príncipe ofrece a su hijo o a su hija para alguien de la familia inmediata ── */
+SG.propuestaFamilia = function(E,pid){
+  const f=F();
+  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && p.id!==E.casa.mon && !p.nat && (pid==null || p.id===pid))
+    .sort((a,b)=>(b.id===E.casa.her?1:0)-(a.id===E.casa.her?1:0) || a.nac-b.nac);
+  for(const p of ps){
+    const cs=SG.candidatosCasa(E,p,3).filter(c=>c.par>=.03);
+    for(const c of cs){
+      const q=c.p, prop=[q.pa,q.ma].map(i=>f.P(E,i)).filter(x=>x && f.vivo(x) && (x.mix.propia||0)>0).sort((a,b)=>(a.sx==='M'?0:1)-(b.sx==='M'?0:1))[0]||null;
+      return {p,c,q,prop};
+    }
+  }
+  return null;
+};
+/* el rey viudo con la sucesión en el aire: ¿hay en la familia una prima o una sobrina con quien casarse? */
+SG.reyViudo = function(E){
+  const f=F(), m=f.mon(E);
+  if(!m || E.fase!=='reinando' || !f.casable(E,m) || f.edad(E,m)>52) return null;
+  const hijos=(m.hi||[]).map(i=>f.P(E,i)).filter(x=>x && f.vivo(x) && !x.nat);
+  if(hijos.length>=2) return null;
+  const c=SG.candidatosCasa(E,m,3).filter(x=>x.par>=.06)[0];
+  return c?{m,c,q:c.p}:null;
 };
 
 /* ── cuando al soberano lo vence la razón ── */

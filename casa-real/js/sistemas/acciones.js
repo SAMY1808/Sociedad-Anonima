@@ -155,7 +155,8 @@ AC.mercadoDe = function(E,pid){
   if(E.mercado && E.mercado.pid===pid && E.mercado.anio===E.anio) return E.mercado;
   const p=S.Familia.P(E,pid); if(!p) return null;
   const rama = S.Sucesion ? S.Sucesion.candidatos(E,p) : [];
-  E.mercado={pid, anio:E.anio, lista:rama.concat(S.Casas.mercado(E,p,3,false))};
+  const fam = S.Sangre ? S.Sangre.candidatosCasa(E,p).filter(c=>!rama.some(r=>r.p.id===c.p.id)) : [];      // los parientes casaderos de la propia Casa
+  E.mercado={pid, anio:E.anio, lista:rama.concat(fam).concat(S.Casas.mercado(E,p,3,false))};
   return E.mercado;
 };
 AC.razonCasar = function(E,pid){
@@ -174,7 +175,7 @@ AC.casar = function(E,pid,ix){
   const rb=S.Casas.boda(E,p,cand,'arreglada');
   E.aud--; E.mercado=null;
   S.Familia.actualizaHeredero(E);
-  const res={ tit:'Boda concertada', ic:'anillo', x:'Se celebra la boda de '+S.Familia.ctx(E,p).el+' con '+S.Familia.ctx(E,rb.q).nombre+(cand.casa?' (Casa de '+cand.casa.n+')':' ('+(cand.clase||'del reino')+')')+'.', delta:EV().delta(snap,E), accion:true };
+  const res={ tit:'Boda concertada', ic:'anillo', x:'Se celebra la boda '+S.Familia.ctx(E,p).del+' con '+S.Familia.ctx(E,rb.q).nombre+(cand.casa?' (Casa de '+cand.casa.n+')':' ('+(cand.clase||'del reino')+')')+'.', delta:EV().delta(snap,E), accion:true };
   E.ev.resAcc=res;
   return res;
 };

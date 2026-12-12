@@ -134,6 +134,8 @@ A.boda = function(E,p,cand,via){
   /* casarse entre parientes cercanos pide dispensa: Roma la concede a cambio de una limosna generosa */
   const disp = S.Sangre ? S.Sangre.dispensa(E,cand) : null;
   if(disp){ E.casa.caja -= disp.coste*D.EP.tam(E.anio); deltas.A=(deltas.A||0)+1; }
+  /* la boda dentro de la Casa: cierra filas, sin alianza que cobrar */
+  if(cand.intra && S.Sangre){ const df=S.Sangre.bodaFamilia(E,p,q,cand); for(const k in df) deltas[k]=(deltas[k]||0)+df[k]; }
   /* la boda que une las dos ramas de la Casa cierra la cuestión sucesoria */
   if(cand.reconcilia && S.Sucesion) S.Sucesion.reconcilia(E,p,q);
   /* los hijos de la Casa se casan con quien traen a palacio: ¿bodas televisadas? */

@@ -147,6 +147,32 @@ F.consang = function(a,b,E,memo){
   return Math.min(.5, E ? Math.max(m, F.kinship(E,a,b,memo)) : m);
 };
 
+/* cómo se llaman entre sí a y b según el árbol («prima hermana», «sobrina», «tía segunda»…): lo que b es para a.
+   Se busca el antepasado común más cercano; i y j son los pasos que lo separan de a y de b. */
+F.vinculo = function(E,a,b){
+  const P=E.casa.p;
+  const subir=x=>{ const d={}; d[x.id]=0; let nivel=[x.id]; for(let g=1; g<=4; g++){ const sig=[]; nivel.forEach(id=>{ const q=P[id]; if(!q) return; [q.pa,q.ma].forEach(v=>{ if(v!=null && P[v] && d[v]==null){ d[v]=g; sig.push(v); } }); }); nivel=sig; } return d; };
+  const da=subir(a), db=subir(b);
+  let best=null;
+  for(const id in da){ if(db[id]!=null){ const s=da[id]+db[id]; if(!best || s<best.s) best={s,i:da[id],j:db[id]}; } }
+  if(!best) return {i:null,j:null,t:'pariente'};
+  const f=b.sx==='F', o=f?'a':'o', i=best.i, j=best.j;
+  let t;
+  if(i===1 && j===1) t=((a.pa!=null && a.pa===b.pa) && (a.ma!=null && a.ma===b.ma)) ? 'herman'+o : 'medi'+o+' herman'+o;
+  else if(i===0) t = j===1 ? 'hij'+o : j===2 ? 'niet'+o : 'bisniet'+o;
+  else if(j===0) t = i===1 ? (f?'madre':'padre') : i===2 ? 'abuel'+o : 'bisabuel'+o;
+  else if(i===1 && j===2) t='sobrin'+o;
+  else if(i===2 && j===1) t=f?'tía':'tío';
+  else if(i===2 && j===2) t='prim'+o+' herman'+o;
+  else if(i===1 && j===3) t='sobrin'+o+' niet'+o;
+  else if(i===3 && j===1) t=(f?'tía':'tío')+' abuel'+o;
+  else if(i===2 && j===3) t='sobrin'+o+' segund'+o;
+  else if(i===3 && j===2) t=(f?'tía':'tío')+' segund'+o;
+  else if(i===3 && j===3) t='prim'+o+' segund'+o;
+  else t='pariente lejan'+o;
+  return {i,j,t};
+};
+
 /* herencia de la dolencia */
 F.heredaDol = function(E,mad,pad,sx,F_){
   const k=E.casa.dolK;

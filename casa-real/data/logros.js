@@ -73,6 +73,9 @@ L({ id:'suc_convenio',   cat:'Sucesión', ic:'pluma',  f:'anio', nom:'Un conveni
 L({ id:'suc_abrazo',     cat:'Sucesión', ic:'anillo', f:'anio', nom:'El abrazo de las dos ramas', d:'Cerrar una disputa dinástica con una boda que une a las dos ramas de la Casa.', cond:E=>!!E.cues&&E.cues.reconc>=1 });
 L({ id:'suc_razon',      cat:'Sucesión', ic:'corona', f:'anio', nom:'El rey que recobró la razón', d:'Ver volver al soberano al trono después de una regencia por incapacidad.', cond:E=>reinando(E)&&E.f.recobro!=null });
 L({ id:'suc_sangre',     cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Sangre nueva', d:'Reinar un siglo entero sin que nadie en la familia cercana del soberano sea hijo de primos o de parientes más cercanos.', cond:E=>reinando(E)&&(E.f.limpios||0)>=S.Sangre.LIMPIA });
+L({ id:'fam_primos',     cat:'Sucesión', ic:'anillo', f:'anio', nom:'Entre primos', d:'Celebrar dentro de la Casa una boda entre primos hermanos o parientes aún más cercanos.', cond:E=>(E.f.famMax||0)>=.06 });
+L({ id:'fam_unida',      cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Todo queda en familia', d:'Celebrar cuatro bodas dentro de la Casa en una misma partida.', cond:E=>(E.f.bodasFam||0)>=4 });
+L({ id:'fam_tio',        cat:'Sucesión', ic:'corona', f:'anio', nom:'Tío y sobrina', d:'Casar al soberano con su sobrina.', cond:E=>E.f.tioSobrina!=null });
 
 /* ── cuentas, fortuna y popularidad ── */
 L({ id:'sin_deuda', cat:'Cuentas', ic:'bolsa', f:'anio', nom:'Cuentas claras', d:'Entrar en el siglo XX sin deuda pública: estar reinando en 1900 con la deuda a cero.', cond:E=>reinando(E)&&E.anio===1900&&E.rei.de<=.02*D.EP.tam(1900) });

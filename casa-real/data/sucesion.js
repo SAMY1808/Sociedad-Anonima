@@ -160,4 +160,55 @@ ev({ id:'sangre_cansada', tit:'La sangre cansada', tipo:'fam', ic:'cruz', a:[181
     {t:'Mantener las tradiciones: la sangre no se discute.', v:'A', e:{A:+2,P:-1},
      x:'El médico se retira con una reverencia. En los retratos del año siguiente, la mandíbula es un poco más grande.'}
   ]});
+
+/* ═════════ BODAS EN LA FAMILIA ═════════ */
+
+ev({ id:'fam_propuesta', tit:'Una propuesta de la propia familia', tipo:'fam', ic:'anillo', a:[1815,1985], w:.9, cd:14,
+  suj:E=>{ const x=SG().propuestaFamilia(E); return x?x.p.id:null; },
+  cond:(E,ctx)=>!!SG().propuestaFamilia(E,ctx.suj),
+  txt:(E,ctx)=>{
+    const x=SG().propuestaFamilia(E,ctx.suj), f=F();
+    if(!x) return 'Un pariente ha pedido audiencia para hablar «de familia»: ofrece a un hijo suyo para {S.el}. {vL} lo ve con buenos ojos. {vB} echa de menos una dote de verdad.';
+    const q=x.q, quien=x.prop ? f.ctx(E,x.prop).El : 'La familia de '+q.n;
+    const oferta=x.prop ? (q.sx==='F'?'a su hija ':'a su hijo ') : 'a ';
+    return quien+' ha pedido audiencia para hablar «de familia». Ofrece '+oferta+q.n+', '+x.c.vinculo+' de {S.n}, como '+(q.sx==='F'?'esposa':'esposo')+' para {S.el}: «Los patrimonios se quedan donde estaban, las rentas no salen del reino y nadie tiene que traducir los brindis». {vL} lo ve con buenos ojos. {vB} echa de menos una dote de verdad. Al fondo, el médico de cámara consulta el árbol genealógico en voz baja.';
+  },
+  ops:[
+    {t:'Aceptar: la Casa se queda unida.', v:'L', e:{L:+1},
+     x:'El contrato se firma en el salón de familia, con más antepasados en las paredes que invitados en la mesa.',
+     fx:(E,c)=>{ const x=SG().propuestaFamilia(E,c.suj); if(x) SG().casarFamilia(E,x.p,x.q); }},
+    {t:'Agradecer la oferta y buscar fuera: la Casa necesita aliados.', v:'B', e:{pt:+1},
+     az:[{p:.3,e:{L:-1,S:-1},x:'La familia lo toma como un desaire y se nota en las recepciones: los primos dejan de saludar.'}],
+     x:'La respuesta es muy cortés y no compromete a nada. Se pide al embajador que presente candidaturas.',
+     fx:(E,c)=>{ const p=F().P(E,c.suj); if(p) E.mercado={pid:c.suj, lista:S.Casas.mercado(E,p,3,false), anio:E.anio}; }},
+    {t:'Aceptar, pero sólo después de que los médicos estudien el árbol.', v:'P', e:{cx:-.15},
+     az:[{p:.55,e:{},x:'El informe es favorable —«con las debidas cautelas»— y la boda se celebra.',fx:E=>{ E.cues.cf=1; }}],
+     x:'Los médicos tardan tres semanas y un árbol genealógico del tamaño de un mantel.',
+     fx:(E,c)=>{
+       SG().junta(E);
+       const f=E.cues.cf; E.cues.cf=0;
+       if(f){ const x=SG().propuestaFamilia(E,c.suj); if(x) SG().casarFamilia(E,x.p,x.q); return ''; }
+       return 'El informe desaconseja la boda y la oferta se rechaza «con todo el cariño de la familia».';
+     }}
+  ]});
+
+ev({ id:'fam_viudo', tit:'El rey viudo y la sucesión', tipo:'fam', ic:'cuna', a:[1815,1960], w:1.1, cd:20,
+  suj:E=>{ const x=SG().reyViudo(E); return x?x.m.id:null; },
+  cond:E=>!!SG().reyViudo(E),
+  txt:(E,ctx)=>{
+    const x=SG().reyViudo(E), f=F();
+    if(!x) return '{M.El} sigue viudo y la sucesión pende de un hilo. {vL} saca el árbol genealógico.';
+    const hijos=(x.m.hi||[]).map(i=>f.P(E,i)).filter(h=>h && f.vivo(h) && !h.nat).length;
+    return '{M.El} sigue viudo y '+(hijos?'con un solo hijo vivo':'sin un solo hijo')+'. En palacio nadie lo dice en voz alta, pero todos lo piensan. {vL} despliega el árbol genealógico: la candidata más conveniente es su '+x.c.vinculo+', '+x.q.n+', que vive en la corte y conoce el protocolo. {vA} recuerda que Roma concede dispensas «cuando el bien de la Corona lo exige». {vS} preferiría una princesa extranjera con un buen ejército detrás.';
+  },
+  ops:[
+    {t:'Casarse con la pariente: la sucesión no puede esperar.', v:'L', e:{L:+1},
+     x:'La dispensa llega de Roma con una carta cortés y una factura. La corte comenta, con voz muy baja, que el árbol genealógico de los hijos tendrá menos ramas de las que se dice.',
+     fx:(E,c)=>{ const x=SG().reyViudo(E); if(x) SG().casarFamilia(E,x.m,x.q); }},
+    {t:'Pedir la mano de una princesa extranjera.', v:'S', e:{pt:+1},
+     x:'Se intercambian retratos, cartas y regalos. La boda se anuncia para la primavera.',
+     fx:(E,c)=>{ const m=F().P(E,c.suj); const l=m?S.Casas.mercado(E,m,3,false):[]; const c2=l.filter(x=>!x.local)[0]||l[0]; if(c2) S.Casas.boda(E,m,c2,'propuesta'); }},
+    {t:'Seguir viudo: la Casa saldrá adelante.', v:'A', e:{A:+1},
+     x:'El rey se encoge de hombros. La corte, no.'}
+  ]});
 })();

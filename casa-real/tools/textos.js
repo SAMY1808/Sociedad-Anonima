@@ -168,7 +168,7 @@ function revisarNobleza(E){
   });
 }
 /* la sucesión y la sangre: cada suceso con un contexto montado a mano (aunque la situación no se dé en esa época) */
-const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia'];
+const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia','fam_propuesta','fam_viudo'];
 function revisarSucesion(E){
   const SU=S.Sucesion, SG=S.Sangre, F=S.Familia; if(!SU||!SG||E.fase!=='reinando') return;
   const adulto=c=>Object.values(c.casa.p).find(p=>F.vivo(p)&&p.id!==c.casa.mon&&F.edad(c,p)>=21&&(p.mix.propia||0)>0);
@@ -208,6 +208,21 @@ function revisarSucesion(E){
       const b=F.nuevo(c,{n:'Beatriz',sx:'F',nac:c.anio-24,casa:'propia',mix:{propia:.5,otra:.5},pa:hno.id});
       m.hi.push(a.id); hno.hi.push(b.id);
       probar(c,'sangre_primos',{suj:a.id},D.EVID.sangre_primos,'@'+c.anio); } }
+  /* en familia: la propuesta de un príncipe (con el padre vivo y con la prima huérfana) y el rey viudo con su sobrina */
+  [true,false].forEach(conPadre=>{
+    const c=clonar(E), m=F.mon(c), her=F.her(c); if(!m || !her || m.pa==null || !F.P(c,m.pa)) return;
+    const hno=F.nuevo(c,{n:'Anselmo',sx:'M',nac:m.nac+2,casa:'propia',mix:Object.assign({},m.mix),pa:m.pa,ma:m.ma});
+    const b=F.nuevo(c,{n:'Beatriz',sx:'F',nac:c.anio-21,casa:'propia',mix:{propia:.5,otra:.5},pa:hno.id}); hno.hi.push(b.id);
+    if(!conPadre){ hno.est='muerto'; hno.mue=c.anio-3; }
+    her.nac=c.anio-22; her.co=null; her.sx='M'; her.est='vivo'; her.mue=null;
+    probar(c,'fam_propuesta',{suj:her.id},D.EVID.fam_propuesta,'@'+(conPadre?'padre':'huerfana')+'/'+c.anio); });
+  { const c=clonar(E), m=F.mon(c); if(m && m.pa!=null && F.P(c,m.pa)){
+      const co=F.P(c,m.co); if(co) F.morir(c,co,'de tisis');
+      (m.hi||[]).forEach((i,k)=>{ const h=F.P(c,i); if(h && k>0 && F.vivo(h)) F.morir(c,h,'de viruela'); });
+      m.nac=c.anio-40;
+      const hno=F.nuevo(c,{n:'Anselmo',sx:'M',nac:m.nac+2,casa:'propia',mix:Object.assign({},m.mix),pa:m.pa,ma:m.ma});
+      const sob=F.nuevo(c,{n:'Isabel',sx:m.sx==='M'?'F':'M',nac:c.anio-20,casa:'propia',mix:{propia:.5,otra:.5},pa:hno.id}); hno.hi.push(sob.id);
+      probar(c,'fam_viudo',{suj:m.id},D.EVID.fam_viudo,'@'+c.anio); } }
   { const c=clonar(E), m=F.mon(c), co=F.P(c,m.co); if(m&&co){
       const h=F.nuevo(c,{n:'Rodolfo',sx:'M',nac:c.anio-8,casa:'propia',mix:{propia:.5,local:.5},pa:m.id,ma:co.id}); h.dol=2; h.F=.1; c.casa.dolK='hemofilia'; c.casa.her=h.id;
       probar(c,'sangre_heredero',{suj:h.id},D.EVID.sangre_heredero,'@'+c.anio); } }
@@ -239,6 +254,6 @@ console.log('presentados',vistos,'resueltos',resueltos,'problemas',malos.size);
 if(process.env.CUENTA) console.log('audiencias con el presidente probadas:',AUCUENTA);
 if(process.env.CUENTA) console.log('acciones revisadas:',Object.keys(ACUENTA).length,'ids ·',Object.values(ACUENTA).reduce((x,y)=>x+y,0),'listas');
 if(process.env.CUENTA) console.log('sucesos de la nobleza y las armas presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(nob|her)_/.test(k)))));
-if(process.env.CUENTA) console.log('sucesos de la sucesión y la sangre presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(suc_|pret_|sangre_|melancolia)/.test(k)))));
+if(process.env.CUENTA) console.log('sucesos de la sucesión y la sangre presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(suc_|pret_|sangre_|fam_|melancolia)/.test(k)))));
 if(process.env.CUENTA) console.log('sucesos del Consejo presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^cons_/.test(k)))));
 for(const [k,v] of malos) console.log(' -',k,'→',v.replace(/\n/g,' '));
