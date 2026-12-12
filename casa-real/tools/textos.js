@@ -236,7 +236,9 @@ function revisarSucesion(E){
       const c=clonar(E), mon=F.mon(c), padre=F.P(c,mon.pa); if(!mon) return;
       const inf=F.nuevo(c,{n:'Alfonso',sx:'M',nac:c.anio-28,casa:'propia',pa:mon.pa,ma:mon.ma,mix:{propia:1}}); if(padre) padre.hi.push(inf.id);
       const rv=(c.casas||[]).find(h=>h.est==='rei'); if(!rv) return;
-      probar(c,'rama_trono',{suj:inf.id,casa:rv.id,modo,caida:cf?cf(c.anio):null},D.EVID.rama_trono,'@'+modo+'/'+(cf?'inestable':'firme')+'/'+c.anio); }));
+      /* el infante fabricado es hermano del rey y puede ser el heredero: se baja la reserva para que la oferta se presente y se pruebe el texto entero */
+      const R0=S.Rama.RESERVA; S.Rama.RESERVA=0;
+      try{ probar(c,'rama_trono',{suj:inf.id,casa:rv.id,modo,caida:cf?cf(c.anio):null},D.EVID.rama_trono,'@'+modo+'/'+(cf?'inestable':'firme')+'/'+c.anio); } finally { S.Rama.RESERVA=R0; } }));
     { const c=clonar(E), mon=F.mon(c), padre=F.P(c,mon.pa); if(mon){
         const inf=F.nuevo(c,{n:'Alfonso',sx:'M',nac:c.anio-28,casa:'propia',pa:mon.pa,ma:mon.ma,mix:{propia:1}}); if(padre) padre.hi.push(inf.id);
         const rv=(c.casas||[]).find(h=>h.est==='rei'); if(rv){ S.Rama.fundar(c,inf,rv);

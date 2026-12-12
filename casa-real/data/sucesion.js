@@ -228,6 +228,7 @@ ev({ id:'rama_trono', tit:'Se busca rey', tipo:'ext', ic:'corona', forzado:true,
   },
   ops:(E,c)=>{
     const h=RM().casa(E,c.casa), reino=h?h.reino:'aquel reino';
+    if(!h || !RM().elegible(E,F().P(E,c.suj))) return [];            // si desde que se encoló el infante ha pasado a ser heredero, regente… la oferta ya no se hace
     return [
       {t:'Aceptar: el infante será rey de '+reino+'.', v:'L', e:{pt:+3,L:+1,cx:-RM().COSTE},
        x:'El infante sale de palacio con una corona en el equipaje, tras un banquete y tres discursos. La Casa tiene, desde hoy, una rama hermana en '+reino+' y un pacto de familia sin plazo.',

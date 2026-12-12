@@ -28,22 +28,29 @@ RA.activa = (E,id)=> !!id && RA.activas(E).some(r=>r.id===id);
 RA.enRama = (E,p)=> !!(p && p.rama && RA.activa(E,p.rama));
 
 /* ── a quién se le puede ofrecer una corona: un cadete varón y adulto que la Casa pueda ceder ── */
+/* ¿puede este pariente ser el infante de una oferta? Se mira al buscarlo, al presentar la oferta y al aceptarla: entre una cosa y otra el estado puede cambiar
+   (muere el príncipe y el infante pasa a ser el heredero, estalla una regencia…) y el heredero nunca se va */
+RA.elegible = function(E,p,linea){
+  const f=F(), mon=f.mon(E);
+  if(!mon || !p || E.fase!=='reinando') return false;
+  if(!f.vivo(p) || p.sx!=='M' || p.nat || p.renuncia || p.claustro || p.emerito || p.rama) return false;
+  if(p.id===mon.id || p.id===E.casa.her || p.casa!=='propia' || (p.mix.propia||0)<.4) return false;
+  if(E.casa.reg && E.casa.reg.id===p.id) return false;                                 // el regente no se va mientras dura la regencia
+  if(E.cues && E.cues.pret && E.cues.pret.id===p.id) return false;                     // ni el pretendiente (su disputa sigue aquí)
+  if(E.guerra && E.guerra.pri===p.id) return false;                                    // ni el príncipe que manda las tropas
+  const a=f.edad(E,p); if(a<RA.EDAD[0] || a>RA.EDAD[1]) return false;
+  const ix=(linea||f.linea(E,8).map(x=>x.id)).indexOf(p.id);
+  return !(ix>=0 && ix<RA.RESERVA);                      // el heredero se queda en casa (el segundo de la línea puede irse, y el texto lo avisa)
+};
 RA.candidato = function(E){
   if(E.fase!=='reinando') return null;
-  const f=F(), mon=f.mon(E); if(!mon) return null;
+  const f=F(); if(!f.mon(E)) return null;
   const linea=f.linea(E,8).map(p=>p.id);
   let mejor=null;
   for(const id in E.casa.p){
     const p=E.casa.p[id];
-    if(!f.vivo(p) || p.sx!=='M' || p.nat || p.renuncia || p.claustro || p.emerito || p.rama) continue;
-    if(p.id===mon.id || p.id===E.casa.her || p.casa!=='propia' || (p.mix.propia||0)<.4) continue;
-    if(E.casa.reg && E.casa.reg.id===p.id) continue;                                   // el regente no se va mientras dura la regencia
-    if(E.cues && E.cues.pret && E.cues.pret.id===p.id) continue;                       // ni el pretendiente (su disputa sigue aquí)
-    if(E.guerra && E.guerra.pri===p.id) continue;                                      // ni el príncipe que manda las tropas
-    const a=f.edad(E,p); if(a<RA.EDAD[0] || a>RA.EDAD[1]) continue;
-    const ix=linea.indexOf(p.id);
-    if(ix>=0 && ix<RA.RESERVA) continue;                 // el heredero se queda en casa (el segundo de la línea puede irse, y el texto lo avisa)
-    if(!mejor || a>f.edad(E,mejor)) mejor=p;             // el mayor de los que sobran
+    if(!RA.elegible(E,p,linea)) continue;
+    if(!mejor || f.edad(E,p)>f.edad(E,mejor)) mejor=p;   // el mayor de los que sobran
   }
   return mejor;
 };
@@ -112,7 +119,7 @@ RA.fundar = function(E,p,h){
 RA.acepta = function(E,ctx){
   const f=F(), p=f.P(E,ctx.suj);
   let h=RA.casa(E,ctx.casa);
-  if(!p || !h || !f.vivo(p) || p.rama || RA.activas(E).length>=RA.MAX) return null;
+  if(!p || !h || !RA.elegible(E,p) || RA.activas(E).length>=RA.MAX) return null;
   if(ctx.modo==='vacante') h=RA.creaCasa(E,h,ctx.caida);
   return RA.fundar(E,p,h);
 };
