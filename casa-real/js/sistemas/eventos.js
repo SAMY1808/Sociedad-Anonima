@@ -200,7 +200,13 @@ EV.siguiente = function(E){
   while(E.ev.cola.length){
     let bi=0; E.ev.cola.forEach((x,i)=>{ if((x.pri||3)>(E.ev.cola[bi].pri||3)) bi=i; });
     const ent=E.ev.cola.splice(bi,1)[0];
-    const v=EV.presentar(E,ent);
+    let v=null;
+    /* un suceso cuyo texto falla (porque el estado cambió entre encolarlo y verlo) se descarta y se anota en T.errores: la partida no se atasca */
+    try{ v=EV.presentar(E,ent); }
+    catch(x){
+      const T=S.Tiempo; if(T && T.errores && T.errores.length<50) T.errores.push('presentar '+(ent&&ent.id)+': '+(x&&x.stack?x.stack.split('\n').slice(0,3).join(' | '):String(x)));
+      if(typeof console!=='undefined') console.error('[Casa Real] no se pudo presentar '+(ent&&ent.id), x);
+    }
     if(v && v.ops.length){ E.ev.pend=v; return v; }
   }
   return null;

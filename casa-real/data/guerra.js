@@ -84,7 +84,8 @@ ev({ id:'guerra_vecino', tit:'El vecino alza la voz', tipo:'ext', ic:'bandera', 
 /* ── pactos con otras casas ── */
 ev({ id:'pacto_oferta', tit:'Una casa ofrece su amistad', tipo:'ext', ic:'sobre', a:[1815,1990], w:.8, cd:12,
   cond:E=>!E.guerra && (E.pactos||[]).length<G.MAX_PACTOS && G.candidatos(E).length>0,
-  txt:E=>{ const h=G.candidatos(E)[0]; return 'La embajada de la Casa de '+h.n+' ('+h.reino+') propone un pacto de defensa: si alguien ataca a uno, el otro acudirá. {vL} ve un escudo. {vS} ve una cuerda. {vB} pregunta, sencillamente, cuánto cuesta.'; },
+  txt:E=>{ const h=G.candidatos(E)[0]; if(!h) return 'Una embajada sondea un pacto de defensa, pero cuando llega ya no queda ninguna casa que quiera firmarlo.';   // el suceso se encola con candidata y puede perderla antes de verse (sin opciones, no se muestra)
+    return 'La embajada de la Casa de '+h.n+' ('+h.reino+') propone un pacto de defensa: si alguien ataca a uno, el otro acudirá. {vL} ve un escudo. {vS} ve una cuerda. {vB} pregunta, sencillamente, cuánto cuesta.'; },
   ops:E=>{ const h=G.candidatos(E)[0]; if(!h) return [];
     return [
       { t:'Firmar el pacto de defensa con la Casa de '+h.n+'.', v:'S', e:{pt:+2,S:+1,cx:-.2}, x:'Un tratado de doce artículos, un brindis y dos retratos intercambiados. Las demás cortes toman nota.', fx:E=>{ G.firmarPacto(E,h.id); } },
