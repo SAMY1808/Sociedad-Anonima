@@ -162,6 +162,7 @@ AC.mercadoDe = function(E,pid){
 AC.razonCasar = function(E,pid){
   const p=S.Familia.P(E,pid);
   if(!p || !S.Familia.vivo(p)) return 'No está entre los vivos.';
+  if(S.Rama && S.Rama.enRama(E,p)) return 'Reina en otra corte: su boda no se concierta desde aquí.';
   if(!S.Familia.casable(E,p)) return 'No está en condiciones de casarse.';
   if(E.fase==='fin') return 'La partida ha terminado.';
   if(E.ev.pend || E.ev.res) return 'Resuelve primero el asunto pendiente.';
@@ -183,6 +184,7 @@ AC.educar = function(E,pid,k){
   const p=S.Familia.P(E,pid), ed=D.EDUCACION[k];
   if(!p || !ed) return {error:'Opción desconocida.'};
   if(!S.Familia.vivo(p) || p.ed) return {error:'Ya está en estudios.'};
+  if(S.Rama && S.Rama.enRama(E,p)) return {error:'Se educa en otra corte.'};
   if(ed.desde && E.anio<ed.desde) return {error:'Todavía no existe.'};
   const c=.15*D.EP.tam(E.anio);
   if(E.casa.caja<c) return {error:'La caja de la Casa no alcanza.'};
@@ -205,6 +207,7 @@ AC.apartar = function(E,pid){
 AC.razonApartar = function(E,pid){
   const p=S.Familia.P(E,pid);
   if(!p || !S.Familia.vivo(p) || p.renuncia || p.nat) return 'No procede.';
+  if(S.Rama && S.Rama.enRama(E,p)) return 'Reina en otra corte: ya no está en la línea de sucesión.';
   if(p.id===E.casa.mon) return 'No puede renunciar quien reina.';
   if(E.ev.pend || E.ev.res) return 'Resuelve primero el asunto pendiente.';
   if(E.aud<1) return 'No te quedan audiencias este año.';

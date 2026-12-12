@@ -48,7 +48,7 @@ PA.anio = function(E){
     renta+=y; cap+=dv;
   });
   const mon=F.mon(E), coId=mon?mon.co:null;
-  const viven = Object.values(E.casa.p).filter(p=>F.vivo(p) && F.edad(E,p)>=0 && (p.casa==='propia' || (p.mix.propia||0)>=PA.CERCA || p.id===coId)).length;
+  const viven = Object.values(E.casa.p).filter(p=>F.vivo(p) && F.edad(E,p)>=0 && (p.casa==='propia' || (p.mix.propia||0)>=PA.CERCA || p.id===coId) && !(p.rama && S.Rama && S.Rama.activa(E,p.rama))).length;
   const esp=E.prog.esplendor;
   const exil = E.fase==='exilio';
   const lista = E.fase==='reinando' ? (E.casa.lista||0) : (exil ? S.Exilio.ayuda(E) : 0);   // lista civil, o la ayuda de los leales en el destierro

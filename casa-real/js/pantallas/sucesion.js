@@ -81,4 +81,25 @@ P.sangre = function(E){
   }
   return el;
 };
+/* ── las ramas hermanas ── */
+P.ramas = function(E){
+  const RM=S.Rama; if(!RM) return null;
+  const lista=RM.resumen(E);
+  if(!lista.length) return null;
+  const vivas=lista.filter(x=>x.activa), caidas=lista.filter(x=>!x.activa);
+  const el=h('div.card',h('h3',UI.ic('corona',15),'Ramas de la Casa'));
+  vivas.forEach(x=>{
+    const rey=x.rey && F.vivo(x.rey) ? x.rey : null;
+    el.appendChild(h('div.row',{style:{padding:'6px 0',gap:'10px',cursor:rey?'pointer':'default'},onclick:()=>{ if(rey) UI.hoja(P.persona(E,rey.id)); }},
+      rey?UI.retrato(rey,34,{edad:F.edad(E,rey)}):null,
+      h('span.sp',h('b.ui',{style:{fontWeight:600}},'Rama de '+x.r.reino),
+        h('div.muted.ui',{style:{fontSize:'.82rem'}},(rey?F.nombreCompleto(E,rey)+' · '+F.edad(E,rey)+' años · ':'')+'desde '+x.r.desde+' · '+x.gente.length+(x.gente.length===1?' persona':' personas')+' de la Casa allí')),
+      x.tambalea?h('span.tag.mal','trono inestable'):h('span.tag','pacto de familia')));
+  });
+  if(caidas.length) el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem',margin:'4px 0'}},'Ramas que cayeron: '+caidas.map(x=>x.r.reino+' ('+x.r.fin+')').join(', ')+'.'));
+  const res=RM.reserva(E);
+  if(res) el.appendChild(h('div.chips',{style:{margin:'6px 0'}},h('span.chip.mal','Sin heredero por ley: la Corona pasaría a '+F.nombreCompleto(E,res.p)+', de la rama de '+res.r.reino)));
+  el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem',lineHeight:1.45,marginTop:'6px'}},'Quienes reinan en otra corte no heredan la Corona mientras la rama reine allí; si la línea principal se extinguiera, la Corona pasaría a ellos antes que a una dinastía extraña. El pacto de familia no caduca: sus tropas acuden a tu lado en la guerra, y se espera lo mismo de ti.'));
+  return el;
+};
 })();

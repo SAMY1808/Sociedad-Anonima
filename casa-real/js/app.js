@@ -210,6 +210,7 @@ App.abrir = function(E){
   if(S.Nobleza) S.Nobleza.migrar(E,true);          // y a la Nobleza: se fundan las viejas casas
   if(S.Heraldica) S.Heraldica.migrar(E);           // y a la Heráldica: las armas empiezan a llevar su historia
   if(S.Sucesion) S.Sucesion.migrar(E);             // y a la cuestión sucesoria: sin pretendiente, con la ley que traía
+  if(S.Rama) S.Rama.migrar(E);                     // y a las ramas hermanas: ninguna
   $('#app').classList.remove('solo-pant');
   App.E=E; App.vista='juego'; App.tab=E.fase==='fin'?'fin':'despacho'; App.minim=false; App.reset=true;
   UI.anioRadar=null; UI.objPat=null; UI.socioAbierto=null; UI.subCasa=null; UI.subReino=null; UI.subLibro=null;

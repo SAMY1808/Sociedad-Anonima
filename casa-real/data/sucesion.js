@@ -211,4 +211,59 @@ ev({ id:'fam_viudo', tit:'El rey viudo y la sucesión', tipo:'fam', ic:'cuna', a
     {t:'Seguir viudo: la Casa saldrá adelante.', v:'A', e:{A:+1},
      x:'El rey se encoge de hombros. La corte, no.'}
   ]});
+/* ═════════ RAMAS HERMANAS ═════════ */
+const RM=()=>S.Rama;
+
+ev({ id:'rama_trono', tit:'Se busca rey', tipo:'ext', ic:'corona', forzado:true, fase:'reinando', cd:0,
+  txt:(E,c)=>{
+    const h=RM().casa(E,c.casa), p=F().P(E,c.suj); if(!h||!p) return 'Una delegación extranjera busca un rey.';
+    const firme=RM().firme(E,c.caida);
+    const intro = c.modo==='nueva'
+      ? 'Una delegación llega a palacio con un baúl de documentos y un mapa recién dibujado: '+h.reino+' acaba de nacer a la vida independiente y necesita un rey.'
+      : 'Una delegación de '+h.reino+' llega a palacio: tras la caída de la Casa de '+h.n+', los notables quieren seguir siendo una monarquía y buscan un príncipe de fuera.';
+    return intro+' Las potencias han puesto los ojos en la Casa y proponen {S.al}, de {S.edad} años. «Está bien educado, habla tres idiomas y no estorba a nadie», resume el embajador, sin aclarar cuál de las tres cosas es la que más importa. '
+      +'{vL} presume ya de una corona más en el árbol genealógico. {vS} calcula lo que cuesta una escolta. {vB} pregunta por la deuda pública del nuevo reino. '
+      +(firme?'Los observadores creen que el trono es firme.':'Los observadores creen que el trono es inestable: no le dan más allá de unas décadas.');
+  },
+  ops:(E,c)=>{
+    const h=RM().casa(E,c.casa), reino=h?h.reino:'aquel reino';
+    return [
+      {t:'Aceptar: el infante será rey de '+reino+'.', v:'L', e:{pt:+3,L:+1,cx:-RM().COSTE},
+       x:'El infante sale de palacio con una corona en el equipaje, tras un banquete y tres discursos. La Casa tiene, desde hoy, una rama hermana en '+reino+' y un pacto de familia sin plazo.',
+       fx:(E,c)=>{ const r=RM().acepta(E,c); if(!r) return 'Pero las cartas se cruzan y la corona termina en otras manos.'; }},
+      {t:'Rechazar: los príncipes de la Casa se quedan en casa.', v:'S', e:{},
+       x:'La delegación se despide con mucha cortesía. En los pasillos se comenta que otra casa pondrá a otro rey y que «a la familia le ha faltado ambición».'}
+    ];
+  }});
+
+ev({ id:'rama_apuros', tit:'La rama pide ayuda', tipo:'ext', ic:'sobre', forzado:true, fase:'reinando', cd:0,
+  txt:(E,c)=>{
+    const h=RM().casa(E,c.casa), r=RM().de(E,c.casa), rey=r?F().P(E,r.rey):null;
+    return 'Llega un correo cifrado de '+(h?h.reino:'la rama')+': '+(rey?F().ctx(E,rey).El:'el rey, pariente de la Casa')+' informa de que la situación es grave —ministros dimitidos, regimientos dudosos y una capital empapelada de panfletos— y pide, «como miembro de la familia», dinero, consejeros y, si fuera posible, soldados. '
+      +'{vB} recuerda que las ramas de la familia no se heredan: se pagan. {vS} cree que el reino aguanta un año más, no dos.';
+  },
+  ops:(E,c)=>[
+    {t:'Enviar dinero y consejeros.', v:'B', e:{cx:-.6},
+     az:[{p:.8, e:{pt:+1}, x:'Los consejeros cambian de ministros, el dinero cambia de bolsillo y el humor de la capital cambia a mejor. El trono respira.', fx:(E,c)=>RM().salva(E,c.casa)}],
+     x:'El dinero sale en un coche cerrado, con escolta y un recibo.'},
+    {t:'Enviar tropas y oficiales.', v:'S', e:{S:-2,pt:+1,te:-.1},
+     az:[{p:.92, e:{pt:+2}, x:'Los regimientos desfilan por la capital de la rama y el pueblo, por una vez, aplaude. El trono se salva.', fx:(E,c)=>RM().salva(E,c.casa)}],
+     x:'Los regimientos embarcan entre banderas y comentarios de los generales, que preferirían una guerra propia.'},
+    {t:'Dejarlos a su suerte: «Cada trono defiende lo suyo».', v:'L', e:{L:-1,pt:-1},
+     x:'La respuesta es una carta cariñosa y vacía. En la capital de la rama se la guarda para la historia.'}
+  ]});
+
+ev({ id:'rama_cae', tit:'Una rama sin trono', tipo:'fam', ic:'cruz', forzado:true, fase:'reinando', cd:0,
+  txt:(E,c)=>'{rReino} ha perdido su trono por {rCausa}. {S.El} y los suyos ({rN} personas, con niñeras y baúles) llegan a la Corte sin entender muy bien qué ha pasado. En el árbol genealógico vuelven a contar como herederos, y {vL} lo hace notar con una satisfacción que no se molesta en disimular.',
+  ops:[
+    {t:'Recibirlos en palacio con todos los honores.', v:'L', e:{L:+1,cx:-.1}, x:'Los recibe {rey} en persona. «La familia es la familia», dice, y el protocolo hace el resto.'},
+    {t:'Alojarlos discretamente en una finca del campo.', v:'B', e:{}, x:'La finca tiene buena caza y mala calefacción. Los exiliados escriben cartas muy corteses al periódico, que no las publica.'}
+  ]});
+
+ev({ id:'rama_hereda', tit:'La rama hereda la Corona', tipo:'fam', ic:'corona', forzado:true, fase:'reinando', cd:0, pri:9,
+  txt:(E,c)=>'La línea principal de la Casa se ha extinguido, pero la Casa no. El telegrama llega de {rReino} el mismo día en que se abre el testamento: {S.el}, de la rama hermana, es llamad{S.o} a ocupar el trono'+(c.extra&&c.extra.rRey?', y deja en otras manos el de allí':'')+'. «Un rey criado en otro reino», murmuran en los cafés. {vL} respira aliviado: es peor lo que habría traído una dinastía extraña.',
+  ops:[
+    {t:'Recibir al nuevo soberano con todos los honores.', v:'L', e:{L:+1,pt:+1}, x:'La coronación se celebra con el ceremonial de siempre y un intérprete discreto en el fondo.'},
+    {t:'Que el Consejo le dé lecciones de historia y costumbres antes de la coronación.', v:'P', e:{P:+1,cx:-.1}, x:'El nuevo rey aprende, en tres semanas, lo que el reino tardó tres siglos en olvidar.'}
+  ]});
 })();

@@ -100,7 +100,9 @@ ev({ id:'pacto_llamada', tit:'El aliado llama a las armas', tipo:'ext', ic:'cano
       { t:'Acudir en su ayuda: declarar la guerra al agresor.', v:'S', e:{pt:+2,S:+1}, x:'Los regimientos salen hacia la frontera con la bandera de la alianza.',
         fx:E=>{ const r=G.vecino(E,1); G.declarar(E,{tipo:'coalicion', rival:r?{nom:r.reino,casa:r.id,fuerza:G.fuerzaCasa(r)+U.ri(E,-3,3)}:undefined, bono:+3, txt:'Para cumplir el pacto con la Casa de '+h.n+'.'}); } },
       { t:'Enviar dinero, oficiales y buenas palabras, pero no tropas.', v:'B', e:{te:-.6,pt:-1}, x:'La ayuda llega, pero no es la que se esperaba. El aliado lo agradece… por escrito.', fx:E=>{ h.relacion=U.clamp((h.relacion||0)-8,-100,100); } },
-      { t:'Negarse: «El pacto era defensivo, no esto».', v:'L', e:{pt:-4,L:-1}, x:'El pacto se rompe sin ruido y con mucha tinta.', fx:E=>{ G.romperPacto(E,h.id); } }
+      h.rama
+        ? { t:'Negarse: «Cada trono defiende lo suyo».', v:'L', e:{pt:-3,L:-2}, x:'La familia no olvida: la correspondencia entre las dos cortes se vuelve de una cortesía glacial.', fx:E=>{ h.relacion=U.clamp((h.relacion||0)-25,-100,100); } }
+        : { t:'Negarse: «El pacto era defensivo, no esto».', v:'L', e:{pt:-4,L:-1}, x:'El pacto se rompe sin ruido y con mucha tinta.', fx:E=>{ G.romperPacto(E,h.id); } }
     ];
   } });
 
@@ -134,7 +136,7 @@ acc({ id:'guerra_prestamo', cat:'ext', ic:'bolsa', aud:1, cd:3, vis:E=>!!G.activ
 acc({ id:'dip_pacto', cat:'ext', ic:'sobre', aud:1, cd:6, a:[1815,1990],
   nom:'Negociar un pacto de defensa',
   d:'Una alianza militar con otra casa reinante: sus tropas acuden si te atacan y las tuyas, si les atacan a ellos.',
-  cond:E=>{ if(E.guerra) return 'No es hora de firmar tratados con la guerra en marcha.'; if(!G.candidatos(E).length) return 'Ninguna casa poderosa te mira con simpatía.'; return true; },
+  cond:E=>{ if(E.guerra) return 'No es hora de firmar tratados con la guerra en marcha.'; if(!G.candidatos(E).length) return 'Ninguna casa poderosa te mira con simpatía.'; if((E.pactos||[]).length>=G.MAX_PACTOS && !(E.pactos||[]).some(p=>!p.fam)) return 'Los pactos de familia ocupan todos los puestos.'; return true; },
   opciones:E=>G.candidatos(E).slice(0,5).map(h=>({k:h.id, t:'Casa de '+h.n+' ('+h.reino+') · poder '+h.pod+' · relación '+Math.round(h.relacion||0)+((E.pactos||[]).length>=G.MAX_PACTOS?' · sustituye al pacto más antiguo':''),
     e:{pt:+2,cx:-.2}, x:'Un tratado de doce artículos, un brindis y dos retratos intercambiados.', fx:E=>{ G.firmarPacto(E,h.id); } })) });
 })();

@@ -81,7 +81,7 @@ A.mercado = function(E,p,n,auto){
   const ed = Fm.edad(E,p);
   const aut = U.interp(D.EP.AUTONOMIA,E.anio);
   const pLocal = Math.min(.75, aut*.85) * (auto?1:.8);
-  const hs = E.casas.filter(h=> h.est==='rei' || (h.est==='dep' && U.chance(E,.35)));
+  const hs = E.casas.filter(h=> !h.rama && (h.est==='rei' || (h.est==='dep' && U.chance(E,.35))));
   const relMia = D.ESC[E.meta.esc].rel;
   const out=[];
   let guard=0;

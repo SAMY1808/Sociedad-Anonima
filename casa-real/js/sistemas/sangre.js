@@ -6,6 +6,7 @@ const C=window.CASA, U=C.U, D=C.D, S=C.S;
 const SG = (S.Sangre = {});
 const F = ()=> S.Familia;
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fuera=(E,p)=> !!(p && p.rama && S.Rama && S.Rama.activa(E,p.rama));      // reina en otra corte (rama hermana)
 
 SG.DISPENSA = .12;        // lo que cuesta una dispensa de la Santa Sede (en T) cuando la boda es entre parientes cercanos
 SG.INFORME_DESDE = 1950;  // desde esta fecha la genética deja de ser un secreto de familia: los informes están al alcance de todos
@@ -90,9 +91,9 @@ SG.efectoHijos = function(F_){
 /* ── la boda entre primos: ¿hay una pareja así en la Casa? (parientes de verdad, según el árbol: primos, tío y sobrina…) ── */
 SG.parejaPrimos = function(E,pid){
   const f=F(), memo={};
-  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && (pid==null || p.id===pid));
+  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && !fuera(E,p) && (pid==null || p.id===pid));
   if(!ps.length) return null;
-  const qs=Object.values(E.casa.p).filter(q=>f.vivo(q) && f.casable(E,q) && (q.mix.propia||0)>0 && !q.nat);
+  const qs=Object.values(E.casa.p).filter(q=>f.vivo(q) && f.casable(E,q) && (q.mix.propia||0)>0 && !q.nat && !fuera(E,q));
   for(const p of ps){
     for(const q of qs){
       if(q.id===p.id || q.sx===p.sx) continue;
@@ -114,11 +115,11 @@ SG.candidato = function(E,p,q,memo){
 /* los parientes casaderos de p: hasta dos muy cercanos (primos hermanos, tío y sobrina) y los más lejanos que quepan, de edad parecida */
 SG.candidatosCasa = function(E,p,max){
   const f=F(), memo={}, out=[], P=E.casa.p;
-  if(!p || !f.vivo(p) || (p.mix.propia||0)<=0 || p.nat) return out;
+  if(!p || !f.vivo(p) || (p.mix.propia||0)<=0 || p.nat || fuera(E,p)) return out;
   const gap = p.id===E.casa.mon ? 26 : 14, ep=f.edad(E,p);
   for(const id in P){
     const q=P[id];
-    if(!q || q.id===p.id || !f.vivo(q) || q.sx===p.sx || (q.mix.propia||0)<=0 || q.nat || !f.casable(E,q)) continue;
+    if(!q || q.id===p.id || !f.vivo(q) || q.sx===p.sx || (q.mix.propia||0)<=0 || q.nat || !f.casable(E,q) || fuera(E,q)) continue;
     if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) continue;                  // ni padres ni hijos
     if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) continue;               // ni hermanos ni medio hermanos
     const d=Math.abs(ep-f.edad(E,q)); if(d>gap) continue;
@@ -150,7 +151,7 @@ SG.casarPrimos = function(E,p,q){ return SG.casarFamilia(E,p,q); };
 /* ── la propuesta de la familia: un príncipe ofrece a su hijo o a su hija para alguien de la familia inmediata ── */
 SG.propuestaFamilia = function(E,pid){
   const f=F();
-  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && p.id!==E.casa.mon && !p.nat && (pid==null || p.id===pid))
+  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && p.id!==E.casa.mon && !p.nat && !fuera(E,p) && (pid==null || p.id===pid))
     .sort((a,b)=>(b.id===E.casa.her?1:0)-(a.id===E.casa.her?1:0) || a.nac-b.nac);
   for(const p of ps){
     const cs=SG.candidatosCasa(E,p,3).filter(c=>c.par>=.03);
@@ -179,7 +180,7 @@ SG.regente = function(E){
   if(co && co.id!==pr && f.edad(E,co)>=21) return co;
   const h=f.her(E);
   if(h && h.id!==m.id && h.id!==pr && f.edad(E,h)>=21) return h;
-  const par=Object.values(E.casa.p).filter(p=>f.vivo(p) && p.id!==m.id && p.id!==pr && f.edad(E,p)>=21 && (p.mix.propia||0)>0 && !p.nat).sort((a,b)=>a.nac-b.nac)[0];
+  const par=Object.values(E.casa.p).filter(p=>f.vivo(p) && p.id!==m.id && p.id!==pr && f.edad(E,p)>=21 && (p.mix.propia||0)>0 && !p.nat && !fuera(E,p)).sort((a,b)=>a.nac-b.nac)[0];
   return par||null;
 };
 SG.regencia = function(E,anios){

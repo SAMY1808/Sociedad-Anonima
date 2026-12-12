@@ -43,8 +43,8 @@ const casaPor = (E,id)=> (E.casas||[]).find(h=>h.id===id);
 G.fuerzaCasa = h=> 36 + 9*h.pod;
 /* un vecino al que enfrentarse: las casas con peor relación tienen más posibilidades de ser el enemigo */
 G.vecino = function(E,minPod){
-  const pool=(E.casas||[]).filter(h=>h.est==='rei' && h.pod>=(minPod||1) && !(E.pactos||[]).some(p=>p.casa===h.id));
-  const lista = pool.length ? pool : (E.casas||[]).filter(h=>h.est==='rei');
+  const pool=(E.casas||[]).filter(h=>h.est==='rei' && !h.rama && h.pod>=(minPod||1) && !(E.pactos||[]).some(p=>p.casa===h.id));
+  const lista = pool.length ? pool : (E.casas||[]).filter(h=>h.est==='rei' && !h.rama);
   if(!lista.length) return null;
   return U.pesada(E,lista,h=>1+Math.max(0,30-(h.relacion||0))/15);
 };
@@ -104,7 +104,7 @@ G.resultado = w=>{ const u=w.umb||[G.UMB_D,G.UMB_V]; return w.prog>=u[1] ? 'vict
 G.anio = function(E){
   G.migrar(E);
   /* los pactos caducan si la casa cae o pasan los años */
-  E.pactos = E.pactos.filter(p=>{ const h=casaPor(E,p.casa); return h && h.est==='rei' && E.anio-p.desde<=G.DURA_PACTO; });
+  E.pactos = E.pactos.filter(p=>{ const h=casaPor(E,p.casa); return h && h.est==='rei' && (p.fam || E.anio-p.desde<=G.DURA_PACTO); });
   const w=E.guerra;
   if(!w){ G.provocar(E); return; }
   if(E.fase!=='reinando'){ G.cancelar(E); return; }
@@ -252,7 +252,7 @@ G.cancelar = function(E){
 
 /* ── medidas de la Corona durante la guerra ── */
 G.principes = function(E){
-  const f=F(); return Object.values(E.casa.p).filter(p=>f.vivo(p) && p.sx==='M' && (p.mix.propia||0)>0 && !p.nat && p.id!==E.casa.mon && f.edad(E,p)>=17 && f.edad(E,p)<=48 && !p.renuncia);
+  const f=F(); return Object.values(E.casa.p).filter(p=>f.vivo(p) && p.sx==='M' && (p.mix.propia||0)>0 && !p.nat && p.id!==E.casa.mon && f.edad(E,p)>=17 && f.edad(E,p)<=48 && !p.renuncia && !(p.rama && S.Rama && S.Rama.activa(E,p.rama)));
 };
 G.puedeMandar = function(E){
   const m=F().mon(E); return !!m && F().vivo(m) && m.sx==='M' && F().edad(E,m)>=20 && F().edad(E,m)<=58 && m.sa>=45;
@@ -264,12 +264,13 @@ G.ayuda = function(E){ const w=E.guerra; if(!w) return; w.ayuda=true; };
 
 /* ── pactos: alianzas militares con otras casas ── */
 G.candidatos = function(E){
-  return (E.casas||[]).filter(h=>h.est==='rei' && h.pod>=2 && (h.relacion||0)>=20 && !(E.pactos||[]).some(p=>p.casa===h.id)).sort((a,b)=>b.pod-a.pod||b.relacion-a.relacion);
+  return (E.casas||[]).filter(h=>h.est==='rei' && !h.rama && h.pod>=2 && (h.relacion||0)>=20 && !(E.pactos||[]).some(p=>p.casa===h.id)).sort((a,b)=>b.pod-a.pod||b.relacion-a.relacion);
 };
 G.firmarPacto = function(E,id){
   G.migrar(E);
   const h=casaPor(E,id); if(!h) return null;
-  if(E.pactos.length>=G.MAX_PACTOS) E.pactos.shift();
+  /* los pactos de familia (con las ramas de la Casa) ocupan puesto y no se desplazan */
+  while(E.pactos.length>=G.MAX_PACTOS){ const ix=E.pactos.findIndex(p=>!p.fam); if(ix<0) return null; E.pactos.splice(ix,1); }
   E.pactos.push({casa:id,desde:E.anio});
   h.relacion=U.clamp((h.relacion||0)+10,-100,100);
   S.Cronica.anota(E,'pacto','Pacto de defensa con la Casa de '+h.n+' ('+h.reino+').',3);
@@ -277,6 +278,7 @@ G.firmarPacto = function(E,id){
 };
 G.romperPacto = function(E,id){
   G.migrar(E);
+  if((E.pactos||[]).some(p=>p.casa===id && p.fam)) return null;                // con la familia no se rompe
   const h=casaPor(E,id); E.pactos=E.pactos.filter(p=>p.casa!==id);
   if(h){ h.relacion=U.clamp((h.relacion||0)-25,-100,100); }
   return h;

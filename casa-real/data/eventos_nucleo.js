@@ -7,7 +7,7 @@ const ev=D.ev;
 /* ── ayudas para escribir eventos ── */
 const H = (D.H = {});
 H.F = ()=>S.Familia;
-H.fam = (E,fn)=> Object.values(E.casa.p).filter(p=>S.Familia.vivo(p) && !p.nat && (p.mix.propia||0)>0 && fn(p,E)).sort((a,b)=>a.id-b.id);
+H.fam = (E,fn)=> Object.values(E.casa.p).filter(p=>S.Familia.vivo(p) && !p.nat && (p.mix.propia||0)>0 && !(S.Rama && S.Rama.enRama(E,p)) && fn(p,E)).sort((a,b)=>a.id-b.id);
 H.det = (E,l)=> l.length ? l[(E.anio*7+l.length*3)%l.length] : null;
 H.sujFam = fn=> E=>{ const p=H.det(E,H.fam(E,fn)); return p?p.id:null; };
 H.edad = (E,p)=>S.Familia.edad(E,p);

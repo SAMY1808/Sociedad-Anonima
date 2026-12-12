@@ -75,6 +75,9 @@ L({ id:'suc_razon',      cat:'Sucesión', ic:'corona', f:'anio', nom:'El rey que
 L({ id:'suc_sangre',     cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Sangre nueva', d:'Reinar un siglo entero sin que nadie en la familia cercana del soberano sea hijo de primos o de parientes más cercanos.', cond:E=>reinando(E)&&(E.f.limpios||0)>=S.Sangre.LIMPIA });
 L({ id:'fam_primos',     cat:'Sucesión', ic:'anillo', f:'anio', nom:'Entre primos', d:'Celebrar dentro de la Casa una boda entre primos hermanos o parientes aún más cercanos.', cond:E=>(E.f.famMax||0)>=.06 });
 L({ id:'fam_unida',      cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Todo queda en familia', d:'Celebrar cuatro bodas dentro de la Casa en una misma partida.', cond:E=>(E.f.bodasFam||0)>=4 });
+L({ id:'rama_fundada',   cat:'Sucesión', ic:'corona', f:'anio', nom:'Una rama en otro trono', d:'Enviar a un infante de la Casa a reinar en otra corte.', cond:E=>(E.f.ramas||0)>=1 });
+L({ id:'rama_doble',     cat:'Sucesión', ic:'corona', f:'anio', nom:'Dos coronas, una familia', d:'Tener dos ramas hermanas reinando a la vez.', cond:E=>(E.f.ramasMax||0)>=2 });
+L({ id:'rama_salva',     cat:'Sucesión', ic:'corona', f:'anio', nom:'La rama que salvó la Corona', d:'Que la Corona pase a una rama hermana cuando la línea principal se extingue.', cond:E=>E.f.ramaHereda!=null });
 L({ id:'fam_tio',        cat:'Sucesión', ic:'corona', f:'anio', nom:'Tío y sobrina', d:'Casar al soberano con su sobrina.', cond:E=>E.f.tioSobrina!=null });
 
 /* ── cuentas, fortuna y popularidad ── */

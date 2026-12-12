@@ -37,8 +37,8 @@ P.guerraReino = function(E){
   const pac=G.aliadas(E), gs=(E.guerras||[]).slice(-6).reverse();
   const el=h('div.card',h('h3',UI.ic('canon',15),'Pactos y guerras'));
   if(pac.length){
-    el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem',marginBottom:'4px'}},'Pactos de defensa: si te atacan, acuden; si les atacan a ellos, se espera lo mismo de ti.'));
-    pac.forEach(x=>el.appendChild(h('div.kv',h('span','Casa de '+x.h.n+' ('+x.h.reino+')'),h('b',{style:{fontSize:'.82rem'}},'desde '+x.p.desde+' · relación '+Math.round(x.h.relacion||0)))));
+    el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem',marginBottom:'4px'}},'Pactos de defensa: si te atacan, acuden; si les atacan a ellos, se espera lo mismo de ti. Los pactos de familia, con las ramas de la Casa, no caducan y ocupan puesto.'));
+    pac.forEach(x=>el.appendChild(h('div.kv',h('span',x.p.fam?'Rama de '+x.h.reino+' (de la familia)':'Casa de '+x.h.n+' ('+x.h.reino+')'),h('b',{style:{fontSize:'.82rem'}},x.p.fam?'pacto de familia · desde '+x.p.desde:'desde '+x.p.desde+' · relación '+Math.round(x.h.relacion||0)))));
   } else {
     el.appendChild(h('div.muted.ui',{style:{fontSize:'.84rem'}},'Sin pactos de defensa. Desde «Exterior» se puede negociar uno con una casa poderosa (hasta '+G.MAX_PACTOS+').'));
   }

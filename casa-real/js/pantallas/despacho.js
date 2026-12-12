@@ -48,7 +48,7 @@ function gaceta(E){
 function pendientesCasa(E){
   const out=[];
   Object.values(E.casa.p).forEach(p=>{
-    if(!F.vivo(p) || p.nat) return;
+    if(!F.vivo(p) || p.nat || (S.Rama && S.Rama.enRama(E,p))) return;
     const e=F.edad(E,p);
     if((p.mix.propia||0)>0 && !p.ed && e>=5 && e<=13) out.push({p,t:'necesita estudios',ic:'libro'});
     else if((p.mix.propia||0)>0 && F.casable(E,p) && (p.id===E.casa.mon||p.id===E.casa.her||e>=F.edadCasar(E)+1) && !p.renuncia) out.push({p,t:'está en edad de casarse',ic:'anillo'});

@@ -39,7 +39,8 @@ function ficha(E,p,rol,completa){
         dk?h('span.rasgo.m',UI.ic('cruz',12),' '+dk):null,
         (p.F>=.03 && vivo)?h('span.rasgo.m',{title:'Hij'+(p.sx==='F'?'a':'o')+' de parientes: sangre repetida'},'Consanguinidad '+Math.round(p.F*100)+' %'):null,
         p.ed?h('span.rasgo',UI.ic('libro',12),' '+(D.EDUCACION[p.ed]||{nom:p.ed}).nom+' (en estudios)'):null,
-        p.renuncia?h('span.rasgo','Renunció a sus derechos'):null),
+        p.renuncia?h('span.rasgo','Renunció a sus derechos'):null,
+        (S.Rama && S.Rama.enRama(E,p))?h('span.rasgo',UI.ic('corona',12),' En la corte de '+((S.Rama.casa(E,p.rama)||{}).reino||'otra casa')):null),
       completa&&vivo?h('div.stats',STATS.map(s=>h('div',s[1],UI.meter(p[s[0]],{color:s[0]==='vi'?(p.vi>60?'var(--mal)':'var(--tenue)'):'var(--oro)'})))):null,
       completa?h('div.muted.ui',{style:{fontSize:'.84rem',marginTop:'8px',lineHeight:1.45}},relaciones(E,p).map(x=>h('div',x))):null,
       completa&&p.causa?h('div.muted.ui',{style:{fontSize:'.84rem'}},'Murió '+p.causa):null));
@@ -48,6 +49,7 @@ function ficha(E,p,rol,completa){
 }
 function acciones(E,p){
   const row=h('div.row.wrap',{style:{marginTop:'10px',gap:'6px'}});
+  if(S.Rama && S.Rama.enRama(E,p)) return row;                 // vive en otra corte: ahí no se le casa, se le educa ni se le aparta desde aquí
   const edad=F.edad(E,p), propia=(p.mix.propia||0)>0;
   const rc=AC.razonCasar(E,p.id);
   if(F.casable(E,p)) row.appendChild(h('button.btn.sm'+(rc?'.ghost':''),{onclick:()=>{ if(rc){ UI.toast(rc); return; } UI.hoja(P.mercado(E,p.id)); }},UI.ic('anillo',15),'Buscar cónyuge'));
@@ -99,11 +101,12 @@ P.casa = function(E){
     if(E.fase==='reinando') el.appendChild(sucesion(E));
     if(P.cuestion){ const c=P.cuestion(E); if(c) el.appendChild(c); }
     if(P.sangre){ const c=P.sangre(E); if(c) el.appendChild(c); }
+    if(P.ramas){ const c=P.ramas(E); if(c) el.appendChild(c); }
     if(mon) el.appendChild(ficha(E,mon,'mon',true));
     if(cons) el.appendChild(ficha(E,cons,'cons',true));
     if(her && (!mon||her.id!==mon.id)) el.appendChild(ficha(E,her,'her',true));
     const gr=UI.cercanos(E,99);
-    const todos=Object.values(E.casa.p).filter(p=>F.vivo(p) && p.id!==(mon&&mon.id) && p.id!==(cons&&cons.id) && p.id!==(her&&her.id) && ((p.mix.propia||0)>0)).sort((a,b)=>((gr[a.id]==null?99:gr[a.id])-(gr[b.id]==null?99:gr[b.id])) || (a.nac-b.nac));
+    const todos=Object.values(E.casa.p).filter(p=>F.vivo(p) && p.id!==(mon&&mon.id) && p.id!==(cons&&cons.id) && p.id!==(her&&her.id) && ((p.mix.propia||0)>0) && !(S.Rama && S.Rama.enRama(E,p))).sort((a,b)=>((gr[a.id]==null?99:gr[a.id])-(gr[b.id]==null?99:gr[b.id])) || (a.nac-b.nac));
     const otros=todos.slice(0,12);
     if(otros.length){ el.appendChild(h('div.sec',{style:{margin:'14px 2px 8px'}},'El resto de la familia')); otros.forEach(p=>el.appendChild(ficha(E,p,null,true))); }
     if(todos.length>otros.length) el.appendChild(h('div.muted.ui',{style:{textAlign:'center',fontSize:'.84rem',margin:'0 0 12px'}},'… y '+(todos.length-otros.length)+' parientes más, de sangre ya lejana.'));
@@ -181,8 +184,8 @@ P.almanaque = function(E){
   el.appendChild(h('div.card',h('h3',UI.ic('escudo',15),'Almanaque de las Casas reinantes'),
     h('div.row',{style:{gap:'12px'}},h('div.big.oro',S.Casas.contar(E)),h('div.sp',h('div.ui','casas reinan todavía'),h('div.muted.ui',{style:{fontSize:'.84rem'}},'de '+(E.casas.length+1)+' que reinaban en 1815.'))),
     h('div',{style:{margin:'10px 0 0'}},UI.lineas(almanaqueSerie(E),{claves:[{k:'n',col:'#D9B257',w:2.2,area:true}],max:Math.max(10,E.casas.length+1),min:0,h:120,etiqueta:'Casas reinantes por año'}))));
-  const fila=(x,esMia)=>h('div.casa-al'+(x.est!=='rei'&&!esMia?'.cae':''),(esMia?UI.armasCasa(E,30):UI.escudoDe(x.n,30)),
-    h('div.sp',h('b',(esMia?'Casa de '+E.meta.casa:'Casa de '+x.n)),h('small',esMia?(E.fase==='reinando'?'Tú · reinas en '+E.meta.reino+' ('+D.EP.REG[E.reg].corto.toLowerCase()+')':'Tú · en el exilio'):(x.reino+(x.est==='rei'?' · reina':' · cayó en '+x.caida+' por '+(x.causa||'las circunstancias'))))),
+  const fila=(x,esMia)=>h('div.casa-al'+(x.est!=='rei'&&!esMia?'.cae':''),(esMia||x.rama?UI.armasCasa(E,30):UI.escudoDe(x.n,30)),
+    h('div.sp',h('b',(esMia?'Casa de '+E.meta.casa:x.rama?'Rama de la Casa de '+E.meta.casa:'Casa de '+x.n)),h('small',x.rama&&!esMia?(x.reino+(x.est==='rei'?' · rama hermana · pacto de familia':' · la rama cayó en '+x.caida+' por '+(x.causa||'las circunstancias'))):esMia?(E.fase==='reinando'?'Tú · reinas en '+E.meta.reino+' ('+D.EP.REG[E.reg].corto.toLowerCase()+')':'Tú · en el exilio'):(x.reino+(x.est==='rei'?' · reina':' · cayó en '+x.caida+' por '+(x.causa||'las circunstancias'))))),
     esMia?null:(x.est==='rei'?h('div',{style:{textAlign:'right'}},h('div.sc.muted','Relación'),h('b.tn',Math.round(x.relacion))):h('span.tag','sin trono')));
   const c1=h('div.card',h('h3','Hoy'),fila({n:E.meta.casa,reino:E.meta.reino},true),rein.sort((a,b)=>b.pod-a.pod).map(x=>fila(x)));
   el.appendChild(c1);

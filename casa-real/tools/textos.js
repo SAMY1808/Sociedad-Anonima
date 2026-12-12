@@ -20,6 +20,8 @@ const PREP={
 };
 /* sucesos de la sucesión que sólo existen con un pretendiente: los prueba revisarSucesion con contextos montados a mano */
 PREP.pret_agravio=()=>false; PREP.pret_alza=()=>false;
+/* las ramas hermanas también: las prueba revisarSucesion con una rama fundada de verdad */
+PREP.rama_trono=PREP.rama_apuros=PREP.rama_cae=PREP.rama_hereda=()=>false;
 /* sucesos del Consejo: contexto de prueba (la cartera gira con el año) */
 const CNIDS=['cons_escandalo','cons_dimision','cons_estrella','cons_complot','cons_pugna','cons_remodelacion'];
 CNIDS.forEach(id=>{
@@ -168,7 +170,7 @@ function revisarNobleza(E){
   });
 }
 /* la sucesión y la sangre: cada suceso con un contexto montado a mano (aunque la situación no se dé en esa época) */
-const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia','fam_propuesta','fam_viudo'];
+const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia','fam_propuesta','fam_viudo','rama_trono','rama_apuros','rama_cae','rama_hereda'];
 function revisarSucesion(E){
   const SU=S.Sucesion, SG=S.Sangre, F=S.Familia; if(!SU||!SG||E.fase!=='reinando') return;
   const adulto=c=>Object.values(c.casa.p).find(p=>F.vivo(p)&&p.id!==c.casa.mon&&F.edad(c,p)>=21&&(p.mix.propia||0)>0);
@@ -228,6 +230,20 @@ function revisarSucesion(E){
       probar(c,'sangre_heredero',{suj:h.id},D.EVID.sangre_heredero,'@'+c.anio); } }
   { const c=clonar(E); Object.values(c.casa.p).forEach(q=>{ if(F.vivo(q)) q.F=.1; });
     probar(c,'sangre_cansada',{},D.EVID.sangre_cansada,'@'+c.anio); }
+  /* las ramas hermanas: la oferta (reino nuevo y trono vacante, firme e inestable), los apuros, la caída y la herencia */
+  if(S.Rama){
+    ['nueva','vacante'].forEach(modo=>[null,c0=>c0+5].forEach((cf,k)=>{
+      const c=clonar(E), mon=F.mon(c), padre=F.P(c,mon.pa); if(!mon) return;
+      const inf=F.nuevo(c,{n:'Alfonso',sx:'M',nac:c.anio-28,casa:'propia',pa:mon.pa,ma:mon.ma,mix:{propia:1}}); if(padre) padre.hi.push(inf.id);
+      const rv=(c.casas||[]).find(h=>h.est==='rei'); if(!rv) return;
+      probar(c,'rama_trono',{suj:inf.id,casa:rv.id,modo,caida:cf?cf(c.anio):null},D.EVID.rama_trono,'@'+modo+'/'+(cf?'inestable':'firme')+'/'+c.anio); }));
+    { const c=clonar(E), mon=F.mon(c), padre=F.P(c,mon.pa); if(mon){
+        const inf=F.nuevo(c,{n:'Alfonso',sx:'M',nac:c.anio-28,casa:'propia',pa:mon.pa,ma:mon.ma,mix:{propia:1}}); if(padre) padre.hi.push(inf.id);
+        const rv=(c.casas||[]).find(h=>h.est==='rei'); if(rv){ S.Rama.fundar(c,inf,rv);
+          probar(c,'rama_apuros',{casa:rv.id},D.EVID.rama_apuros,'@'+c.anio);
+          probar(c,'rama_cae',{suj:inf.id,casa:rv.id,extra:{rReino:rv.reino,rCausa:'una revolución',rN:3}},D.EVID.rama_cae,'@'+c.anio);
+          [0,1].forEach(r=>probar(c,'rama_hereda',{suj:inf.id,casa:rv.id,extra:{rReino:rv.reino,rRey:r}},D.EVID.rama_hereda,'@rey'+r+'/'+c.anio)); } } }
+  }
   [0,1].forEach(reg=>{ const c=clonar(E), m=F.mon(c); if(!m) return;
     c.casa.dolK='melancolia'; m.dol=2; c.reg=Math.max(c.reg,reg?1:0); if(reg) c.reg=Math.max(c.reg,1);
     probar(c,'melancolia',{suj:m.id},D.EVID.melancolia,'@reg'+c.reg+'/'+c.anio); });
@@ -254,6 +270,6 @@ console.log('presentados',vistos,'resueltos',resueltos,'problemas',malos.size);
 if(process.env.CUENTA) console.log('audiencias con el presidente probadas:',AUCUENTA);
 if(process.env.CUENTA) console.log('acciones revisadas:',Object.keys(ACUENTA).length,'ids ·',Object.values(ACUENTA).reduce((x,y)=>x+y,0),'listas');
 if(process.env.CUENTA) console.log('sucesos de la nobleza y las armas presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(nob|her)_/.test(k)))));
-if(process.env.CUENTA) console.log('sucesos de la sucesión y la sangre presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(suc_|pret_|sangre_|fam_|melancolia)/.test(k)))));
+if(process.env.CUENTA) console.log('sucesos de la sucesión y la sangre presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^(suc_|pret_|sangre_|fam_|rama_|melancolia)/.test(k)))));
 if(process.env.CUENTA) console.log('sucesos del Consejo presentados:',JSON.stringify(Object.fromEntries(Object.entries(CUENTA).filter(([k])=>/^cons_/.test(k)))));
 for(const [k,v] of malos) console.log(' -',k,'→',v.replace(/\n/g,' '));

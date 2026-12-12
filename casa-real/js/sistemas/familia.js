@@ -202,7 +202,7 @@ F.nacer = function(E,m){
   if(S.Sangre) S.Sangre.mandibula(E,F_,extra);
   const casaOrigen = pa.casa;
   const h = F.nuevo(E,{
-    n:F.pila(E,sx), sx, nac:E.anio, casa:casaOrigen, mix, pa:pa.id, ma:m.id, F:F_,
+    n:F.pila(E,sx), sx, nac:E.anio, casa:casaOrigen, mix, pa:pa.id, ma:m.id, F:F_, rama:pa.rama||undefined,
     sa: U.clamp(Math.round((m.sa+pa.sa)/2 + U.norm(E)*10 - F_*60), 25, 98),
     ca: U.clamp(Math.round((m.ca+pa.ca)/2 + U.norm(E)*12),10,95),
     cp: U.clamp(Math.round((m.cp+pa.cp)/2 + U.norm(E)*12),10,95),
@@ -229,10 +229,13 @@ const ordHijos = function(E,p,ley){
   return ley==='salica' ? m : m.concat(f);
 };
 const elegible = p=> F.vivo(p) && !p.nat && p.est==='vivo' && !p.renuncia && !p.claustro;
+/* quien reina en otra corte (la rama hermana) y los suyos no heredan la Corona mientras la rama reine: se corta su subárbol */
+const fuera = (E,p)=> !!(p.rama && S.Rama && S.Rama.activa(E,p.rama));
 const enumera = function(E,p,ley,out,vistos){
   const hs = ordHijos(E,p,ley);
   for(const h of hs){
     if(vistos[h.id]) continue; vistos[h.id]=1;
+    if(fuera(E,h)) continue;
     if(elegible(h)) out.push(h);
     enumera(E,h,ley,out,vistos);
   }
@@ -248,6 +251,7 @@ F.linea = function(E,max,leyX){
     const hs=ordHijos(E,par,ley);
     for(const h of hs){
       if(vistos[h.id]) continue; vistos[h.id]=1;
+      if(fuera(E,h)) continue;
       if(elegible(h)) out.push(h);
       enumera(E,h,ley,out,vistos);
     }
@@ -261,7 +265,7 @@ F.actualizaHeredero = function(E){ const h=F.heredero(E); E.casa.her = h? h.id :
 
 /* parientes vivos con sangre de la Casa (para sucesiones sin ley que valga) */
 F.parientesVivos = function(E){
-  return Object.values(E.casa.p).filter(p=> F.vivo(p) && !p.nat && p.est==='vivo' && (p.mix.propia||0)>0 && p.id!==E.casa.mon);
+  return Object.values(E.casa.p).filter(p=> F.vivo(p) && !p.nat && p.est==='vivo' && (p.mix.propia||0)>0 && p.id!==E.casa.mon && !fuera(E,p));
 };
 
 /* ── ascenso de un nuevo soberano ── */
@@ -290,7 +294,7 @@ F.reinado = function(E,p,motivo){
     if(!regente){
       /* quien reclama el trono (pretendiente vivo) no puede ser regente de quien lo ocupa */
       const pret = (S.Sucesion && E.cues && E.cues.pret && S.Sucesion.viva(E.cues.pret)) ? E.cues.pret.id : null;
-      const tios = Object.values(E.casa.p).filter(q=> F.vivo(q) && q.id!==p.id && q.id!==pret && F.edad(E,q)>=21 && q.sx==='M' && q.casa==='propia' && (q.pa===p.pa || q.id===p.pa)).sort((a,b)=>a.nac-b.nac);
+      const tios = Object.values(E.casa.p).filter(q=> F.vivo(q) && q.id!==p.id && q.id!==pret && F.edad(E,q)>=21 && q.sx==='M' && q.casa==='propia' && !fuera(E,q) && (q.pa===p.pa || q.id===p.pa)).sort((a,b)=>a.nac-b.nac);
       regente=tios[0]||null;
     }
     E.casa.reg={id: regente?regente.id:null, hasta: p.nac+mayor};
@@ -310,6 +314,14 @@ F.sucede = function(E,motivo){
     if(S.Sucesion) S.Sucesion.alSuceder(E,her);
     return {tipo:'normal', nuevo:her, viejo:prev};
   }
+  /* sin heredero por ley: si hay una rama hermana, la Corona pasa a ella antes que a un extraño */
+  const rama = (S.Rama && E.fase==='reinando') ? S.Rama.heredero(E) : null;
+  if(rama){
+    S.Rama.alHeredar(E,rama,prev);                  // primero se los trae a casa (dejan de ser «de fuera»), luego reina
+    F.reinado(E,rama.p,motivo);
+    if(S.Sucesion) S.Sucesion.alSuceder(E,rama.p);
+    return {tipo:'normal', nuevo:rama.p, viejo:prev};
+  }
   /* sin heredero por ley: pariente más cercano (sucesión discutida) */
   const par = F.parientesVivos(E).sort((a,b)=> ((b.mix.propia||0)-(a.mix.propia||0)) || (a.sx==='M'?-1:1) || a.nac-b.nac)[0];
   if(par && E.fase==='exilio'){ F.reinado(E,par,motivo); return {tipo:'normal', nuevo:par, viejo:prev}; }
@@ -322,11 +334,18 @@ F.sucede = function(E,motivo){
     if(S.Sucesion) S.Sucesion.alSuceder(E,par);
     return {tipo:'disputa', nuevo:par, viejo:prev};
   }
+  /* en el exilio, sin nadie más: la jefatura de la Casa pasa a la rama que reina fuera (la sangre no se ha apagado) */
+  const ramaEx = (S.Rama && E.fase==='exilio') ? S.Rama.heredero(E) : null;
+  if(ramaEx){
+    S.Rama.alHeredar(E,ramaEx,prev);
+    F.reinado(E,ramaEx.p,motivo);
+    return {tipo:'normal', nuevo:ramaEx.p, viejo:prev};
+  }
   /* la sangre se acaba: cambio de dinastía */
   return F.dinastiaNueva(E,prev);
 };
 F.dinastiaNueva = function(E,prev){
-  const cands = E.casas.filter(h=>h.est==='rei').sort((a,b)=> (b.relacion+b.pod*5) - (a.relacion+a.pod*5));
+  const cands = E.casas.filter(h=>h.est==='rei' && !h.rama).sort((a,b)=> (b.relacion+b.pod*5) - (a.relacion+a.pod*5));
   if(E.fase==='exilio' || !cands.length){ E.f.extinta=true; return {tipo:'extinta', viejo:prev}; }
   const h = cands[0];
   const sx='M', nac = E.anio - U.ri(E,18,45);

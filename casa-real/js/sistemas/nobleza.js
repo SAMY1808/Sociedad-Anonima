@@ -234,7 +234,7 @@ NB.infante = function(E){
   let mejor=null;
   Object.keys(E.casa.p).forEach(id=>{
     const p=E.casa.p[id];
-    if(!S.Familia.vivo(p) || p.casa!=='propia' || p.dq || p.sinTit) return;
+    if(!S.Familia.vivo(p) || p.casa!=='propia' || p.dq || p.sinTit || (p.rama && S.Rama && S.Rama.activa(E,p.rama))) return;
     if(p.id===mon.id || p.id===E.casa.her || p.id===mon.co || p.id===mon.ma || p.emerito) return;
     const a=S.Familia.edad(E,p); if(a<18||a>52) return;
     if(!mejor || a<S.Familia.edad(E,mejor)) mejor=p;

@@ -128,7 +128,7 @@ plan({ id:'heredero', nom:'Preparar al heredero', soc:'A', ic:'cuna', p0:.85,
   castigo:{e:{A:-1}, x:'El príncipe sigue sin saber qué hará con el reino.'} });
 
 plan({ id:'boda_estado', nom:'Una boda que valga un tratado', soc:'L', ic:'anillo', p0:.75,
-  a:[1815,1990], cond:(E)=>E.fase==='reinando' && Object.values(E.casa.p).some(p=>F().casable(E,p) && F().inmediata(E,p)) && E.casas.some(h=>h.est==='rei' && h.pod>=3),
+  a:[1815,1990], cond:(E)=>E.fase==='reinando' && Object.values(E.casa.p).some(p=>F().casable(E,p) && F().inmediata(E,p) && !(S.Rama && S.Rama.enRama(E,p))) && E.casas.some(h=>h.est==='rei' && h.pod>=3),
   txt:'{vL} propone convertir una boda en un tratado: casar a alguien de la familia con una casa reinante de peso.',
   meta:(m,ini,st)=>({ok:!!st.boda, frac:st.boda?1:0, corto:'Una boda con una casa reinante poderosa', txt:st.boda?'La alianza matrimonial se ha cerrado.':'Todavía no se ha concertado la boda.'}),
   pista:'Concierta una boda desde la pestaña Casa con una casa de poder 3 o más.',

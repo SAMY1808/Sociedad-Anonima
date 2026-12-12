@@ -276,7 +276,7 @@ SU.candidatos = function(E,p){
   const out=[];
   Object.keys(E.casa.p).forEach(id=>{
     const q=E.casa.p[id];
-    if(!q || q.id===p.id || !f.vivo(q) || q.sx===p.sx || !SU.rama(pr,q) || !f.casable(E,q)) return;
+    if(!q || q.id===p.id || !f.vivo(q) || q.sx===p.sx || !SU.rama(pr,q) || !f.casable(E,q) || (q.rama && S.Rama && S.Rama.activa(E,q.rama))) return;
     if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) return;                               // ni padres ni hijos
     if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) return;                              // ni hermanos
     if(Math.abs(f.edad(E,p)-f.edad(E,q))>22) return;

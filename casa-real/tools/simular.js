@@ -62,6 +62,8 @@ function valorSS(E){
 }
 if(process.env.REFLOG){ const orig=S.Regimen.reformar; S.Regimen.reformar=function(E,m){ const r=orig.call(this,E,m); if(r) console.log('  REFORMA',E.seed,E.anio,'→reg',E.reg,'motivo:',m,'| pend:',E.ev.pend&&E.ev.pend.id,'| acc:',E.ev.resAcc&&E.ev.resAcc.id); return r; }; }
 if(process.env.RESTLOG){ const orig=S.Exilio.restaurar; S.Exilio.restaurar=function(E,m){ const x=E.ex; const r=orig.call(this,E,m); if(x) console.log('@@REST '+(E.ev.pend&&E.ev.pend.id)+' '+(E.anio-x.desde)); return r; }; }
+/* NORAMA=1: nadie ofrece ningún trono (mide el efecto de las ramas hermanas) */
+if(process.env.NORAMA && S.Rama) S.Rama.oferta=()=>false;
 function pick(arr,rnd){ return arr[Math.floor(rnd()*arr.length)]; }
 /* VIAS=1: anota cómo vuelve la Casa del exilio (sólo en la partida real, no en las simulaciones de previsión del bot) */
 let REAL=null, VIASLOG=[], EVCNT={};
@@ -242,10 +244,10 @@ function turno(E,rnd){
   corteSabio(E);
   consejoSabio(E);
   /* un pacto de defensa con la casa más poderosa que nos mire bien */
-  if(E.fase==='reinando' && !process.env.NOPACTO && S.Guerra && !E.guerra && (E.pactos||[]).length<1 && E.aud>1){ const c=S.Guerra.candidatos(E)[0]; if(c) S.Acciones.hacer(E,'dip_pacto',c.id); }
+  if(E.fase==='reinando' && !process.env.NOPACTO && S.Guerra && !E.guerra && (E.pactos||[]).filter(p=>!p.fam).length<1 && E.aud>1){ const c=S.Guerra.candidatos(E)[0]; if(c) S.Acciones.hacer(E,'dip_pacto',c.id); }
   /* educación de los niños */
   Object.values(E.casa.p).forEach(p=>{
-    if(F.vivo(p) && !p.ed && F.edad(E,p)>=5 && F.edad(E,p)<=13 && (p.mix.propia||0)>0 && !p.nat){
+    if(F.vivo(p) && !p.ed && F.edad(E,p)>=5 && F.edad(E,p)<=13 && (p.mix.propia||0)>0 && !p.nat && !(S.Rama && S.Rama.enRama(E,p))){
       const ks=Object.keys(D.EDUCACION).filter(k=>!D.EDUCACION[k].desde||E.anio>=D.EDUCACION[k].desde);
       const pref=E.anio>=1900?['moderna','letrado']:(p.id===E.casa.her?['letrado','militar']:['militar','piadoso','mundano']);
       S.Acciones.educar(E,p.id,pref.find(k=>ks.indexOf(k)>=0)||ks[0]);
@@ -253,7 +255,7 @@ function turno(E,rnd){
   });
   /* matrimonios: sólo uno por año */
   if(E.fase==='reinando' && E.aud>0){
-    const cand=Object.values(E.casa.p).filter(p=>F.casable(E,p) && (p.mix.propia||0)>0 && !p.nat && (p.id===E.casa.mon||p.id===E.casa.her||F.edad(E,p)>=F.edadCasar(E)+1)).sort((a,b)=>(b.id===E.casa.mon?1:0)-(a.id===E.casa.mon?1:0)||F.edad(E,b)-F.edad(E,a));
+    const cand=Object.values(E.casa.p).filter(p=>F.casable(E,p) && (p.mix.propia||0)>0 && !p.nat && !(S.Rama && S.Rama.enRama(E,p)) && (p.id===E.casa.mon||p.id===E.casa.her||F.edad(E,p)>=F.edadCasar(E)+1)).sort((a,b)=>(b.id===E.casa.mon?1:0)-(a.id===E.casa.mon?1:0)||F.edad(E,b)-F.edad(E,a));
     if(cand.length){
       const p=cand[0]; const m=S.Acciones.mercadoDe(E,p.id);
       if(m && m.lista.length){
@@ -370,6 +372,7 @@ function jugar(i){
       if(S.Nobleza && E.nob){ const N=E.nob; mx('nobCasas',N.casas.length); mx('nobC',N.n); mx('nobV',N.vend); mx('nobRev',N.rev); mx('nobDuq',N.casas.filter(c=>c.rg===4).length); mx('nobMinH',100-N.honor); }
       if(S.Heraldica && E.arm){ mx('herCuart',E.arm.cuarteles.length); mx('herAum',E.arm.aum.length); mx('herEst',Object.keys(E.arm.usados||{}).length); }
       if(S.Sucesion && E.cues){ const cu=E.cues; mx('bodasFam',E.f.bodasFam||0); mx('famMax',(E.f.famMax||0)*100); mx('mkt',E.__mkt||0); mx('mktFam',E.__mktFam||0); mx('sucPret',cu.pret?1:0); mx('sucCambios',(cu.cambios||[]).length); mx('sucGuerras',cu.guerras||0); mx('sucConv',cu.convenios||0); mx('sucReconc',cu.reconc||0); mx('sucApoyo',cu.pret?cu.pret.apoyo:0); }
+      if(S.Rama){ mx('ramas',E.f.ramas||0); mx('ramasMax',E.f.ramasMax||0); mx('ramasCaidas',E.f.ramasCaidas||0); mx('ramaHereda',E.f.ramaHereda?1:0); mx('ramaSalvada',E.f.ramaSalvada?1:0); mx('ramaOferta',E.f.ramaOf!=null?1:0); }
       if(S.Sangre){ const rs=S.Sangre.resumen(E); mx('endo%',rs.indice*100); mx('mandib',rs.mandibulas); mx('enfermos',rs.enfermos); mx('regInc',E.f.regenciaInc?1:0); { const vv=S.Sangre.vivos(E); info.limp=vv.some(p=>(p.F||0)>=.0625)?0:(info.limp||0)+1; mx('limpios',info.limp); mx('F≥6%',vv.filter(p=>(p.F||0)>=.0625).length); mx('mandF',vv.filter(p=>(p.ras||[]).indexOf('mandibula')>=0 && (p.F||0)>=.0625).length); mx('mandH',vv.filter(p=>(p.ras||[]).indexOf('mandibula')>=0 && (p.F||0)<.0625).length); } if(E.anio>=1950){ const v=rs.indice*100; if(st['endoMin50']==null||v<st['endoMin50']) st['endoMin50']=v; }
         if(process.env.SANGREDBG && seed===+process.env.SANGREDBG && E.anio%20===0){ const vv=S.Sangre.vivos(E); const fs=vv.map(p=>p.F||0); const todos=Object.values(E.casa.p).filter(p=>S.Familia.vivo(p)&&(p.mix.propia||0)>0&&!p.nat); console.log('SANGRE',E.anio,'círculo:',vv.length,'índice',(rs.indice*100).toFixed(2)+'%','mand',rs.mandibulas,'| todos los descendientes:',todos.length,(todos.reduce((a,p)=>a+(p.F||0),0)/Math.max(1,todos.length)*100).toFixed(2)+'%','mand',todos.filter(p=>(p.ras||[]).indexOf('mandibula')>=0).length,'| F≥.0625 en el círculo:',fs.filter(f=>f>=.0625).length,'· F≥.12:',fs.filter(f=>f>=.12).length); } }
       if(S.Consejo && E.cons){ mx('consN',E.cons.n); mx('consTal',S.Consejo.mediaTalento(E)); mx('consEsc',E.cons.esc); mx('consSinEsc',E.cons.sinEsc); }
@@ -381,7 +384,7 @@ function jugar(i){
   }
   info.sf=S.Tiempo.errores.length-sf0; if(info.sf) info.sfm=S.Tiempo.errores[S.Tiempo.errores.length-1];
   info.lg=process.env.LOGROS&&E.lg?Object.keys(E.lg.ok):undefined; if(process.env.LGSTAT&&E.lg){ info.st=info.st||{}; info.st.vic=E.lg.c.vic||0; info.st.der=E.lg.c.der||0; info.st.paz=E.lg.c.paz||0; info.st.planes=E.plan?E.plan.exitos:0; info.st.regF=E.reg; } info.evc=process.env.EVC?EVCNT:undefined; info.plst=process.env.PLANES?PLST:undefined; info.exiliosLen=(E.exilios||[]).map(x=>x.hasta-x.desde); info.vias=VIASLOG.slice();
-  info.fin=E.fin?E.fin.tipo:'(sin)'; info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
+  info.fin=E.fin?E.fin.tipo:'(sin)'; if(S.Rama && info.fin==='extinta'){ const vivas=(E.ramas||[]).filter(r=>!r.fin).length; if(vivas) info.extRama=vivas; } info.anio=E.anio; info.reg=E.reg; info.cot=E.cot; info.pts=E.fin?E.fin.puntos.total:0; info.casas=S.Casas.contar(E);
   info.reyes=E.casa.reyes.length; info.exilios=(E.exilios||[]).length+(E.fase==='exilio'?1:0); info.dolK=E.casa.dolK;
   info.neto=S.Patri.neto(E); info.libro=E.libro.length;
   /* VOLCAR=<carpeta> [FINTIPO=reinante]: guarda la partida terminada (para abrirla en el navegador con «Importar») */
@@ -393,6 +396,7 @@ function resumen(res,t0){
   const cnt={}; res.forEach(r=>{ cnt[r.fin]=(cnt[r.fin]||0)+1; });
   console.log('bot',bot,'n',res.length,'dif',dif,'tiempo',((Date.now()-t0)/1000).toFixed(1)+'s', process.env.SET?('| SET '+process.env.SET):'');
   console.log('finales',JSON.stringify(cnt));
+  { const er=res.filter(r=>r.extRama); if(er.length) console.log('extintas con una rama viva:',er.length); }
   { const sf=res.filter(r=>r.sf); if(sf.length) console.log('¡FALLOS SILENCIOSOS (T.seguro)!',sf.length+' partidas;',sf.reduce((a,r)=>a+r.sf,0),'fallos · ejemplo:',sf[0].sfm); }
   const cay=res.filter(r=>r.caidas.length);
   console.log('con alguna caída:',cay.length+'/'+res.length,'| primera caída (años):',cay.map(r=>r.caidas[0]).sort((a,b)=>a-b).join(' '));
