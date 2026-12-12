@@ -361,14 +361,14 @@ Objetivo: que un jugador atento llegue a 2026 reinando casi siempre, que uno dis
 
 | Bot · dificultad | Partidas | Reinan en 2026 | Casa viva en 2026 | Finales |
 |---|---|---|---|---|
-| sabio · histórica | 48 | 41 (85 %) | 48 | 27 reinante · 14 restaurada · 7 pretendiente |
-| aleatorio · histórica | 1536 | 783 (51 %) | 1432 (93 %) | 649 pretendiente · 774 restaurada · 9 reinante · 52 olvido · 51 extinta · 1 ruina |
+| sabio · histórica | 48 | 43 (90 %) | 48 | 25 reinante · 18 restaurada · 5 pretendiente |
+| aleatorio · histórica | 1536 | 816 (53 %) | 1426 (93 %) | 610 pretendiente · 802 restaurada · 14 reinante · 61 olvido · 49 extinta |
 | pasivo · histórica | 24 | 1 | 3 | 20 olvido · 2 pretendiente · 1 extinta · 1 restaurada (casi todas caen antes de 1900 y no hacen nada por volver) |
 | sabio · sangrienta | 24 | 13 (54 %) | 24 | 5 reinante · 8 restaurada · 11 pretendiente |
 | sabio · cortesana | 12 | 12 (100 %) | 12 | 10 reinante · 2 restaurada |
 
-«Reinan en 2026» suma `reinante` y `restaurada`. Con el bot sabio, 21 de 48 partidas históricas pasan por alguna caída (la primera, casi siempre en 1820–1883 o en 1923–1945),
-y el régimen acaba siendo parlamentario o ceremonial: las reformas llegan, de media, en 1825, 1857, 1905 y 1966 (la última sólo en 37 de las 48 partidas). El ruido entre dos tandas de 24 partidas
+«Reinan en 2026» suma `reinante` y `restaurada`. Con el bot sabio, 23 de 48 partidas históricas pasan por alguna caída (la primera, casi siempre en 1820–1848 o en 1867–1891),
+y el régimen acaba siendo parlamentario o ceremonial: las reformas llegan, de media, en 1838, 1869, 1905 y 1962 (la última en 42 de las 48 partidas). Las filas de las dificultades sangrienta y cortesana y la del pasivo son de la v4. El ruido entre dos tandas de 24 partidas
 con el mismo bot es de unos ±8 puntos (el bot sabio mira el futuro con muestras aleatorias): por eso las tandas son de 48.
 
 **El exilio con la Empresa.** El bot sabio vuelve en el 63 % de sus exilios (15 de 24 caídas en 48 partidas) y tarda una mediana de 28 años (de 1 a 158); las vías son:
@@ -400,6 +400,23 @@ final (con el bot sabio y sin Empresa, 19 partidas de 24 reinando en 2026 con au
 - *Robustez.* Los pasos secundarios del cierre de año (Plan, Guerra, Corte, Logros) van envueltos en `T.seguro`: si uno falla se anota en `T.errores` y el año sigue, así que ninguna partida se queda atascada.
   `tools/simular.js` imprime «FALLOS SILENCIOSOS» si ocurre alguno (ninguno en las tandas de arriba). Doce partidas guardadas con la versión anterior se abren y se juegan hasta el final con el código nuevo,
   y tres partidas completas jugadas en un navegador (390 px de ancho) no dejaron un solo error en la consola.
+
+**Lo que se midió en la v5.** Todas las tandas con la misma semilla inicial (1).
+- *El Consejo.* La primera versión inflaba la supervivencia: con el bot sabio (48 partidas, histórica) reinaban en 2026 45 (94 %) frente a las 41 (85 %) de antes. El culpable era el propio bot, que presidía el Consejo cada año y elegía siempre las propuestas «de emergencia»:
+  sin presidirlo (`NOCONSBOT=1`) eran 37 (77 %) y con los efectos de los ministros apagados, 44 (92 %). Se enfrió la audiencia (dos años entre una y otra) y se endureció el reparto de las propuestas (`PROP_OK = 0,85`, `PROP_KO = 1,15`).
+  Con el bot aleatorio, que no cuida el Consejo, reinan 813 de 1536 (52,9 %) con él y 810 (52,7 %) sin él: es neutral para quien juega sin criterio y premia a quien lo gobierna bien.
+- *La Nobleza y la Heráldica.* Con las dos encendidas el bot sabio se queda donde estaba: 78 de 96 (81 %) reinan en 2026, y 41 de 48 (85 %) con los efectos de la nobleza apagados (la diferencia está dentro del ruido de ±8 puntos). El bot no usa las audiencias de heráldica (son expresión, no palanca).
+- *La sucesión y la sangre.* Con el bot sabio, 43 de 48 partidas históricas (el 90 %) reinan en 2026 (25 sin una sola caída y 18 tras restaurarse; los otros 5 acaban de pretendientes) y la Casa sigue viva en las 48. Con el aleatorio, 816 de 1536 (53,1 %) frente a 821 (53,5 %) con la versión anterior:
+  la cuestión sucesoria no cambia el equilibrio, porque ningún bot reforma la ley de sucesión a propósito y las guerras civiles por la corona son rarísimas (`sucGuerras`: mediana 0, máximo 1 con el aleatorio; ninguna con el sabio). Los sucesos nuevos son raros a propósito:
+  en 1536 partidas aleatorias salen el agravio del príncipe apartado en 107, *Una boda entre primos* en 76, *Una hija y ningún varón* en 56, *La sangre cansada* en 41, la melancolía del rey en 31 y *El heredero sangra* en 18 (con el sabio, *Una boda entre primos* sale en 7 de 48 partidas).
+  Las medidas de la sangre son el máximo de cada partida: la endogamia del círculo del trono (los vivos a cuatro pasos del soberano) tiene una mediana de 0,4 % con el aleatorio (el 90 % de las partidas no pasa del 3,8 %) y de 2,5 % (el 90 % no pasa del 5,0 %) con el sabio;
+  los portadores de la mandíbula a la vez tienen una mediana de 0 con el aleatorio (el 90 % no pasa de 2) y de 3 con el sabio (el 90 % no pasa de 10), casi todos hijos de parientes cercanos (con `F` ≥ 6,25 %).
+  «Sangre nueva» (un siglo de sangre limpia) lo gana el 19 % de las partidas del sabio y en torno al 10 % de las del aleatorio (la racha más larga de sangre limpia tiene una mediana de 65 años con el sabio y de 44 con el aleatorio).
+- *Un error de calibración, corregido antes de publicar.* La primera versión del parentesco sumaba la «sangre local» como si toda la nobleza del reino fuera una sola familia: cualquier boda con un noble del país daba hijos «muy cercanos» y media dinastía acababa con la mandíbula
+  (en la tanda de prueba, la partida mediana llegó a tener 93 portadores a la vez entre todos los descendientes vivos, y una endogamia del 3,2 %). Ahora la sangre local pesa 0,05, la consanguinidad toma también el árbol genealógico (Wright), la mandíbula heredada se diluye sin parientes de por medio y la endogamia se mide en el círculo cercano del soberano.
+  `SANGREDBG=<semilla>` en el simulador imprime cada veinte años la distribución de `F` en una partida.
+- *Robustez.* Doce partidas guardadas con la versión anterior (y otras doce con la v3) se abren y se juegan hasta el final con el código nuevo; el barrido de textos (`tools/textos.js`) sólo encuentra los avisos conocidos del arnés de pruebas
+  y cuatro partidas jugadas al azar en un navegador de 390 px (setenta años cada una) no dejan un solo error en la consola.
 
 Fortuna a 2026 (patrimonio neto sobre el ingreso base del Estado): mediana ≈ 4,5 con el bot aleatorio y ≈ 5 con el sabio; casi nunca más de 9.
 Parámetros que se pueden ajustar al vuelo con `SET=` en `tools/simular.js`: `S.Socios.K_BRECHA` (3,5), `S.Crisis.HZ` (`c0:80, k:.25, ahead:.05`),

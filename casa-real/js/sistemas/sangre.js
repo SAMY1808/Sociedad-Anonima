@@ -36,7 +36,7 @@ SG.circulo = function(E,pasos){
 };
 SG.vivos = E=> SG.circulo(E);
 /* cada año reinando: ¿sigue limpia la sangre del círculo del trono? (nadie nacido de primos o de parientes más cercanos) */
-SG.LIMPIA = 100;  // años seguidos así que premia «Sangre nueva» (un siglo: el bot sabio lo logra en uno de cada tres reinados largos, el aleatorio en uno de cada diez)
+SG.LIMPIA = 100;  // años seguidos así que premia «Sangre nueva» (un siglo: el bot sabio lo logra en una de cada cinco partidas, el aleatorio en una de cada diez)
 SG.limpia = E=> !SG.vivos(E).some(p=>(p.F||0)>=.0625);
 SG.anio = function(E){
   if(E.fase!=='reinando'){ if(E.f.limpios) E.f.limpios=0; return; }       // perder el trono corta la racha
