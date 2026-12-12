@@ -434,7 +434,7 @@ function resumen(res,t0){
     console.log('EVENTOS por partida (y partidas donde salió) · eventos totales/partida:',(Object.values(tot).reduce((a,b)=>a+b,0)/res.length).toFixed(0),'· distintos/partida:',(Object.values(jug).reduce((a,b)=>a+b,0)/res.length).toFixed(0)+'/'+lista.length);
     console.log('  más vistos:',orden.slice(0,12).map(f).join(' · '));
     console.log('  menos vistos:',orden.slice(-26).map(f).join(' · '));
-    if(S.Rama) console.log('  ramas:',['rama_trono','rama_apuros','rama_cae','rama_hereda'].map(f).join(' · '));
+    if(S.Rama) console.log('  ramas:',['rama_trono','rama_apuros','rama_cae','rama_hereda','rama_propuesta'].map(f).join(' · '));
   }
   if(process.env.WARCAL){
     const a={}; res.forEach(r=>(r.wc||[]).forEach(x=>{ const q=(a[x.id]=a[x.id]||{n:0,p:0,v:0,t:0,d:0}); q.n++; q.p+=x.pOld; q.v+=x.v; q.t+=x.t; q.d+=x.d; }));

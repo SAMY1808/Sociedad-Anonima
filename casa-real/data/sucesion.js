@@ -273,10 +273,10 @@ ev({ id:'rama_propuesta', tit:'La rama propone una boda', tipo:'fam', ic:'anillo
   txt:(E,c)=>{
     const x=RM().propuesta(E,c.suj), f=F();
     if(!x) return 'Llega un correo de la rama hermana: la familia propone una boda entre las dos cortes, pero cuando se abre el sobre las circunstancias han cambiado y la oferta ya no tiene objeto.';
-    const q=x.q, cd=x.c, quien=x.prop ? f.ctx(E,x.prop).El : 'La corte de '+cd.reino;
-    const oferta=x.prop ? (q.sx==='F'?'a su hija ':'a su hijo ') : 'a ';
+    const q=x.q, cd=x.c;
+    const intro=x.prop ? f.ctx(E,x.prop).El+' escribe desde '+cd.reino+': ofrece '+(q.sx==='F'?'a su hija ':'a su hijo ')+q.n : 'Llega una carta de la corte de '+cd.reino+': ofrecen a '+q.n;
     const mueve=cd.sentido==='va' ? '{S.El} se trasladaría a la corte de '+cd.reino+' y dejaría la línea de sucesión mientras la rama reine allí.' : (q.sx==='F'?'La novia':'El novio')+' vendría a vivir a palacio.';
-    return quien+' escribe desde '+cd.reino+': ofrece '+oferta+q.n+', '+cd.vinculo+' de {S.n}, como '+(q.sx==='F'?'esposa':'esposo')+' para {S.el}. «Un pacto de familia con anillo no necesita intérpretes», dice la carta. '+mueve+' '
+    return intro+', '+cd.vinculo+' de {S.n}, como '+(q.sx==='F'?'esposa':'esposo')+' para {S.el}. «Un pacto de familia con anillo no necesita intérpretes», dice la carta. '+mueve+' '
       +'{vL} calcula que los árboles genealógicos de las dos cortes cabrían por fin en un solo pergamino. {vS} apunta que dos coronas emparentadas son una frontera menos que vigilar. {vB} echa de menos una dote de verdad.';
   },
   ops:(E,c)=>{

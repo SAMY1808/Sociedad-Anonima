@@ -174,7 +174,7 @@ AC.casar = function(E,pid,ix){
   const r=AC.razonCasar(E,pid); if(r) return {error:r};
   const m=AC.mercadoDe(E,pid); const cand=m && m.lista[ix]; if(!cand) return {error:'Elige un candidato.'};
   /* un pariente de la lista (de la propia Casa o de la otra rama) puede haberse casado o haber muerto desde que se armó el mercado */
-  if(cand.p.id!=null && !S.Familia.casable(E,cand.p)){ E.mercado=null; return {error:'Ya no está disponible: ha cambiado su situación.'}; }
+  if(cand.p.id!=null){ const vivo=S.Familia.P(E,cand.p.id); if(!vivo || !S.Familia.casable(E,vivo)){ E.mercado=null; return {error:'Ya no está disponible: ha cambiado su situación.'}; } }
   const p=S.Familia.P(E,pid), snap=EV().snap(E);
   /* los de las ramas: se vuelve a mirar quién se muda y si todavía se puede (el rey de la rama, su sucesor o quien deja hijos atrás no se van) */
   if(cand.rama){

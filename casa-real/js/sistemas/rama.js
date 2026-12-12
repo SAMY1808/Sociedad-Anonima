@@ -293,8 +293,8 @@ RA.sentido = function(E,p,q){
 };
 /* ¿sigue en pie un candidato de una rama (se mira otra vez al concertar la boda: entre una cosa y otra puede haber cambiado el estado)? Devuelve el sentido de hoy */
 RA.vigente = function(E,p,cand){
-  const q=cand && cand.p;
-  if(!p || !q || q.id==null || !q.rama || q.rama!==cand.rama || !RA.enRama(E,q) || RA.enRama(E,p)) return null;
+  const q=(cand && cand.p && cand.p.id!=null) ? F().P(E,cand.p.id) : null;        // la persona de hoy, no la copia que guarda el mercado (que tras cargar una partida es otro objeto)
+  if(!p || !q || !q.rama || q.rama!==cand.rama || !RA.enRama(E,q) || RA.enRama(E,p)) return null;
   if(!F().vivo(q) || !F().casable(E,q)) return null;
   return RA.sentido(E,p,q);
 };
