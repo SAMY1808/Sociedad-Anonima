@@ -262,7 +262,7 @@ function turno(E,rnd){
         const sc=m.lista.map((c,i)=>({i,s:c.ali*.5+c.dote*8-300*c.par-(c.dolReal?60:0)-(E.casa.dolK==='hemofilia' && p.sx==='M' && c.dolReal?200:0)+(c.local?-10:0)}));
         sc.sort((a,b)=>b.s-a.s);
         let pick=sc[0].i;
-        E.__mkt=(E.__mkt||0)+1; if(m.lista.some(c=>c.intra)) E.__mktFam=(E.__mktFam||0)+1;
+        E.__mkt=(E.__mkt||0)+1; if(m.lista.some(c=>c.intra)) E.__mktFam=(E.__mktFam||0)+1; if(m.lista.some(c=>c.rama)) E.__mktRama=(E.__mktRama||0)+1;
         /* INTRA=1: siempre el pariente más cercano que haya; 2: el más lejano; 3: el más lejano si es sano y de par<.07;
            4: como 3, pero sólo una de cada cuatro bodas (un jugador que casa en familia de vez en cuando) */
         const ints=m.lista.map((c,i)=>({c,i})).filter(x=>x.c.intra);
@@ -272,6 +272,11 @@ function turno(E,rnd){
           else ints.sort((a,b)=>a.c.par-b.c.par);
           const el=ints[0], sano=el.c.par<.07 && !el.c.dolReal;
           if(md==='1' || md==='2' || (md==='3' && sano) || (md==='4' && sano && rnd()<.25)) pick=el.i;
+        }
+        /* RAMA=1: siempre el de una rama hermana, si lo hay; 2: sólo si es sano y de par<.07 (un jugador que casa con la rama cuando le conviene) */
+        if(process.env.RAMA){
+          const rs=m.lista.map((c,i)=>({c,i})).filter(x=>x.c.rama).sort((a,b)=>a.c.par-b.c.par);
+          if(rs.length){ const el=rs[0], sano=el.c.par<.07 && !el.c.dolReal; if(process.env.RAMA==='1' || sano) pick=el.i; }
         }
         S.Acciones.casar(E,p.id,pick);
       }
@@ -372,7 +377,7 @@ function jugar(i){
       if(S.Nobleza && E.nob){ const N=E.nob; mx('nobCasas',N.casas.length); mx('nobC',N.n); mx('nobV',N.vend); mx('nobRev',N.rev); mx('nobDuq',N.casas.filter(c=>c.rg===4).length); mx('nobMinH',100-N.honor); }
       if(S.Heraldica && E.arm){ mx('herCuart',E.arm.cuarteles.length); mx('herAum',E.arm.aum.length); mx('herEst',Object.keys(E.arm.usados||{}).length); }
       if(S.Sucesion && E.cues){ const cu=E.cues; mx('bodasFam',E.f.bodasFam||0); mx('famMax',(E.f.famMax||0)*100); mx('mkt',E.__mkt||0); mx('mktFam',E.__mktFam||0); mx('sucPret',cu.pret?1:0); mx('sucCambios',(cu.cambios||[]).length); mx('sucGuerras',cu.guerras||0); mx('sucConv',cu.convenios||0); mx('sucReconc',cu.reconc||0); mx('sucApoyo',cu.pret?cu.pret.apoyo:0); }
-      if(S.Rama){ mx('ramas',E.f.ramas||0); mx('ramasMax',E.f.ramasMax||0); mx('ramasCaidas',E.f.ramasCaidas||0); mx('ramaHereda',E.f.ramaHereda?1:0); mx('ramaSalvada',E.f.ramaSalvada?1:0); mx('ramaOferta',E.f.ramaOf!=null?1:0); }
+      if(S.Rama){ mx('ramas',E.f.ramas||0); mx('ramasMax',E.f.ramasMax||0); mx('ramasCaidas',E.f.ramasCaidas||0); mx('ramaHereda',E.f.ramaHereda?1:0); mx('ramaSalvada',E.f.ramaSalvada?1:0); mx('ramaOferta',E.f.ramaOf!=null?1:0); mx('bodasRama',E.f.bodasRama||0); mx('mktRama',E.__mktRama||0); }
       if(S.Sangre){ const rs=S.Sangre.resumen(E); mx('endo%',rs.indice*100); mx('mandib',rs.mandibulas); mx('enfermos',rs.enfermos); mx('regInc',E.f.regenciaInc?1:0); { const vv=S.Sangre.vivos(E); info.limp=vv.some(p=>(p.F||0)>=.0625)?0:(info.limp||0)+1; mx('limpios',info.limp); mx('F≥6%',vv.filter(p=>(p.F||0)>=.0625).length); mx('mandF',vv.filter(p=>(p.ras||[]).indexOf('mandibula')>=0 && (p.F||0)>=.0625).length); mx('mandH',vv.filter(p=>(p.ras||[]).indexOf('mandibula')>=0 && (p.F||0)<.0625).length); } if(E.anio>=1950){ const v=rs.indice*100; if(st['endoMin50']==null||v<st['endoMin50']) st['endoMin50']=v; }
         if(process.env.SANGREDBG && seed===+process.env.SANGREDBG && E.anio%20===0){ const vv=S.Sangre.vivos(E); const fs=vv.map(p=>p.F||0); const todos=Object.values(E.casa.p).filter(p=>S.Familia.vivo(p)&&(p.mix.propia||0)>0&&!p.nat); console.log('SANGRE',E.anio,'círculo:',vv.length,'índice',(rs.indice*100).toFixed(2)+'%','mand',rs.mandibulas,'| todos los descendientes:',todos.length,(todos.reduce((a,p)=>a+(p.F||0),0)/Math.max(1,todos.length)*100).toFixed(2)+'%','mand',todos.filter(p=>(p.ras||[]).indexOf('mandibula')>=0).length,'| F≥.0625 en el círculo:',fs.filter(f=>f>=.0625).length,'· F≥.12:',fs.filter(f=>f>=.12).length); } }
       if(S.Consejo && E.cons){ mx('consN',E.cons.n); mx('consTal',S.Consejo.mediaTalento(E)); mx('consEsc',E.cons.esc); mx('consSinEsc',E.cons.sinEsc); }

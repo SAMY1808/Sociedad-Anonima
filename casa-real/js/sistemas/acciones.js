@@ -156,7 +156,8 @@ AC.mercadoDe = function(E,pid){
   const p=S.Familia.P(E,pid); if(!p) return null;
   const rama = S.Sucesion ? S.Sucesion.candidatos(E,p) : [];
   const fam = S.Sangre ? S.Sangre.candidatosCasa(E,p).filter(c=>!rama.some(r=>r.p.id===c.p.id)) : [];      // los parientes casaderos de la propia Casa
-  E.mercado={pid, anio:E.anio, lista:rama.concat(fam).concat(S.Casas.mercado(E,p,3,false))};
+  const hnos = S.Rama ? S.Rama.novios(E,p).filter(c=>!rama.some(r=>r.p.id===c.p.id) && !fam.some(f=>f.p.id===c.p.id)) : [];     // y los de las ramas hermanas, que reinan en otra corte
+  E.mercado={pid, anio:E.anio, lista:rama.concat(fam).concat(hnos).concat(S.Casas.mercado(E,p,3,false))};
   return E.mercado;
 };
 AC.razonCasar = function(E,pid){
@@ -175,10 +176,17 @@ AC.casar = function(E,pid,ix){
   /* un pariente de la lista (de la propia Casa o de la otra rama) puede haberse casado o haber muerto desde que se armó el mercado */
   if(cand.p.id!=null && !S.Familia.casable(E,cand.p)){ E.mercado=null; return {error:'Ya no está disponible: ha cambiado su situación.'}; }
   const p=S.Familia.P(E,pid), snap=EV().snap(E);
+  /* los de las ramas: se vuelve a mirar quién se muda y si todavía se puede (el rey de la rama, su sucesor o quien deja hijos atrás no se van) */
+  if(cand.rama){
+    const sen=S.Rama ? S.Rama.vigente(E,p,cand) : null;
+    if(!sen){ E.mercado=null; return {error:'Ya no está disponible: ha cambiado su situación.'}; }
+    cand.sentido=sen;
+  }
   const rb=S.Casas.boda(E,p,cand,'arreglada');
   E.aud--; E.mercado=null;
   S.Familia.actualizaHeredero(E);
-  const res={ tit:'Boda concertada', ic:'anillo', x:'Se celebra la boda '+S.Familia.ctx(E,p).del+' con '+S.Familia.ctx(E,rb.q).nombre+(cand.casa?' (Casa de '+cand.casa.n+')':' ('+(cand.clase||'del reino')+')')+'.', delta:EV().delta(snap,E), accion:true };
+  const mudanza = cand.rama ? (cand.sentido==='va' ? ' '+S.Familia.ctx(E,p).El+' se traslada a la corte de '+cand.reino+'.' : ' '+S.Familia.ctx(E,rb.q).El+' se instala en palacio.') : '';
+  const res={ tit:'Boda concertada', ic:'anillo', x:'Se celebra la boda '+S.Familia.ctx(E,p).del+' con '+S.Familia.ctx(E,rb.q).nombre+(cand.casa?' (Casa de '+cand.casa.n+')':' ('+(cand.clase||'del reino')+')')+'.'+mudanza, delta:EV().delta(snap,E), accion:true };
   E.ev.resAcc=res;
   return res;
 };

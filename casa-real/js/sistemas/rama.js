@@ -17,6 +17,11 @@ RA.COSTE = .4;          // lo que cuesta poner casa a un rey (en T): séquito, j
 RA.P_VACANTE = .5;      // cuando una casa extranjera cae, ¿su reino sigue siendo monarquía y busca un príncipe de fuera?
 RA.HASTA = 1935;        // después ya no hay tronos vacantes que ofrecer, salvo los de reinos nuevos que escribe el calendario
 RA.LIMITE_FIRME = 40;   // un trono que caerá en menos de estos años se anuncia «inestable»
+RA.DOTE = .3;           // la dote de una boda con la rama (en T): como la de la familia, dos patrimonios que se reúnen
+RA.REL_BODA = 10;       // lo que sube la relación con la corte de la rama una boda entre las dos casas
+RA.MAX_CAND = 2;        // candidatos de las ramas que se ofrecen a la vez en el mercado
+RA.P_PROPUESTA = .07;   // cada año, si hay una pareja posible, probabilidad de que el rey de una rama proponga la boda
+RA.ESPERA_PROP = 8;     // años mínimos entre dos propuestas de boda de las ramas
 
 RA.asegura = function(E){ if(!E.ramas) E.ramas=[]; return E.ramas; };
 RA.migrar = function(E){ RA.asegura(E); return E; };
@@ -150,6 +155,11 @@ RA.anio = function(E,al){
       return !RA.oferta(E,h,x.modo);                  // si por fin se ofrece, deja de estar pendiente
     });
   }
+  /* la rama propone una boda entre las dos cortes */
+  if(RA.activas(E).length && (E.f.ramaProp==null || E.anio-E.f.ramaProp>=RA.ESPERA_PROP) && !E.ev.cola.some(x=>x.id==='rama_propuesta') && U.chance(E,RA.P_PROPUESTA)){
+    const x=RA.propuesta(E);
+    if(x){ E.f.ramaProp=E.anio; S.Eventos.encolar(E,'rama_propuesta',{suj:x.p.id},4); }
+  }
   /* nuevas oportunidades: un reino que nace y un reino que se queda sin dinastía */
   if(al){
     (al.nacen||[]).forEach(n=>{ if(n.h) RA.oportunidad(E,n.h,'nueva'); });
@@ -173,14 +183,19 @@ RA.salva = function(E,casaId){
   return true;
 };
 
-/* muere el rey de la rama: le sucede un hijo (varones primero), o un pariente suyo de la rama; si no queda nadie, la rama se acaba */
-RA.relevo = function(E,r){
-  const f=F(), h=RA.casa(E,r.id);
-  const vivos=Object.values(E.casa.p).filter(p=>p.rama===r.id && f.vivo(p) && !p.nat);
+/* quien le sucedería al rey de la rama: un hijo suyo (varones primero), o un pariente de la rama; sin efectos, para poder preguntarlo en vida del rey */
+RA.sucesor = function(E,r){
+  const f=F();
+  const vivos=Object.values(E.casa.p).filter(p=>p.rama===r.id && p.id!==r.rey && f.vivo(p) && !p.nat);
   const rey0=f.P(E,r.rey);
   const hijos=rey0 ? (rey0.hi||[]).map(i=>f.P(E,i)).filter(p=>p && vivos.indexOf(p)>=0) : [];
   const orden=(a,b)=>(a.sx===b.sx?0:(a.sx==='M'?-1:1)) || a.nac-b.nac;
-  const sig=hijos.sort(orden)[0] || vivos.slice().sort(orden)[0] || null;
+  return hijos.sort(orden)[0] || vivos.slice().sort(orden)[0] || null;
+};
+/* muere el rey de la rama: le sucede un hijo (varones primero), o un pariente suyo de la rama; si no queda nadie, la rama se acaba */
+RA.relevo = function(E,r){
+  const f=F(), h=RA.casa(E,r.id);
+  const sig=RA.sucesor(E,r);
   if(!sig){
     if(h){ h.est='dep'; h.caida=E.anio; h.causa='la extinción de su línea'; }
     RA.cae(E,r,'la extinción de su línea');
@@ -245,13 +260,120 @@ RA.alHeredar = function(E,x,prev){
   return x.p;
 };
 
+/* ── bodas entre ramas: los príncipes y las princesas de la Casa se casan con los de la rama hermana (como los Borbones de Madrid y los de Nápoles) ── */
+/* ¿está este pariente atado a su corte? El soberano, el heredero, el regente, el pretendiente, el príncipe que manda las tropas, el emérito
+   y quien tiene hijos vivos no se mudan a otra corte */
+RA.atada = function(E,p){
+  const f=F();
+  if(p.id===E.casa.mon || p.id===E.casa.her || p.emerito) return true;
+  if(E.casa.reg && E.casa.reg.id===p.id) return true;
+  if(E.cues && E.cues.pret && E.cues.pret.id===p.id) return true;
+  if(E.guerra && E.guerra.pri===p.id) return true;
+  return (p.hi||[]).some(i=>{ const x=f.P(E,i); return !!(x && f.vivo(x)); });
+};
+/* ¿puede este miembro de una rama mudarse a la corte de aquí? No el rey, ni quien le sucederá (la rama se quedaría sin trono), ni quien deja hijos atrás */
+RA.puedeIr = function(E,q){
+  const f=F(), r=RA.de(E,q.rama);
+  if(!r || r.fin || q.id===r.rey) return false;
+  const sig=RA.sucesor(E,r); if(sig && sig.id===q.id) return false;
+  return !(q.hi||[]).some(i=>{ const x=f.P(E,i); return !!(x && f.vivo(x)); });
+};
+/* adónde se muda la pareja: 'trae' (el de la rama viene a vivir a nuestra corte) o 'va' (el de aquí se traslada a la de la rama).
+   Las princesas siguen al marido; salvo si no pueden irse (soberana, heredera, regente, madre con hijos…): entonces es el príncipe de la rama quien viene.
+   Y si quien tendría que venir es el rey de la rama o su sucesor (que no pueden dejar su trono), el príncipe de aquí que sea libre se va con ella o con él.
+   null = esa boda no puede ser */
+RA.sentido = function(E,p,q){
+  if(!p || !q || p.sx===q.sx) return null;
+  const atada=RA.atada(E,p);
+  if(p.sx==='M' || atada){
+    if(RA.puedeIr(E,q)) return 'trae';
+    return (p.sx==='M' && !atada) ? 'va' : null;
+  }
+  return 'va';
+};
+/* ¿sigue en pie un candidato de una rama (se mira otra vez al concertar la boda: entre una cosa y otra puede haber cambiado el estado)? Devuelve el sentido de hoy */
+RA.vigente = function(E,p,cand){
+  const q=cand && cand.p;
+  if(!p || !q || q.id==null || !q.rama || q.rama!==cand.rama || !RA.enRama(E,q) || RA.enRama(E,p)) return null;
+  if(!F().vivo(q) || !F().casable(E,q)) return null;
+  return RA.sentido(E,p,q);
+};
+/* el candidato de una rama: un pariente más de la Casa, pero que reina (o vive) en otra corte */
+RA.novio = function(E,p,q,sentido,memo){
+  const c=S.Sangre.candidato(E,p,q,memo), r=RA.de(E,q.rama);
+  c.rama=q.rama; c.sentido=sentido; c.reino=r?r.reino:'otra corte';
+  c.clase='de la rama de '+c.reino; c.dote=RA.DOTE;
+  return c;
+};
+/* los de las ramas con quienes p podría casarse: parientes de la Casa en otra corte, solteros y de edad parecida, a un parentesco que no sea de hermanos */
+RA.novios = function(E,p,max){
+  const f=F(), P=E.casa.p, memo={}, out=[];
+  if(!S.Sangre || !p || !f.vivo(p) || (p.mix.propia||0)<=0 || p.nat || RA.enRama(E,p) || !RA.activas(E).length) return out;
+  const gap = p.id===E.casa.mon ? 26 : 14, ep=f.edad(E,p);
+  for(const id in P){
+    const q=P[id];
+    if(!q || q.id===p.id || !RA.enRama(E,q) || !f.vivo(q) || q.sx===p.sx || (q.mix.propia||0)<=0 || q.nat || !f.casable(E,q)) continue;
+    if(q.id===p.pa || q.id===p.ma || p.id===q.pa || p.id===q.ma) continue;                  // ni padres ni hijos
+    if((p.pa!=null && p.pa===q.pa) || (p.ma!=null && p.ma===q.ma)) continue;               // ni hermanos ni medio hermanos
+    const d=Math.abs(ep-f.edad(E,q)); if(d>gap) continue;
+    const par=f.kinship(E,p,q,memo); if(par>S.Sangre.PAR_MAX) continue;                     // aquí no hay mínimo: de la rama es de la familia, por lejano que sea
+    const sen=RA.sentido(E,p,q); if(!sen) continue;
+    out.push({q,par,d,sen});
+  }
+  out.sort((a,b)=>a.d-b.d || a.par-b.par || a.q.id-b.q.id);
+  return out.slice(0,max==null?RA.MAX_CAND:max).map(x=>RA.novio(E,p,x.q,x.sen,memo));
+};
+/* la boda con la rama: la pareja se muda a una de las dos cortes, la relación con la rama se estrecha y la Casa gana lazos de familia.
+   Devuelve lo que cambia en los socios (la caja, la dispensa y el resto los pone S.Casas.boda) */
+RA.boda = function(E,p,q,cand){
+  const f=F(), y=E.anio, rid=cand.rama, r=RA.de(E,rid), h=RA.casa(E,rid);
+  const reino=(r&&r.reino)||cand.reino||'otra corte', va=cand.sentido==='va';
+  if(va) p.rama=rid; else delete q.rama;                                       // quien se muda cambia de corte (y deja de contar, o vuelve a contar, en nuestra línea)
+  if(h){ h.relacion=Math.min(100,(h.relacion||0)+RA.REL_BODA); h.lazos=(h.lazos||0)+1; }
+  if(E.ali) E.ali[rid]=y;
+  if(r) r.bodas=(r.bodas||0)+1;
+  E.f.bodasRama=(E.f.bodasRama||0)+1; E.f.ramaBoda=y;
+  if(E.rei) E.rei.pt=U.clamp(E.rei.pt+1,0,100);
+  const quien=va?p:q, el=quien.sx==='F'?'ella':'él';
+  const fin = va ? ': '+el+' se traslada a la corte de '+reino+'.' : ': '+el+' viene a vivir a palacio.';
+  if(S.Cronica) S.Cronica.anota(E,'boda','La boda de '+f.nombreCompleto(E,p)+' con '+(cand.vinculo?'su '+cand.vinculo+' ':'')+f.nombreCompleto(E,q)+', de la rama de '+reino+', estrecha los lazos entre las dos casas'+fin,cand.par>=.06?3:2);
+  if(S.Gaceta) S.Gaceta.add(E,'Una boda entre las dos ramas de la Casa','Se casan '+f.nombreCompleto(E,p)+' y '+f.nombreCompleto(E,q)+', de la rama de '+reino+'. El pacto de familia queda sellado también con un anillo.','casa',3);
+  const d={S:+1,L:+1};
+  if(cand.par>=.06){ if(y>=1950) d.P=-2; else if(y>=1914) d.P=-1; }            // si son primos hermanos o más cerca, con los siglos la Plaza murmura
+  return d;
+};
+
+/* la boda sin pasar por el mercado (la propuesta de la rama): se vuelve a mirar si sigue siendo posible y quién se muda */
+RA.casar = function(E,p,cand){
+  const sen=RA.vigente(E,p,cand); if(!sen) return null;
+  cand.sentido=sen;
+  const rb=S.Casas.boda(E,p,cand,'propuesta');
+  F().actualizaHeredero(E);
+  return rb;
+};
+/* la propuesta de la rama: su rey ofrece a un hijo o a una hija suyos para alguien de la familia inmediata (soberano, heredero e hijos del soberano) */
+RA.propuesta = function(E,pid){
+  if(E.fase!=='reinando' || !RA.activas(E).length) return null;
+  const f=F();
+  const ps=Object.values(E.casa.p).filter(p=>f.vivo(p) && f.casable(E,p) && f.inmediata(E,p) && !p.nat && (p.mix.propia||0)>0 && !RA.enRama(E,p) && (pid==null || p.id===pid))
+    .sort((a,b)=>(b.id===E.casa.her?1:0)-(a.id===E.casa.her?1:0) || a.nac-b.nac);
+  for(const p of ps){
+    const c=RA.novios(E,p).filter(x=>x.par<.1)[0];                   // nada de tíos y sobrinas: se propone entre primos o más lejos
+    if(!c) continue;
+    const q=c.p, r=RA.de(E,c.rama), rey=r?f.P(E,r.rey):null;
+    const prop=(rey && f.vivo(rey) && rey.id!==q.id) ? rey : ([q.pa,q.ma].map(i=>f.P(E,i)).find(x=>x && f.vivo(x) && x.rama===c.rama)||null);
+    return {p,c,q,prop};
+  }
+  return null;
+};
+
 /* ── lo que ven las pantallas ── */
 RA.resumen = function(E){
   const f=F();
   return RA.asegura(E).map(r=>{
     const h=RA.casa(E,r.id), rey=f.P(E,r.rey);
     const gente=Object.values(E.casa.p).filter(p=>p.rama===r.id && f.vivo(p));
-    return { r, h, rey, gente, activa:!r.fin, tambalea:!!(h && !r.fin && h.caida!=null && h.caida-E.anio<=20) };
+    return { r, h, rey, gente, bodas:r.bodas||0, activa:!r.fin, tambalea:!!(h && !r.fin && h.caida!=null && h.caida-E.anio<=20) };
   });
 };
 RA.reserva = function(E){

@@ -268,4 +268,26 @@ ev({ id:'rama_hereda', tit:'La rama hereda la Corona', tipo:'fam', ic:'corona', 
     {t:'Recibir al nuevo soberano con todos los honores.', v:'L', e:{L:+1,pt:+1}, x:'La coronación se celebra con el ceremonial de siempre y un intérprete discreto en el fondo.'},
     {t:'Que el Consejo le dé lecciones de historia y costumbres antes de la coronación.', v:'P', e:{P:+1,cx:-.1}, x:'El nuevo rey aprende, en tres semanas, lo que el reino tardó tres siglos en olvidar.'}
   ]});
+
+ev({ id:'rama_propuesta', tit:'La rama propone una boda', tipo:'fam', ic:'anillo', forzado:true, fase:'reinando', cd:0,
+  txt:(E,c)=>{
+    const x=RM().propuesta(E,c.suj), f=F();
+    if(!x) return 'Llega un correo de la rama hermana: la familia propone una boda entre las dos cortes, pero cuando se abre el sobre las circunstancias han cambiado y la oferta ya no tiene objeto.';
+    const q=x.q, cd=x.c, quien=x.prop ? f.ctx(E,x.prop).El : 'La corte de '+cd.reino;
+    const oferta=x.prop ? (q.sx==='F'?'a su hija ':'a su hijo ') : 'a ';
+    const mueve=cd.sentido==='va' ? '{S.El} se trasladaría a la corte de '+cd.reino+' y dejaría la línea de sucesión mientras la rama reine allí.' : (q.sx==='F'?'La novia':'El novio')+' vendría a vivir a palacio.';
+    return quien+' escribe desde '+cd.reino+': ofrece '+oferta+q.n+', '+cd.vinculo+' de {S.n}, como '+(q.sx==='F'?'esposa':'esposo')+' para {S.el}. «Un pacto de familia con anillo no necesita intérpretes», dice la carta. '+mueve+' '
+      +'{vL} calcula que los árboles genealógicos de las dos cortes cabrían por fin en un solo pergamino. {vS} apunta que dos coronas emparentadas son una frontera menos que vigilar. {vB} echa de menos una dote de verdad.';
+  },
+  ops:(E,c)=>{
+    const x=RM().propuesta(E,c.suj); if(!x) return [];                  // si desde que se encoló ha dejado de ser posible, no se hace la oferta
+    return [
+      {t:'Aceptar: las dos cortes se casan.', v:'L', e:{L:+1},
+       x:'El contrato viaja con los lacres de las dos casas y un séquito de dos cortes. «Era cuestión de tiempo», comenta alguien en el salón, con razón.',
+       fx:(E,c)=>{ const y=RM().propuesta(E,c.suj); if(y) RM().casar(E,y.p,y.c); }},
+      {t:'Declinar con todo el cariño: cada corte buscará fuera.', v:'B', e:{pt:+1},
+       az:[{p:.3,e:{L:-1},x:'La rama lo toma como un desaire y la correspondencia entre las dos cortes se vuelve de pronto muy protocolaria.'}],
+       x:'La carta de respuesta es larga, afectuosa y no compromete a nada. Se pide al embajador que busque candidaturas en otras casas.'}
+    ];
+  }});
 })();

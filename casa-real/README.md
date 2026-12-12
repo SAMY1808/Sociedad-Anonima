@@ -75,7 +75,9 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
   Dos sucesos nuevos: la propuesta de la propia familia y el rey viudo que mira a su sobrina.
 - **Ramas hermanas.** Cuando nace un reino o cae una dinastía, la Corte puede ofrecer a un infante para reinar allí (*Se busca rey*): la Casa tendrá una rama en otro trono, con un **pacto de familia** que no caduca,
   ayuda posible si su trono tambalea (dinero o tropas) y, si tu línea se extingue, la Corona pasará a la rama antes que a una dinastía extraña. Quien reina fuera no hereda mientras tanto, y si el trono cae, los suyos vuelven a la Corte.
-- **Memoria entre partidas.** Sesenta logros y un Panteón de dinastías que no se borran al empezar otra vida.
+- **Bodas entre ramas.** Los primos de las dos cortes se pueden casar entre sí (los Borbones de Madrid con los de Nápoles): al buscar cónyuge aparecen también los de la rama, y uno de los dos se muda a la corte del otro
+  (las princesas siguen al marido, salvo si son herederas, regentes o madres con hijos; el rey de la rama y su sucesor no dejan su trono). Estrecha el pacto de familia; y a veces es la propia rama la que propone la boda.
+- **Memoria entre partidas.** Sesenta y un logros y un Panteón de dinastías que no se borran al empezar otra vida.
 - **Un reinado con más vida.** Más de cien sucesos (epidemias, sufragismo, sindicatos, un impostor que reclama el trono, un espía en la antecámara…), cuatro hitos con fecha
   (los primeros aviadores, la gripe, la tumba del soldado desconocido, la radio) y, con carta o parlamento, una cámara alta de fondo (Senado, Pares o Consejo de los Cantones).
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria (hemofilia, melancolía, degeneración); cada persona se

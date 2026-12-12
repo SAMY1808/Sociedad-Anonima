@@ -136,6 +136,7 @@ SG.bodaFamilia = function(E,p,q,cand){
   E.f.bodasFam=(E.f.bodasFam||0)+1; E.f.ultFam=y;
   E.f.famMax=Math.max(E.f.famMax||0, cand.par||0);
   if(p.id===E.casa.mon && /^(sobrin|tí[oa])[oa]?$/.test(cand.vinculo||'')) E.f.tioSobrina=y;
+  if(cand.rama && S.Rama) return S.Rama.boda(E,p,q,cand);       // con una rama hermana: otra crónica, el pacto de familia y el traslado de corte (la Casa no cierra filas: se abre a la rama)
   const d={S:+1,L:+1,B:-1};
   if(y>=1950) d.P=-2; else if(y>=1914) d.P=-1;
   const pr=E.cues && E.cues.pret;

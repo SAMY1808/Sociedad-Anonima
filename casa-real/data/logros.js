@@ -78,6 +78,7 @@ L({ id:'fam_unida',      cat:'Sucesión', ic:'cuna',   f:'anio', nom:'Todo queda
 L({ id:'rama_fundada',   cat:'Sucesión', ic:'corona', f:'anio', nom:'Una rama en otro trono', d:'Enviar a un infante de la Casa a reinar en otra corte.', cond:E=>(E.f.ramas||0)>=1 });
 L({ id:'rama_doble',     cat:'Sucesión', ic:'corona', f:'anio', nom:'Dos coronas, una familia', d:'Tener dos ramas hermanas reinando a la vez.', cond:E=>(E.f.ramasMax||0)>=2 });
 L({ id:'rama_salva',     cat:'Sucesión', ic:'corona', f:'anio', nom:'La rama que salvó la Corona', d:'Que la Corona pase a una rama hermana cuando la línea principal se extingue.', cond:E=>E.f.ramaHereda!=null });
+L({ id:'rama_boda',      cat:'Sucesión', ic:'anillo', f:'anio', nom:'Dos coronas, un anillo', d:'Casar a un príncipe o a una princesa de la Casa con alguien de una rama hermana.', cond:E=>(E.f.bodasRama||0)>=1 });
 L({ id:'fam_tio',        cat:'Sucesión', ic:'corona', f:'anio', nom:'Tío y sobrina', d:'Casar al soberano con su sobrina.', cond:E=>E.f.tioSobrina!=null });
 
 /* ── cuentas, fortuna y popularidad ── */

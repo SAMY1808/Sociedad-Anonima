@@ -21,7 +21,7 @@ const PREP={
 /* sucesos de la sucesión que sólo existen con un pretendiente: los prueba revisarSucesion con contextos montados a mano */
 PREP.pret_agravio=()=>false; PREP.pret_alza=()=>false;
 /* las ramas hermanas también: las prueba revisarSucesion con una rama fundada de verdad */
-PREP.rama_trono=PREP.rama_apuros=PREP.rama_cae=PREP.rama_hereda=()=>false;
+PREP.rama_trono=PREP.rama_apuros=PREP.rama_cae=PREP.rama_hereda=PREP.rama_propuesta=()=>false;
 /* sucesos del Consejo: contexto de prueba (la cartera gira con el año) */
 const CNIDS=['cons_escandalo','cons_dimision','cons_estrella','cons_complot','cons_pugna','cons_remodelacion'];
 CNIDS.forEach(id=>{
@@ -170,7 +170,7 @@ function revisarNobleza(E){
   });
 }
 /* la sucesión y la sangre: cada suceso con un contexto montado a mano (aunque la situación no se dé en esa época) */
-const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia','fam_propuesta','fam_viudo','rama_trono','rama_apuros','rama_cae','rama_hereda'];
+const SUCIDS=['suc_hijas','pret_agravio','pret_alza','sangre_primos','sangre_heredero','sangre_cansada','melancolia','fam_propuesta','fam_viudo','rama_trono','rama_apuros','rama_cae','rama_hereda','rama_propuesta'];
 function revisarSucesion(E){
   const SU=S.Sucesion, SG=S.Sangre, F=S.Familia; if(!SU||!SG||E.fase!=='reinando') return;
   const adulto=c=>Object.values(c.casa.p).find(p=>F.vivo(p)&&p.id!==c.casa.mon&&F.edad(c,p)>=21&&(p.mix.propia||0)>0);
@@ -245,6 +245,23 @@ function revisarSucesion(E){
           probar(c,'rama_apuros',{casa:rv.id},D.EVID.rama_apuros,'@'+c.anio);
           probar(c,'rama_cae',{suj:inf.id,casa:rv.id,extra:{rReino:rv.reino,rCausa:'una revolución',rN:3}},D.EVID.rama_cae,'@'+c.anio);
           [0,1].forEach(r=>probar(c,'rama_hereda',{suj:inf.id,casa:rv.id,extra:{rReino:rv.reino,rRey:r}},D.EVID.rama_hereda,'@rey'+r+'/'+c.anio)); } } }
+    /* la propuesta de boda de la rama, en los dos sentidos (la princesa se queda y viene el novio; la princesa se va) y con el rey vivo o sin él */
+    [['M','trae'],['F','va']].forEach(([sx,sentido])=>[true,false].forEach(conRey=>{
+      const c=clonar(E), mon=F.mon(c), padre=F.P(c,mon.pa); if(!mon) return;
+      const inf=F.nuevo(c,{n:'Alfonso',sx:'M',nac:c.anio-28,casa:'propia',pa:mon.pa,ma:mon.ma,mix:{propia:1}}); if(padre) padre.hi.push(inf.id);
+      const rv=(c.casas||[]).find(h=>h.est==='rei'); if(!rv) return;
+      const R0=S.Rama.RESERVA; S.Rama.RESERVA=0;
+      try{ S.Rama.fundar(c,inf,rv); } finally { S.Rama.RESERVA=R0; }
+      /* hijos de la rama, solteros (varón y mujer), y un hijo de la Casa de aquí del otro sexo */
+      const rn=c.casa.p[inf.co]; const hijo=(sx2,edad,n)=>{ const x=F.nuevo(c,{n,sx:sx2,nac:c.anio-edad,casa:'propia',pa:inf.id,ma:inf.co,mix:{propia:.5,otra:.5},rama:rv.id}); inf.hi.push(x.id); if(rn) rn.hi.push(x.id); return x; };
+      hijo('M',24,'Rodrigo'); hijo('F',22,'Leonor'); if(!conRey){ inf.est='muerto'; inf.mue=c.anio-1; }
+      const co=F.P(c,mon.co);
+      const x=F.nuevo(c,{n:sx==='M'?'Luis':'Beatriz',sx,nac:c.anio-22,casa:'propia',pa:mon.id,ma:co?co.id:null,mix:{propia:.5,local:.5}}); mon.hi.push(x.id); if(co) co.hi.push(x.id);
+      F.actualizaHeredero(c);
+      if(sx==='M'){ const h0=F.P(c,c.casa.her); if(h0 && h0.id===x.id){ x.nac=c.anio-17; F.actualizaHeredero(c); } }
+      const pr=S.Rama.propuesta(c);
+      if(!pr){ return; }
+      probar(c,'rama_propuesta',{suj:pr.p.id},D.EVID.rama_propuesta,'@'+pr.c.sentido+(conRey?'/rey':'/sin_rey')+'/'+c.anio); }));
   }
   [0,1].forEach(reg=>{ const c=clonar(E), m=F.mon(c); if(!m) return;
     c.casa.dolK='melancolia'; m.dol=2; c.reg=Math.max(c.reg,reg?1:0); if(reg) c.reg=Math.max(c.reg,1);

@@ -52,6 +52,12 @@ F.titulo = function(E,p){
   if(p.id===E.casa.mon && E.fase!=='exilio') return f?'reina':'rey';
   if(p.id===E.casa.mon && E.fase==='exilio') return f?'pretendienta':'pretendiente';
   if(p.emerito) return f?'reina emérita':'rey emérito';
+  if(S.Rama){                                                    // el que reina en la rama hermana es rey allí, y su esposa, reina
+    const rr=(x)=>{ const r=(x && x.rama && S.Rama.activa(E,x.rama)) ? S.Rama.de(E,x.rama) : null; return (r && r.rey===x.id) ? r : null; };
+    if(rr(p)) return f?'reina':'rey';
+    const co=p.co!=null ? F.P(E,p.co) : null;
+    if(f && co && F.vivo(co) && rr(co)) return 'reina';
+  }
   const mon=F.mon(E);
   if(mon && p.id===mon.co) return mon.sx==='M' ? 'reina' : 'príncipe consorte';
   if(E.casa.her===p.id) return f?'princesa heredera':'príncipe heredero';
