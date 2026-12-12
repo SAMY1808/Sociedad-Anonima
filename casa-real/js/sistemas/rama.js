@@ -10,9 +10,11 @@ const F = ()=> S.Familia;
 
 RA.MAX = 2;             // ramas vivas a la vez
 RA.ESPERA = 12;         // años mínimos entre dos ofertas de trono
-RA.EDAD = [17,46];      // edades de un infante al que se le puede ofrecer una corona
+RA.EDAD = [16,50];      // edades de un infante al que se le puede ofrecer una corona
+RA.RESERVA = 1;         // cuántos de los primeros de la línea de sucesión se quedan siempre en casa (el heredero)
+RA.PENDIENTE = 8;       // años que una oportunidad espera a que haya un infante disponible
 RA.COSTE = .4;          // lo que cuesta poner casa a un rey (en T): séquito, joyas y dote del reino
-RA.P_VACANTE = .3;      // cuando una casa extranjera cae, ¿su reino sigue siendo monarquía y busca un príncipe de fuera?
+RA.P_VACANTE = .5;      // cuando una casa extranjera cae, ¿su reino sigue siendo monarquía y busca un príncipe de fuera?
 RA.HASTA = 1935;        // después ya no hay tronos vacantes que ofrecer, salvo los de reinos nuevos que escribe el calendario
 RA.LIMITE_FIRME = 40;   // un trono que caerá en menos de estos años se anuncia «inestable»
 
@@ -40,7 +42,7 @@ RA.candidato = function(E){
     if(E.guerra && E.guerra.pri===p.id) continue;                                      // ni el príncipe que manda las tropas
     const a=f.edad(E,p); if(a<RA.EDAD[0] || a>RA.EDAD[1]) continue;
     const ix=linea.indexOf(p.id);
-    if(ix>=0 && ix<2) continue;                          // ni el heredero ni quien viene detrás: la Casa los necesita en casa
+    if(ix>=0 && ix<RA.RESERVA) continue;                 // el heredero se queda en casa (el segundo de la línea puede irse, y el texto lo avisa)
     if(!mejor || a>f.edad(E,mejor)) mejor=p;             // el mayor de los que sobran
   }
   return mejor;
@@ -132,11 +134,27 @@ RA.anio = function(E,al){
       S.Eventos.encolar(E,'rama_apuros',{casa:h.id},7);
     }
   });
-  /* nuevas oportunidades: un reino que nace y un reino que se queda sin dinastía */
-  if(E.fase==='reinando' && al){
-    (al.nacen||[]).forEach(n=>{ if(n.h) RA.oferta(E,n.h,'nueva'); });
-    (al.caen||[]).forEach(h=>{ if(!h.rama && E.anio<=RA.HASTA && RA.puede(E,h) && U.chance(E,RA.P_VACANTE)) RA.oferta(E,h,'vacante'); });
+  if(E.fase!=='reinando') return;
+  /* las oportunidades que esperaban a que hubiera un infante disponible */
+  if(E.f.ramaPend && E.f.ramaPend.length){
+    E.f.ramaPend=E.f.ramaPend.filter(x=>{
+      if(x.hasta<E.anio) return false;
+      const h=RA.casa(E,x.h); if(!h || (x.modo==='nueva' && h.est!=='rei')) return false;
+      return !RA.oferta(E,h,x.modo);                  // si por fin se ofrece, deja de estar pendiente
+    });
   }
+  /* nuevas oportunidades: un reino que nace y un reino que se queda sin dinastía */
+  if(al){
+    (al.nacen||[]).forEach(n=>{ if(n.h) RA.oportunidad(E,n.h,'nueva'); });
+    (al.caen||[]).forEach(h=>{ if(!h.rama && E.anio<=RA.HASTA && U.chance(E,RA.P_VACANTE)) RA.oportunidad(E,h,'vacante'); });
+  }
+};
+/* se intenta la oferta; si hoy no hay infante (o la Casa no puede atenderla), la oportunidad espera unos años */
+RA.oportunidad = function(E,h,modo){
+  if(RA.oferta(E,h,modo)) return true;
+  if(!E.f.ramaPend) E.f.ramaPend=[];
+  if(!E.f.ramaPend.some(x=>x.h===h.id)) E.f.ramaPend.push({h:h.id, modo, hasta:E.anio+RA.PENDIENTE});
+  return false;
 };
 
 /* se evita la caída del trono de la rama: queda en pie otros veinte o sesenta años, o para siempre */

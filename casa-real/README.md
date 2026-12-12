@@ -73,7 +73,9 @@ desde **Libro → Partida** puedes exportar e importar la partida como texto.
 - **Bodas dentro de la Casa.** Primos, sobrinas, primos segundos: al buscar cónyuge para cualquiera de la familia, el mercado ofrece hasta tres parientes de la propia Casa, con el parentesco a la vista
   («prima hermana, hija de…»). No traen aliados ni gran dote, pero de ellos se sabe todo (su informe médico siempre está a la vista) y la Casa cierra filas; a cambio, los hijos pagan la sangre repetida.
   Dos sucesos nuevos: la propuesta de la propia familia y el rey viudo que mira a su sobrina.
-- **Memoria entre partidas.** Cincuenta y siete logros y un Panteón de dinastías que no se borran al empezar otra vida.
+- **Ramas hermanas.** Cuando nace un reino o cae una dinastía, la Corte puede ofrecer a un infante para reinar allí (*Se busca rey*): la Casa tendrá una rama en otro trono, con un **pacto de familia** que no caduca,
+  ayuda posible si su trono tambalea (dinero o tropas) y, si tu línea se extingue, la Corona pasará a la rama antes que a una dinastía extraña. Quien reina fuera no hereda mientras tanto, y si el trono cae, los suyos vuelven a la Corte.
+- **Memoria entre partidas.** Sesenta logros y un Panteón de dinastías que no se borran al empezar otra vida.
 - **Un reinado con más vida.** Más de cien sucesos (epidemias, sufragismo, sindicatos, un impostor que reclama el trono, un espía en la antecámara…), cuatro hitos con fecha
   (los primeros aviadores, la gripe, la tumba del soldado desconocido, la radio) y, con carta o parlamento, una cámara alta de fondo (Senado, Pares o Consejo de los Cantones).
 - **La familia es el activo (y el riesgo).** Edad, salud, rasgos, sangre; consanguinidad y dolencia hereditaria (hemofilia, melancolía, degeneración); cada persona se
@@ -93,7 +95,7 @@ casa-real/
 ├── data/        epocas · nombres · escenarios · mundo · parlamento · pruebas · acciones{,_parlamento,_empresa} · planes · guerra · corte · consejo · nobleza · heraldica · sucesion · logros ·
 │                eventos_{nucleo,estado,casa,politica,parlamento,exilio,empresa,reinado2}
 ├── js/core/     util (RNG con semilla, formato, plantillas)
-├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · consejo · nobleza · heraldica · sucesion · sangre · crisis · exilio · empresa ·
+├── js/sistemas/ estado · familia · casas · socios · reino · patrimonio · regimen · parlamento · eventos · corte · consejo · nobleza · heraldica · sucesion · sangre · rama · crisis · exilio · empresa ·
 │                plan · guerra · cronica · gaceta · guardado · logros · acciones · tiempo        (no tocan el DOM)
 ├── js/ui/       ui · heraldica · graficos                              (SVG a mano; incluye el hemiciclo)
 ├── js/pantallas/ entrada · despacho · casa · reino · hojas · parlamento · empresa · plan · guerra · corte · consejo · nobleza · armas · sucesion · memoria

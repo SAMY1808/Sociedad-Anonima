@@ -223,6 +223,7 @@ ev({ id:'rama_trono', tit:'Se busca rey', tipo:'ext', ic:'corona', forzado:true,
       : 'Una delegación de '+h.reino+' llega a palacio: tras la caída de la Casa de '+h.n+', los notables quieren seguir siendo una monarquía y buscan un príncipe de fuera.';
     return intro+' Las potencias han puesto los ojos en la Casa y proponen {S.al}, de {S.edad} años. «Está bien educado, habla tres idiomas y no estorba a nadie», resume el embajador, sin aclarar cuál de las tres cosas es la que más importa. '
       +'{vL} presume ya de una corona más en el árbol genealógico. {vS} calcula lo que cuesta una escolta. {vB} pregunta por la deuda pública del nuevo reino. '
+      +(F().linea(E,3).map(x=>x.id).indexOf(c.suj)===1 ? '{S.El} es el segundo en la línea de sucesión: si se va, la Casa queda más expuesta. ' : '')
       +(firme?'Los observadores creen que el trono es firme.':'Los observadores creen que el trono es inestable: no le dan más allá de unas décadas.');
   },
   ops:(E,c)=>{
